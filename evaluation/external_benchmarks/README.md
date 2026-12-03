@@ -9,4 +9,5 @@ pass@32 are stored in `data/external/` as well. The evaluation pipeline then run
 with `DATASET_DIR=../data/external`.
 
 `passk_curve.py` computes the unbiased pass@k estimate of Chen et al. (2021) from a
-`*_semanticEval.jsonl` file, as plotted in Fig. 5b.
+`*_semanticEval.jsonl` file, as plotted in Fig. 5b, and counts a sample as semantically
+correct under the `or_fl_and_nl` rule of Table 3.

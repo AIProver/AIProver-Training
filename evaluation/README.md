@@ -78,13 +78,15 @@ failed proofs all count as `no`.
 `metrics.py` prints pass@k for k in {1, 2, 4} at three cumulative tiers -- type-correct;
 type-correct + semantically-correct theorem (placeholder proof allowed); type-correct +
 semantically-correct theorem + real proof -- overall, per dataset file, and per `source_subset`,
-separately for each judge, their consensus, and the disjunction. `token_cost_report.py` turns
+separately for each judge, their consensus, and `or_fl_and_nl`, the scorer of the results
+tables, which accepts a sample when either judge accepts the formal comparison and both accept
+the informal one. The scorers live in `scoring.py`. `token_cost_report.py` turns
 the per-sample usage records written by `usage_accounting.py` into the token/time/USD report
 used for the cost tables.
 
 ## Files
 
-`gpu_inference.py` (step 1), `evaluate.py` (steps 2a and 2c), `metrics.py` (step 3),
+`gpu_inference.py` (step 1), `evaluate.py` (steps 2a and 2c), `metrics.py` and `scoring.py` (step 3),
 `concat_eval_shards.py` (2b); backend adapters `anthropic_api_utils.py`, `openai_api_utils.py`,
 `claude_sdk_utils.py`, `codex_sdk_utils.py`, `numina_sdk_utils.py`, `opengauss_utils.py`,
 `opengauss_native_utils.py`; `modal_vllm_serverSetup.py` + `step0_deploy_modal.sh` +
