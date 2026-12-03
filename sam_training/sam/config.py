@@ -36,8 +36,10 @@ class Config:
     val_frac: float = 0.10
     split_salt: str = "sam-align-v1"
 
-    # tekken reserves 1000 special slots and uses 28, so this row exists: no vocab resize,
-    # and the RL merge script writes the trained row back under this name.
+    # The [PRED] anchor. tekken reserves 1000 special slots and uses 28, so Leanstral's row
+    # exists and needs no resize. For a model without a free reserved token, SAM_PRED_TOKEN
+    # names a new one (e.g. "[PRED]"), which is added to the vocabulary, and `merge.py` writes
+    # the trained row and the extended tokenizer into the merged checkpoint.
     pred_token: str = "<SPECIAL_999>"
 
     # Stated in TRAINING and in every eval, including the untrained bar: a model asked to

@@ -1,0 +1,26 @@
+# Copy to sites.yaml (untracked) and describe each cluster the loop submits to. The key is the
+# name RLHEVO_CLUSTER selects. The loop reaches a cluster through an ssh ControlMaster socket
+# opened once by hand: `ssh -fNM -S ~/.ssh/<name>.sock <host>`.
+mycluster:
+  host: user@login.example.org
+  scratch: /scratch/user          # a filesystem the compute nodes share
+  account: my-allocation
+  partition: gpu
+  dev_partition: gpu-debug        # short queue for the startup smoke test
+  arch: x86_64                    # x86_64 or aarch64; selects the matching containers
+
+# The two clusters of the original run, which config.yaml's per-cluster settings name.
+clustera:                         # 16 GH200 nodes, one GPU each
+  host: USER@clustera.example.org
+  scratch: /scratch/PROJECT/USER
+  account: ALLOCATION_A
+  partition: gh
+  dev_partition: gh-dev
+  arch: aarch64
+clusterb:                         # H100 nodes, four GPUs each
+  host: USER@clusterb.example.org
+  scratch: /scratch/PROJECT/USER
+  account: ALLOCATION_B
+  partition: h100
+  dev_partition: h100
+  arch: x86_64

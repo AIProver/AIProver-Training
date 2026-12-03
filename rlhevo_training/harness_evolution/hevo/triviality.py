@@ -88,7 +88,10 @@ def load_semantic_grader(cfg: Config):
 
 
 def needs_check(cfg: Config, rollout: dict) -> bool:
-    """Only instances that would land on the `compiles` rung need asking.
+    """Only instances that would land on a rung guarded by triviality need asking: a finished
+    proof not verified equivalent (`compiles`, `compiles_half`), or an elaborating unfinished
+    one that matches the gold in one direction (`incomplete_half`), since any trivially weak
+    statement follows from the gold in that direction.
 
     THE SKIP CONDITION MUST BE THE REAL EQUIVALENCE PREDICATE, not `status == "ok" and
     beq_plus`. Those are not the same set, and the difference is exactly the case this gate
@@ -102,12 +105,12 @@ def needs_check(cfg: Config, rollout: dict) -> bool:
     verified equivalent, because then it is at `incomplete_faithful` or `solved` and triviality
     is irrelevant -- a statement equivalent to the gold is as non-trivial as the gold is.
     """
-    from .fitness import SEM_PASS, classify_semantic
+    from .fitness import SEM_PASS, classify_semantic, half_match
 
     tc = rollout.get("type_correctness")
-    if not isinstance(tc, dict) or not tc.get("compiles"):
+    if not isinstance(tc, dict) or tc.get("disqualified_because"):
         return False
-    if tc.get("disqualified_because"):
+    if not tc.get("compiles") and not (tc.get("exit_ok") and half_match(rollout)):
         return False
     status, _equiv, _why = classify_semantic(cfg, rollout, elaborates=True, wrote_answer=True)
     if status == SEM_PASS:
@@ -145,7 +148,7 @@ def run_pass(cfg: Config, node: Node, *, force: bool = False) -> dict:
             if force or not _settled(rl):
                 todo.append((i, j))
 
-    print(f"[triviality] {n_candidates} instance(s) reached the `compiles` rung; "
+    print(f"[triviality] {n_candidates} instance(s) reached a rung guarded by triviality; "
           f"{len(todo)} still need checking", flush=True)
     if not todo:
         write_jsonl(node.raw_rollouts, rows)

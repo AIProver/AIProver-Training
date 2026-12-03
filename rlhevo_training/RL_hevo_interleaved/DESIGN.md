@@ -1,6 +1,6 @@
 # Interleaved RL and harness evolution — design of record
 
-Two levers, one objective. The **policy** θ (a HuggingFace model, Leanstral-1.5 by default) and
+Two levers, one objective. The **policy** θ (any Hugging Face model; Leanstral-1.5 in the paper) and
 the **harness** φ (prompt, control flow, tool wiring — `harness_evolution`'s search space) are
 improved in alternation, against the same task and the same score.
 
@@ -46,7 +46,7 @@ evolution's number for the same rollout, that is a bug in this package, not a se
 ## 2. The loop
 
 ```
-θ_0 <- config.policy.model              (any HF model; Leanstral-1.5 by default)
+θ_0 <- config.policy.model              (any HF model; Leanstral-1.5 in the paper)
 φ_0 <- config.harness.seed              (C_harness_evolution_step0/best_harness.py)
 
 for epoch e = 1 .. E:
@@ -122,8 +122,9 @@ episodes than a step consumes.
 
 ## 4. Tokens: the part that decides whether tool calling survives
 
-Leanstral is a **tool-calling** model. The server that serves it runs with
-`--tool-call-parser mistral --enable-auto-tool-choice --reasoning-parser mistral`, so by the
+The policy is a **tool-calling** model. The server that serves it runs with
+the model's `--tool-call-parser` and `--reasoning-parser` (`policy.tool_parser`,
+`policy.reasoning_parser`) and `--enable-auto-tool-choice`, so by the
 time the agent sees a response, the raw generation has been split into `content`,
 `reasoning_content` and structured `tool_calls`. **Those tokens are gone.**
 
@@ -248,8 +249,8 @@ The fit is exact, and it is worth being precise about why:
   (`vllm.entrypoints.openai.api_server.build_app`), so nothing about our serving setup has to
   change shape.
 - **LoRA is first-class** (`model.lora_rank`, `lora_alpha`, `target_modules=all-linear`,
-  `layered_summon=True` for 70B+). Full fine-tuning of a 119B MoE is not on the table —
-  `PLAN.md` says so and it is right — so this is the only path, and verl already walks it.
+  `layered_summon=True` for 70B+). Full fine-tuning of a model this size does not fit the
+  allocation, so this is the only path, and verl already walks it.
 - **`fully_async_policy`** exists for exactly our pathology: rollouts that take tens of minutes
   with a heavy tail, which would otherwise idle the trainer. It is not the default here (§10),
   but it is a config change rather than a rewrite when the long tail starts to hurt.
@@ -259,7 +260,7 @@ Our tools are a Lean LSP behind MCP, they are part of the harness, and the harne
 being evolved. verl's own stated non-goal is "how tool is defined and how tool is called", so
 this is agreement, not divergence.
 
-`verl` has no Mistral tool parser. We supply one (`rlhevo/mistral_tools.py`), registered into
+`verl` has no Mistral tool parser. We supply one (`rlhevo/tool_parsing.py`), registered into
 verl's `ToolParser` registry, and it is round-trip tested against real generations rather than
 against the format documentation.
 
@@ -356,6 +357,6 @@ semantic pass needs a Mathlib-loaded REPL, which on this cluster are not the sam
   does not need one: split disjointness, token/mask accounting, the reward mapping, the phase
   machine, config validation, and the shim against a fake generator. The parity check (§4) and
   the smoke phase are what must pass on the cluster before an epoch is believed.
-- **ClusterA is aarch64.** The container image, the Mathlib `.olean`s and the vibe/mcp venvs are
-  x86 builds today; they must be rebuilt before the harness can run on a ClusterA compute node.
-  This is an environment prerequisite, not a code one, and `verify` checks for it by name.
+- **A cluster of another CPU architecture needs its own builds** of the container image, the
+  Mathlib `.olean`s and the vibe/mcp venvs; see ENVIRONMENT.md. This is an environment
+  prerequisite, not a code one, and `verify` checks for it by name.

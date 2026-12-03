@@ -1,4 +1,4 @@
-"""SAM: semantic-alignment post-training of Leanstral.
+"""SAM: semantic-alignment post-training of a language model for autoformalization.
 
 The repo root goes on sys.path so the shared graders (harness_runner/) and the baseline
 scorer (evaluation/) import as-is. Nothing in this package re-implements a check

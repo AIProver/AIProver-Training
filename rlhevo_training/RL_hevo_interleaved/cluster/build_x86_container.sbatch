@@ -44,15 +44,13 @@ if [ -f "$SIF" ]; then echo "[x86ctr] already built: $SIF"; else
 fi
 
 echo "[x86ctr] === verifying the toolchain the overlay will be resolved against"
-apptainer exec "$SIF" python3 -c "
+apptainer exec --contain --no-home "$SIF" python3 -c "
 import torch, vllm, transformers, sys
 print('  python      ', sys.version.split()[0])
 print('  torch       ', torch.__version__)
 print('  cuda        ', torch.version.cuda)
 print('  vllm        ', vllm.__version__)
 print('  transformers', transformers.__version__)
-import transformers.models.mistral4 as m
-print('  mistral4    ', 'PRESENT')
 "
 ls -la "$SIF"
 echo "[x86ctr] OK. Next: install_verl.slurm with CONTAINER=$SIF"

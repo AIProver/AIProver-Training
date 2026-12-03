@@ -20,6 +20,6 @@
 set -uo pipefail
 export RLHEVO_STARTUP_ONLY=1
 export RLHEVO_ENV=clusterb.env
-source /scratch/PROJECT/USER/rlhevo/cluster/clusterb.env
-exec bash /scratch/PROJECT/USER/rlhevo/verl_config/run_rl_phase.sh \
-     /scratch/PROJECT/USER/rlhevo_run/epoch_00/rl
+source ${RLHEVO_REMOTE:?set RLHEVO_REMOTE}/cluster/clusterb.env
+exec bash ${RLHEVO_REMOTE:?set RLHEVO_REMOTE}/verl_config/run_rl_phase.sh \
+     "${1:?usage: smoke_startup.sbatch <prepared epoch rl dir>}"

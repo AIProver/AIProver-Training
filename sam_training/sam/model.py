@@ -15,7 +15,7 @@ import transformers
 from peft import LoraConfig, PeftModel, get_peft_model
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
-# MLA projections, as suffixes.
+# Leanstral's MLA projections, as suffixes: the default, which the paper's SAM used.
 ATTN_TARGETS = ["q_a_proj", "q_b_proj", "kv_a_proj_with_mqa", "kv_b_proj", "o_proj"]
 
 # Anchored form for the canonical checkpoint, which ships a Pixtral vision tower: bare
@@ -23,6 +23,11 @@ ATTN_TARGETS = ["q_a_proj", "q_b_proj", "kv_a_proj_with_mqa", "kv_b_proj", "o_pr
 # so an adapter naming them would reference modules that do not exist there. PEFT treats
 # target_modules as a regex ONLY when it is a str.
 ATTN_PATTERN = r"(?!.*vision_tower).*\.(q_a_proj|q_b_proj|kv_a_proj_with_mqa|kv_b_proj|o_proj)"
+
+# The attention projections of any architecture: the standard q/k/v/o names and the MLA names,
+# never a vision tower. Passed as SAM_TARGETS for a model other than Leanstral (e.g. Nemotron).
+ANY_ATTN_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", *ATTN_TARGETS[:4]]
+ANY_ATTN_PATTERN = r"(?!.*(vision_tower|visual)).*\.(" + "|".join(ANY_ATTN_TARGETS) + ")"
 
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
 
@@ -83,8 +88,8 @@ class SAM(nn.Module):
         # surface on any card, so the head gets one fixed home and pooled vectors travel.
         self.proj = Projection(hidden, proj_dim, proj_depth).to(base.dtype).to(
             base.get_input_embeddings().weight.device)
-        # The [PRED] row as a free parameter, initialised from the slot that already exists
-        # in the frozen embedding matrix. No vocab resize.
+        # The [PRED] row as a free parameter, initialised from its slot in the frozen
+        # embedding matrix (a reserved token's row, or the row `pred_token_id` added).
         row = base.get_input_embeddings().weight[pred_id].detach().clone()
         self.pred_embed = nn.Parameter(row)
 
@@ -313,8 +318,16 @@ def resolve_special_ids(tok, config=None):
     every prompt starts one token off from how the model was trained and how vLLM
     (mistral tokenizer mode, on the RL side) serves it.
     """
+    # Only a CONTROL token counts: in a byte-level vocabulary such as Qwen's, `<s>` is ordinary
+    # text, and taking it as BOS would prepend a word to every prompt. A tokenizer that lists no
+    # special or added tokens at all keeps the plain lookup.
+    control = set(getattr(tok, "all_special_tokens", []) or []) | set(
+        (tok.get_added_vocab() if hasattr(tok, "get_added_vocab") else {}) or {})
+
     def by_name(names):
         for n in names:
+            if control and n not in control:
+                continue
             i = tok.convert_tokens_to_ids(n)
             if i is not None and i >= 0:
                 return i
@@ -365,16 +378,26 @@ def resolve_special_ids(tok, config=None):
     return eos, pad, bos
 
 
+def pred_token_id(tok, base, pred_token):
+    """The [PRED] anchor's id. A reserved token of the vocabulary is used as is; otherwise the
+    token is added as a special token, and the embedding tables grow only if its id falls
+    outside them. Deterministic, so `build` and `load` agree on the id."""
+    pid = tok.convert_tokens_to_ids(pred_token)
+    if pid is None or pid == tok.unk_token_id:
+        tok.add_special_tokens({"additional_special_tokens": [pred_token]})
+        pid = tok.convert_tokens_to_ids(pred_token)
+    if pid >= base.get_input_embeddings().weight.shape[0]:
+        base.resize_token_embeddings(pid + 1)
+    return pid
+
+
 def build(model_path, pred_token, lora_r=32, lora_alpha=64, lora_dropout=0.05,
           targets=None, proj_dim=512, dtype=torch.bfloat16, device_map=None,
           experts_impl=None, max_memory=None, tp_plan=None, grad_checkpoint=True, proj_depth=2):
     """-> (SAM, n_lora_params). Signature is used by the RL merge."""
     tok = AutoTokenizer.from_pretrained(model_path)
-    pred_id = tok.convert_tokens_to_ids(pred_token)
-    if pred_id is None or pred_id == tok.unk_token_id:
-        raise ValueError(f"{pred_token!r} is not in the tokenizer")
-
     base = load_base(model_path, dtype, device_map, experts_impl, max_memory, tp_plan)
+    pred_id = pred_token_id(tok, base, pred_token)
     resolve_special_ids(tok, text_config(base.config))
     text_config(base.config).use_cache = False
     # Gradient checkpointing trades memory for a REPLAYED forward in the backward. Under
@@ -472,8 +495,8 @@ def load(ckpt_dir, model_path, pred_token, proj_dim=512, dtype=torch.bfloat16,
     from peft import PeftConfig
     ckpt_dir = Path(ckpt_dir)
     tok = AutoTokenizer.from_pretrained(model_path)
-    pred_id = tok.convert_tokens_to_ids(pred_token)
     base = load_base(model_path, dtype, device_map, experts_impl, max_memory, tp_plan)
+    pred_id = pred_token_id(tok, base, pred_token)
     resolve_special_ids(tok, text_config(base.config))
     text_config(base.config).use_cache = True
     adapter_dir = ckpt_dir / "adapter"

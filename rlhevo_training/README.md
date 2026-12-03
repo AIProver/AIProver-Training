@@ -48,10 +48,20 @@ The four scalars become booleans, and a nested if/else picks ONE rung. This is
 | yes | no | — | — | **0.05** `no_elaborate` |
 | yes | yes | no | no | **0.15** `incomplete` |
 | yes | yes | yes | no | **0.30** `compiles` |
+| yes | yes | no | one direction | **0.325** `incomplete_half` |
 | yes | yes | no | **yes** | **0.50** `incomplete_faithful` |
+| yes | yes | yes | one direction | **0.60** `compiles_half` |
 | yes | yes | yes | **yes** | **1.00 − 0.10·(1−b)** `solved` |
 
-Two rows have an extra admission test, because they are the rows a policy would farm:
+This is Table 1 of the paper: with v_SC ∈ {0, 0.5, 1}, an unfinished proof earns 0.15 + 0.35·v_SC
+and a finished one 0.30 + 0.60·v_SC. The original run behind aiprover-119b credited no half match,
+so the default configs set the two one-direction rows to 0.15 and 0.30, and the `config.paper.yaml`
+profiles set Table 1's values. A half match is BEq+ proving gold ⇒ candidate only; the
+grader attempts the converse only after that direction succeeds, so the opposite half match is
+not observable.
+
+The `compiles` row and both half-match rows have an extra admission test, because they are the
+rows a policy would farm (any trivially weak statement follows from the gold in one direction):
 
 * **`compiles` (0.30)** requires a theorem to be *declared*. A file that formalizes nothing —
   `#check @Some.Existing.Lemma`, or a bare `example` — elaborates cleanly and has no `sorry`, so

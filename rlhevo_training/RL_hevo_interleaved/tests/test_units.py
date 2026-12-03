@@ -23,7 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from rlhevo import mistral_tools, scoring, shim as shim_mod, state, tokens   # noqa: E402
+from rlhevo import tool_parsing, scoring, shim as shim_mod, state, tokens   # noqa: E402
 from tests.fakes import (FakeBuilder, FakeTokenizer, ScriptedGenerator,      # noqa: E402
                          assistant, tool, user)
 
@@ -109,11 +109,11 @@ def test_trace() -> None:
 
 
 # ===========================================================================
-# mistral_tools
+# tool_parsing
 # ===========================================================================
 def test_parser() -> None:
-    print("\n=== mistral_tools ===")
-    m = mistral_tools.parse_fallback(
+    print("\n=== tool_parsing ===")
+    m = tool_parsing.parse_fallback(
         '[TOOL_CALLS][{"name": "m_lean_goal", "arguments": {"line": 3}}]')
     check("a tool call is extracted",
           [c["function"]["name"] for c in m.tool_calls] == ["m_lean_goal"])
@@ -121,31 +121,31 @@ def test_parser() -> None:
           json.loads(m.tool_calls[0]["function"]["arguments"]) == {"line": 3})
     check("finish_reason is tool_calls", m.finish_reason == "tool_calls")
 
-    m = mistral_tools.parse_fallback("[THINK]weighing options[/THINK]here is the answer")
+    m = tool_parsing.parse_fallback("[THINK]weighing options[/THINK]here is the answer")
     check("reasoning is split out", m.reasoning == "weighing options")
     check("content excludes the reasoning", m.content == "here is the answer")
     check("reasoning_content reaches the wire",
           m.to_openai().get("reasoning_content") == "weighing options")
 
-    m = mistral_tools.parse_fallback("[THINK]cut off mid-thought")
+    m = tool_parsing.parse_fallback("[THINK]cut off mid-thought")
     check("an unterminated think block is all reasoning",
           m.reasoning == "cut off mid-thought" and m.content == "")
 
-    m = mistral_tools.parse_fallback('prose [TOOL_CALLS][{"name": "a"}] trailing')
+    m = tool_parsing.parse_fallback('prose [TOOL_CALLS][{"name": "a"}] trailing')
     check("prose before the marker is content", m.content == "prose")
     check("trailing text after the array does not break the parse",
           [c["function"]["name"] for c in m.tool_calls] == ["a"])
 
-    m = mistral_tools.parse_fallback("[TOOL_CALLS] not json at all")
+    m = tool_parsing.parse_fallback("[TOOL_CALLS] not json at all")
     check("a malformed call is reported", m.parse_error is not None)
     check("a malformed call is NOT dropped -- it becomes content",
           "[TOOL_CALLS]" in m.content, m.content[:40])
 
-    m = mistral_tools.parse_fallback('[TOOL_CALLS][{"name":"a","arguments":{"s":"]"}}]')
+    m = tool_parsing.parse_fallback('[TOOL_CALLS][{"name":"a","arguments":{"s":"]"}}]')
     check("a bracket inside a string does not end the array",
           [c["function"]["name"] for c in m.tool_calls] == ["a"])
 
-    m = mistral_tools.parse_fallback("just talking")
+    m = tool_parsing.parse_fallback("just talking")
     check("plain text is plain content",
           m.content == "just talking" and not m.tool_calls and m.finish_reason == "stop")
 
@@ -434,63 +434,6 @@ def test_rollout_slots() -> None:
     check("never zero slots, however small the total", rl.rollout_slots(1, 16, 1) == 1)
     check("with every worker busy the total is what the config says",
           16 * rl.rollout_slots(48, 16, 32) == 48)
-
-
-def test_fix_leanstral_config() -> None:
-    """The community deepseek_v3 config is rewritten into LEANSTRAL's, from params.json, exactly once.
-
-    Job 998544 trained and served a checkpoint whose config lacked `llama_4_scaling`, carried the
-    wrong yarn attention factor, routed with sigmoid and set bos/eos 0/1. Nothing crashed; the
-    policy was simply a different model. The fix must derive every value from the checkpoint's own
-    params.json, be idempotent, keep the original, and REFUSE rather than guess when params.json is
-    incomplete.
-    """
-    print("\n=== cluster/fix_leanstral_config.py ===")
-    import subprocess
-    script = HERE.parent / "cluster" / "fix_leanstral_config.py"
-    params = {"rope_theta": 10000.0, "yarn": {"original_max_position_embeddings": 8192, "factor": 128,
-              "apply_scale": False, "beta": 32, "alpha": 1},
-              "llama_4_scaling": {"original_max_position_embeddings": 8192, "beta": 0.1}}
-    community = {"architectures": ["Mistral3ForConditionalGeneration"], "model_type": "mistral3",
-                 "text_config": {"model_type": "deepseek_v3", "scoring_func": "sigmoid",
-                                 "topk_method": "noaux_tc", "bos_token_id": 0, "eos_token_id": 1,
-                                 "rope_parameters": {"beta_fast": 32, "beta_slow": 1, "factor": 128,
-                                                     "original_max_position_embeddings": 8192,
-                                                     "rope_theta": 10000.0, "rope_type": "yarn"}}}
-
-    def run(d, *extra):
-        r = subprocess.run([sys.executable, str(script), str(d), *extra], capture_output=True, text=True)
-        return r.returncode, r.stdout + r.stderr
-
-    with tempfile.TemporaryDirectory() as td:
-        d = Path(td)
-        (d / "params.json").write_text(json.dumps(params))
-        (d / "config.json").write_text(json.dumps(community))
-        rc, out = run(d, "--check")
-        check("the community config is detected as NOT fixed", rc == 1 and "NOT fixed" in out, out[-120:])
-        check("--check changes nothing", json.loads((d / "config.json").read_text()) == community)
-        rc, out = run(d)
-        t = json.loads((d / "config.json").read_text())["text_config"]
-        rp = t["rope_parameters"]
-        check("the fix applies", rc == 0 and "fixed" in out, out[-120:])
-        check("router becomes softmax, bias method kept", t["scoring_func"] == "softmax"
-              and t["topk_method"] == "noaux_tc")
-        check("llama_4_scaling comes from params.json",
-              t["llama_4_scaling"] == {"original_max_position_embeddings": 8192, "beta": 0.1})
-        check("yarn apply_scale false -> apply_yarn_scaling false, mscale 1/1",
-              rp["apply_yarn_scaling"] is False and rp["mscale"] == 1.0 and rp["mscale_all_dim"] == 1.0
-              and rp["factor"] == 128.0 and rp["beta_fast"] == 32.0 and rp["beta_slow"] == 1.0, str(rp))
-        check("bos/eos become tekken's 1/2", (t["bos_token_id"], t["eos_token_id"]) == (1, 2))
-        check("the original is kept", (d / "config.json.pre-leanstral-fix").exists()
-              and json.loads((d / "config.json.pre-leanstral-fix").read_text()) == community)
-        rc, out = run(d)
-        check("a second run is a no-op", rc == 0 and "already fixed" in out, out[-120:])
-
-        (d / "config.json").write_text(json.dumps(community))
-        (d / "params.json").write_text(json.dumps({k: v for k, v in params.items() if k != "llama_4_scaling"}))
-        rc, out = run(d)
-        check("an incomplete params.json is REFUSED, not guessed", rc != 0 and "refusing to guess" in out
-              and json.loads((d / "config.json").read_text()) == community, out[-120:])
 
 
 def test_shim_subagent_session() -> None:
@@ -907,7 +850,8 @@ def test_config() -> None:
     from rlhevo.config import ConfigError, Reward, RL
 
     good = {"rungs": {"no_answer": 0.0, "no_elaborate": 0.05, "incomplete": 0.15,
-                      "compiles": 0.30, "incomplete_faithful": 0.50, "solved": 1.0}}
+                      "compiles": 0.30, "incomplete_half": 0.325,
+                      "incomplete_faithful": 0.50, "compiles_half": 0.60, "solved": 1.0}}
     check("the default ladder parses", Reward.parse(good).rungs["solved"] == 1.0)
 
     bad = json.loads(json.dumps(good))
@@ -943,7 +887,7 @@ class _FakeCluster:
     the chain is allowed to decide on.
     """
 
-    name, scratch = "fake", "/scratch/fake"
+    name, scratch, partition, account = "fake", "/scratch/fake", "gpu", "alloc"
 
     def __init__(self, steps: list[int], state: str = "TIMEOUT",
                  live: str | None = None) -> None:
@@ -1012,7 +956,7 @@ def test_reservation_chain() -> None:
             import rlhevo
             from rlhevo.remote import ADOPTABLE, LIVE   # the real state vocabulary, not an invented one
             c = _FakeCluster(steps, state, live)
-            fake = types.SimpleNamespace(clusterb=lambda: c, clustera=lambda: c, LIVE=LIVE,
+            fake = types.SimpleNamespace(get=lambda name: c, sites=lambda: {"site": {}}, LIVE=LIVE,
                                          ADOPTABLE=ADOPTABLE)
             # `launch` mirrors the repo before it submits. That is a real rsync to a real
             # cluster, so it is stubbed -- and recorded, because "synced BEFORE submitting"
@@ -1020,7 +964,6 @@ def test_reservation_chain() -> None:
             # stale code is the expensive failure this ordering exists to prevent.
             c.synced = []
             fake_sync = types.SimpleNamespace(
-                CLUSTERS=("clusterb", "clustera"),
                 push=lambda cfg_, c_, **k: {"root": "/fake", "changed": 0},
                 push_all=lambda cfg_, **k: (c.synced.append(len(c.submitted)),
                                             {"clusters": {}, "changed": 0, "failed": []})[1])
@@ -1081,13 +1024,12 @@ def test_reservation_chain() -> None:
         try:
             c = _FakeCluster([20], "COMPLETED")
             c.staged = False
-            fake = types.SimpleNamespace(clusterb=lambda: c, clustera=lambda: c,
+            fake = types.SimpleNamespace(get=lambda name: c, sites=lambda: {"site": {}},
                                          LIVE=__import__("rlhevo.remote",
                                                          fromlist=["LIVE"]).LIVE,
                                          ADOPTABLE=__import__("rlhevo.remote",
                                                               fromlist=["ADOPTABLE"]).ADOPTABLE)
             fake_sync = types.SimpleNamespace(
-                CLUSTERS=("clusterb", "clustera"),
                 push=lambda *a, **k: {"root": "/f", "changed": 0},
                 push_all=lambda *a, **k: {"clusters": {}, "changed": 0, "failed": []})
             import rlhevo as _pkg
@@ -1153,19 +1095,26 @@ def test_equal_domain_sampling() -> None:
 # the LoRA target regex
 # ===========================================================================
 def test_lora_targets() -> None:
-    """What the adapter attaches to, checked against REAL module names.
+    """What the DEFAULT (Leanstral) adapter attaches to, checked against REAL module names.
 
     `all-linear` was wrong once the checkpoint gained a vision tower: 218 tensors whose
     q_proj/o_proj/gate_proj/up_proj/down_proj collide by NAME with the text stack, so an
     adapter would train parameters that cannot influence a Lean proof. The regex has to
     exclude those while still matching in BOTH checkpoint layouts -- ours has no
-    `language_model` prefix, the wrapper's does.
+    `language_model` prefix, the wrapper's does. Another model sets POLICY_LORA_TARGETS,
+    which `test_config_profiles` covers.
     """
+    import os
     import re as _re
     from rlhevo.config import Config
 
-    pat = Config.load(Path(__file__).resolve().parents[1] / "config.yaml") \
-        .policy.lora_target_modules
+    saved = os.environ.pop("POLICY_LORA_TARGETS", None)
+    try:
+        pat = Config.load(Path(__file__).resolve().parents[1] / "config.yaml") \
+            .policy.lora_target_modules
+    finally:
+        if saved is not None:
+            os.environ["POLICY_LORA_TARGETS"] = saved
 
     should = [
         "model.layers.0.self_attn.q_a_proj",
@@ -1452,26 +1401,22 @@ def test_exported_adapter_round_trips_into_the_next_epoch() -> None:
         check("and it REJECTS verl's derived list, which is the bug this guards", rejected)
 
 
-def test_serve_script_survives_the_sbatch_spool_copy() -> None:
-    """The serving script must find its env file when sbatch has COPIED it into the spool dir.
-
-    Serving job 1001996 waited hours in the queue and died in 6 seconds on
-    `/var/spool/slurmd/job1001996/clustera.env: No such file or directory`: its BASH_SOURCE-relative
-    lookup pointed into SLURM's copy. Every earlier serving test ran the script as a child with
-    `bash <real path>`, which keeps BASH_SOURCE honest, so the sbatch path was never exercised.
-    """
+def test_serve_script_takes_the_model_from_config() -> None:
+    """The policy server's parsers and context come from the config, never from the script."""
+    print("\n=== serve script is model-agnostic ===")
     root = Path(__file__).resolve().parents[1]
-    sh = (root / "cluster" / "serve_policy_clustera.slurm").read_text()
+    sh = (root / "verl_config" / "serve_policy.sbatch").read_text()
     code = "\n".join(l for l in sh.splitlines() if not l.lstrip().startswith("#"))
-    check("the serve script trusts RLHEVO_PKG_DIR first", '"${RLHEVO_PKG_DIR:-}"' in code)
-    check("...falls back to the path SLURM itself recorded", "_pkg_from_scontrol" in code)
-    check("...and refuses rather than guessing", "cannot locate the rlhevo package" in code)
-    check("clustera.env is sourced from the located package, not from BASH_SOURCE's dir",
-          'ENV_DIR="$PKG/cluster"' in code)
+    check("the tool parser comes from TOOL_CALL_PARSER", '"${TOOL_CALL_PARSER:?' in code)
+    check("the context window comes from MAX_MODEL_LEN", '"${MAX_MODEL_LEN:?' in code)
+    check("no model's parser is hardcoded", "parser mistral" not in code)
     srv = (root / "rlhevo" / "serving.py").read_text()
-    scode = "\n".join(l for l in srv.splitlines() if not l.lstrip().startswith("#"))
-    check("the serving launcher passes RLHEVO_PKG_DIR, as rl.launch does",
-          "--export=ALL,RLHEVO_PKG_DIR=" in scode)
+    check("the serving launcher exports both, with RLHEVO_PKG_DIR",
+          all(k in srv for k in ("RLHEVO_PKG_DIR=", "TOOL_CALL_PARSER=", "MAX_MODEL_LEN=")))
+    check("the serving job requests its GPUs and uses them as TP",
+          "--gpus-per-node=" in srv and "TP={" in srv)
+    rl_src = (root / "rlhevo" / "rl.py").read_text()
+    check("the RL job requests its GPUs", "--gpus-per-node=" in rl_src)
 
 
 def test_serving_queue_time_is_not_a_failure() -> None:
@@ -2199,7 +2144,7 @@ def test_vllm_parser_name_is_validated_too() -> None:
     print("\n=== vllm parser name validation ===")
     from types import SimpleNamespace as NS
 
-    from rlhevo import mistral_tools as MT
+    from rlhevo import tool_parsing as MT
 
     class FakeVllm:
         """Returns exactly what vLLM's MistralToolParser returned on job 956575."""
@@ -2513,7 +2458,7 @@ def test_assistant_turn_is_always_encodable() -> None:
     any kind cuts the trace rather than escaping as a 500 the harness will retry forever.
     """
     print("\n=== assistant turns stay encodable ===")
-    from rlhevo import mistral_tools as MT
+    from rlhevo import tool_parsing as MT
 
     empty = MT.ParsedMessage(content="", tool_calls=[], raw="")
     msg = empty.to_openai()
@@ -2564,7 +2509,7 @@ def test_assistant_prefill_is_continued() -> None:
     passes through untouched.
     """
     print("\n=== assistant continuation ===")
-    src = (HERE.parent / "rlhevo" / "mistral_token_builder.py").read_text()
+    src = (HERE.parent / "rlhevo" / "prefix_token_builder.py").read_text()
 
     check("_render_tokens is overridden (the one choke point every render uses)",
           "def _render_tokens(" in src)
@@ -2785,7 +2730,7 @@ def test_malformed_tool_name_is_content() -> None:
     whole trajectory unencodable. Validating at parse time keeps the damage to one turn.
     """
     print("\n=== malformed tool name ===")
-    from rlhevo import mistral_tools as MT
+    from rlhevo import tool_parsing as MT
 
     ok = MT.parse('[TOOL_CALLS][{"name": "read_file", "arguments": {"path": "/tmp/x"}}]')
     check("a valid call still parses", len(ok.tool_calls) == 1 and not ok.parse_error,
@@ -3000,6 +2945,87 @@ def test_jsonl_survives_exotic_line_separators() -> None:
               len(raw.splitlines()) > len(rows), str(len(raw.splitlines())))
 
 
+def test_cluster_copy_of_the_config_is_expanded() -> None:
+    """The compute node loads the run's copy without the control host's environment."""
+    print("\n=== config copy for the cluster is expanded ===")
+    import os
+    import tempfile
+    from rlhevo.config import Config, resolved_yaml
+
+    src = Path(__file__).resolve().parents[1] / "config.yaml"
+    env = {"POLICY_TOOL_PARSER": "hermes", "POLICY_MODEL_ID": "org/model",
+           "POLICY_PATH": "/models/m"}
+    saved = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        text = resolved_yaml(src)
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+    with tempfile.TemporaryDirectory() as d:
+        copy = Path(d) / "config.yaml"
+        copy.write_text(text)
+        p = Config.load(copy).policy
+    check("the copy carries the expanded parser name", p.tool_parser == "hermes", p.tool_parser)
+    check("...and the model, without the variables set", p.model_id == "org/model")
+
+
+def test_config_profiles() -> None:
+    """Defaults reproduce the original Leanstral run; the paper profile and another model
+    (here Nemotron-style settings) are overlays, not edits."""
+    print("\n=== config profiles ===")
+    import os
+    from rlhevo.config import Config
+
+    here = Path(__file__).resolve().parents[1]
+    keys = ("POLICY_MODEL_ID", "POLICY_TOOL_PARSER", "POLICY_LORA_TARGETS",
+            "POLICY_MISTRAL_CONVERSION")
+    saved = {k: os.environ.pop(k, None) for k in keys}
+    try:
+        orig = Config.load(here / "config.yaml")
+        check("the default is the original Leanstral run",
+              orig.policy.model_id == "mistralai/Leanstral-1.5-119B-A6B"
+              and orig.policy.tool_parser == "mistral" and orig.policy.mistral_conversion
+              and orig.epochs == 9 and orig.reward.rungs["compiles_half"] == 0.3)
+        paper = Config.load(here / "config.paper.yaml")
+        check("the paper profile overlays Table 1 and four rounds",
+              paper.epochs == 4 and paper.reward.rungs["incomplete_half"] == 0.325
+              and paper.policy.model_id == orig.policy.model_id)
+        os.environ.update({"POLICY_MODEL_ID": "nvidia/model", "POLICY_TOOL_PARSER": "qwen3_coder",
+                           "POLICY_LORA_TARGETS": "all-linear",
+                           "POLICY_MISTRAL_CONVERSION": "false"})
+        other = Config.load(here / "config.yaml")
+        check("another model is selected from the environment",
+              (other.policy.model_id, other.policy.tool_parser, other.policy.lora_target_modules,
+               other.policy.mistral_conversion)
+              == ("nvidia/model", "qwen3_coder", "all-linear", False))
+    finally:
+        for k, v in saved.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+
+def test_non_mistral_parser_never_falls_back() -> None:
+    """For a model whose vLLM parser is missing, the Mistral text fallback must not stand in."""
+    print("\n=== tool parser, non-Mistral model ===")
+    from rlhevo import tool_parsing as MT
+
+    check("an unknown parser name loads nothing",
+          MT.load_vllm_parser(None, "no_such_parser") is None)
+    raw = '<think>plan</think>{"name": "read_file", "arguments": {}}'
+    r = MT.parse(raw, vllm_parser=None, fallback=False)
+    check("without the fallback no tool call is invented", r.tool_calls == [])
+    check("...and the gap is recorded as a parse error", bool(r.parse_error), r.parse_error)
+    check("<think> reasoning is recognised", MT._ANY_THINK_RE.search(raw).group(1) == "plan")
+
+    class Raising:
+        def extract_tool_calls(self, text, request=None):
+            raise ValueError("boom")
+    mistral_text = '[TOOL_CALLS][{"name": "read_file", "arguments": {}}]'
+    r = MT.parse(mistral_text, vllm_parser=Raising(), fallback=False)
+    check("a failing vLLM parser does not hand over to the Mistral fallback",
+          r.tool_calls == [] and "boom" in (r.parse_error or ""), r.parse_error)
+
+
 def test_vllm_parser_arguments_are_validated_too() -> None:
     """Arguments from vLLM's parser must be JSON, or the call goes to the fallback.
 
@@ -3016,7 +3042,7 @@ def test_vllm_parser_arguments_are_validated_too() -> None:
     print("\n=== vllm parser argument validation ===")
     from types import SimpleNamespace as NS
 
-    from rlhevo import mistral_tools as MT
+    from rlhevo import tool_parsing as MT
 
     class FakeVllm:
         def __init__(self, args: str) -> None:
@@ -3136,40 +3162,6 @@ def test_rl_only_skips_evolution_without_a_server() -> None:
               and e.data["evolution"]["harness"] == "/seed.py")
 
 
-def test_adapter_is_repacked_for_vllm_exactly() -> None:
-    """vLLM fuses q_a_proj + kv_a_proj_with_mqa; the served adapter must match, bit-exactly."""
-    print("\n=== adapter repacked for vLLM's fused_qkv_a_proj ===")
-    import importlib.util
-    import torch
-    spec = importlib.util.spec_from_file_location("vllm_adapter", HERE.parent / "cluster" / "vllm_adapter.py")
-    V = importlib.util.module_from_spec(spec); spec.loader.exec_module(V)
-    torch.manual_seed(0)
-    pre = "base_model.model.language_model.model.layers.7.self_attn."
-    t = {pre + "q_a_proj.lora_A.weight": torch.randn(32, 64), pre + "q_a_proj.lora_B.weight": torch.randn(20, 32),
-         pre + "kv_a_proj_with_mqa.lora_A.weight": torch.randn(32, 64),
-         pre + "kv_a_proj_with_mqa.lora_B.weight": torch.randn(9, 32),
-         pre + "q_b_proj.lora_A.weight": torch.randn(32, 20), pre + "q_b_proj.lora_B.weight": torch.randn(40, 32)}
-    packed, max_rank = V.pack(t)
-    x = torch.randn(3, 64)
-    want = torch.cat([x @ t[pre + "q_a_proj.lora_A.weight"].T @ t[pre + "q_a_proj.lora_B.weight"].T,
-                      x @ t[pre + "kv_a_proj_with_mqa.lora_A.weight"].T
-                      @ t[pre + "kv_a_proj_with_mqa.lora_B.weight"].T], 1)
-    got = x @ packed[pre + "fused_qkv_a_proj.lora_A.weight"].T @ packed[pre + "fused_qkv_a_proj.lora_B.weight"].T
-    check("the fused LoRA delta equals the two trained deltas, row for row",
-          torch.allclose(got, want, atol=1e-5))
-    check("no half-module LoRA survives the repack",
-          not any(".q_a_proj." in k or ".kv_a_proj_with_mqa." in k for k in packed))
-    check("other modules are copied unchanged",
-          torch.equal(packed[pre + "q_b_proj.lora_B.weight"], t[pre + "q_b_proj.lora_B.weight"]))
-    check("the fused rank (r_q + r_kv) is what --max-lora-rank must admit", max_rank == 64)
-    serve = (HERE.parent / "cluster" / "serve_policy_clustera.slurm").read_text()
-    check("a tekken-only checkpoint is served with Mistral's own tokenizer",
-          "--tokenizer-mode mistral" in serve and "tekken.json" in serve
-          and "--chat-template" not in serve.split("# THE TOKENIZER, EXPLICITLY.")[1].split("\nfi\n")[0].replace("# ", "#").split("\n", 9)[-1])
-    check("the serve script repacks and serves the _vllm variant",
-          "vllm_adapter.py" in serve and 'ADAPTER="$VADAPTER"' in serve and "max_lora_rank" in serve)
-
-
 def test_no_call_to_an_undefined_helper() -> None:
     """A private helper called but defined nowhere is a NameError that only fires on the path
     that reaches it. 8abf6861a deleted `serving._check_adapter`; nothing noticed until the first
@@ -3285,7 +3277,6 @@ def main() -> int:
     test_shim_context_exhausted()
     test_shim_subagent_session()
     test_rollout_slots()
-    test_fix_leanstral_config()
     test_shim_streaming()
     test_parity()
     test_combine()
@@ -3305,7 +3296,7 @@ def main() -> int:
     test_actor_saves_lora_only()
     test_rl_phase_script_exports_an_adapter()
     test_exported_adapter_round_trips_into_the_next_epoch()
-    test_serve_script_survives_the_sbatch_spool_copy()
+    test_serve_script_takes_the_model_from_config()
     test_serving_queue_time_is_not_a_failure()
     test_adapter_path_is_translated_to_the_cluster()
     test_certificate_reaches_the_step_record_but_not_the_batch()
@@ -3338,9 +3329,11 @@ def main() -> int:
     test_probe_routes_to_a_different_agent()
     test_jsonl_survives_exotic_line_separators()
     test_vllm_parser_arguments_are_validated_too()
+    test_non_mistral_parser_never_falls_back()
+    test_config_profiles()
+    test_cluster_copy_of_the_config_is_expanded()
     test_unprefixed_lean_tool_names_are_repaired()
     test_rl_only_skips_evolution_without_a_server()
-    test_adapter_is_repacked_for_vllm_exactly()
     test_no_call_to_an_undefined_helper()
     test_evolve_is_invoked_with_an_argument_order_it_accepts()
     test_chat_canary_catches_a_server_that_cannot_chat()

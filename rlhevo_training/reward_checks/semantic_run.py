@@ -80,6 +80,11 @@ def run(gold_lean: str, generated_lean: str) -> dict:
             # match against it.
             vac = (bool(r.get("beq_plus")) and not bool(r.get("beql"))
                    and _either_trivial(sc, gold_lean, generated_lean))
+            # A HALF MATCH PAYS ONLY FOR A NON-TRIVIAL CANDIDATE: any trivially true statement
+            # follows from the gold in the forward direction, so the probe runs there too.
+            fwd_only = (bool(r.get("gold_implies_pred", r.get("beq_plus_fwd")))
+                        and not bool(r.get("beq_plus")))
+            vac = vac or (fwd_only and bool(_provable_alone(sc, generated_lean)))
     except Exception as e:                                        # noqa: BLE001
         return {"forward": None, "backward": None,
                 "detail": f"BEq+ could not run: {type(e).__name__}: {e}", "raw": {}}

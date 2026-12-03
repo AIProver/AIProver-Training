@@ -13,6 +13,9 @@ Two jobs beyond parsing, both about making a run mean something:
 """
 from __future__ import annotations
 
+import os
+import re
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -30,25 +33,59 @@ DEFAULT_CONFIG = PKG_DIR / "config.yaml"
 # extra or missing key is a configuration error rather than a silently ignored line.
 # The ladder is a TYPE-CORRECTNESS PROGRESSION with semantic correctness as the final step:
 #
-#     no_answer  <  no_elaborate  <  incomplete  <  compiles  <  solved      (the TC chain)
-#                                    incomplete  <  incomplete_faithful  <  solved   (the SC refinement)
+#     no_answer  <  no_elaborate  <  incomplete  <  compiles  <  compiles_half  <  solved
+#                                    incomplete  <  incomplete_half  <  incomplete_faithful  <  solved
+#
+# The `_half` rungs are a BEq+ match in one direction (v_SC = 0.5 in the paper's Table 1).
 #
 # `compiles` versus `incomplete_faithful` is deliberately NOT ordered by these invariants --
 # "a compiling proof of an unverified statement" and "an unfinished proof of a verified one" are
 # not comparable a priori, and which one ranks higher is the single most consequential choice in
 # the whole design. It is a config decision, argued in DESIGN.md §4.4, and the assertions in
 # `Fitness.parse` deliberately allow either.
-RUNG_NAMES = ("no_answer", "no_elaborate", "incomplete", "compiles",
-              "incomplete_faithful", "solved")
+RUNG_NAMES = ("no_answer", "no_elaborate", "incomplete", "compiles", "incomplete_half",
+              "incomplete_faithful", "compiles_half", "solved")
 
 # The two chains the values MUST respect, whichever profile is chosen.
 RUNG_CHAINS = (
-    ("no_answer", "no_elaborate", "incomplete", "compiles", "solved"),
-    ("no_answer", "no_elaborate", "incomplete", "incomplete_faithful", "solved"),
+    ("no_answer", "no_elaborate", "incomplete", "compiles", "compiles_half", "solved"),
+    ("no_answer", "no_elaborate", "incomplete", "incomplete_half", "incomplete_faithful",
+     "solved"),
 )
 SEMANTIC_PREDICATES = ("beq_plus_trustworthy", "beq_plus", "beql")
 SELECTION_MODES = ("uct", "greedy", "random")
 ROLLOUT_AGGREGATIONS = ("mean", "max")
+
+
+_VAR = re.compile(r"\$\{(\w+)(?::-([^}]*))?\}")
+
+
+def expanded_text(path: str | Path) -> str:
+    """A config file's text with `${VAR}` and `${VAR:-default}` replaced from the environment.
+
+    An empty or unset variable takes the default; one without a default is left as written, so
+    a missing site value is visible rather than silently empty.
+    """
+    return _VAR.sub(lambda m: os.environ.get(m[1]) or (m[0] if m[2] is None else m[2]),
+                    Path(path).read_text(encoding="utf-8"))
+
+
+def _merged(base: dict, over: dict) -> dict:
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _merged(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_raw(path: str | Path) -> dict:
+    """A config as a dict, expanded, with `extends: <file>` naming a base it overrides key by key.
+
+    Profiles such as `config.paper.yaml` hold only the values they change this way.
+    """
+    path = Path(path)
+    raw = yaml.safe_load(expanded_text(path)) or {}
+    base = raw.pop("extends", None) if isinstance(raw, dict) else None
+    return _merged(load_raw(path.parent / base), raw) if base else raw
 
 
 def _resolve(p: str | Path) -> Path:
@@ -680,7 +717,7 @@ class Config:
         if not src.is_file():
             raise HevoError(f"config file not found: {src}")
         try:
-            raw = yaml.safe_load(src.read_text(encoding="utf-8")) or {}
+            raw = load_raw(src)
         except yaml.YAMLError as e:
             raise HevoError(f"{src}: not valid YAML: {e}") from e
         if not isinstance(raw, dict):

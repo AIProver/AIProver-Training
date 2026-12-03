@@ -27,9 +27,11 @@ import shutil
 import time
 from pathlib import Path
 
+import yaml
+
 from . import (dataset, evaluate, fitness, memory, mutator, prompt_round, provenance,
                regrade, render, report, roundstate, selection, triviality, validate)
-from .config import Config
+from .config import Config, load_raw
 from .io_utils import HevoError, iter_jsonl, read_json, sha256_file, write_json, write_text
 from .memory import ACCEPT, FAILED, INVALID, REJECT, Memory, Node
 from .roundstate import RoundState
@@ -91,7 +93,8 @@ def init(cfg: Config, *, force: bool = False) -> Memory:
             "initialised_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         })
     # The literal config text, so a later reader does not have to reconstruct the comments.
-    write_text(root / "config.snapshot.yaml", cfg.source.read_text(encoding="utf-8"))
+    write_text(root / "config.snapshot.yaml",
+               yaml.safe_dump(load_raw(cfg.source), sort_keys=False))
     provenance.save_grading_baseline(cfg)
 
     mem = memory.scan(cfg)

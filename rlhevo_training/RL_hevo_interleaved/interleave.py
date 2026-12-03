@@ -53,7 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rlhevo import evolution, remote, report, rl, rollout, serving, splits, state  # noqa: E402
-from rlhevo.config import Config, ConfigError                                       # noqa: E402
+from rlhevo.config import Config, ConfigError, resolved_yaml                                      # noqa: E402
 
 
 # ===========================================================================
@@ -386,7 +386,7 @@ def cmd_init(args) -> int:
     snap = cfg.run_root / "config.snapshot.json"
     snap.write_text(json.dumps(cfg.snapshot(), indent=2, sort_keys=True) + "\n")
     if cfg.source:
-        (cfg.run_root / "config.snapshot.yaml").write_text(cfg.source.read_text())
+        (cfg.run_root / "config.snapshot.yaml").write_text(resolved_yaml(cfg.source))
     print(f"[init] run root      {cfg.run_root}")
     print(f"[init] splits        {s.counts()}  fingerprint={s.fingerprint}")
     print(f"[init] frozen config fingerprint={cfg.fingerprint}")
@@ -404,7 +404,7 @@ def _check_policy_remotely(cfg) -> list[str]:
     from rlhevo import remote as _remote      # noqa: PLC0415  -- optional at import time
     system = str((cfg.rl.cluster or {}).get("system", "") or "")
     try:
-        c = _remote.clusterb() if system.startswith("clusterb") else _remote.clustera()
+        c = _remote.get(system)
     except Exception as e:                                          # noqa: BLE001
         return [f"policy.path could not be checked on {system or '?'}: {type(e).__name__}: {e}"]
     path = str(cfg.policy.path)
@@ -418,8 +418,8 @@ def _check_policy_remotely(cfg) -> list[str]:
     if shards < 1:
         problems.append(f"policy.path: {path} on {c.host} contains no .safetensors")
     if "CONFIG_OK" not in out:
-        problems.append(f"policy.path: {path} on {c.host} has no config.json -- a "
-                        f"mistral-native checkpoint cannot be trained")
+        problems.append(f"policy.path: {path} on {c.host} has no config.json, so "
+                        f"transformers cannot load it for training")
     if not problems:
         print(f"[verify] policy.path OK on {c.host}: {shards} shards + config.json")
     # A RUN THAT NEVER SERVES NEEDS NO SERVING CHECKPOINT. `serve_path` (and the mistral-native
@@ -434,9 +434,10 @@ def _check_policy_remotely(cfg) -> list[str]:
         print(f"[verify] RL-only run (evolution.rounds=0, gate off): skipping the serving "
               f"checkpoint checks on {c.host}. Turn either lever on and they apply again.")
     problems.extend(_check_host_ram(c, cfg, path))
-    problems.extend(_check_verl_patch(c))
     problems.extend(_check_verl_lm_head_patch(c))
-    problems.extend(_check_leanstral_fix(c, cfg, path, serve_too=serves))
+    if cfg.policy.mistral_conversion:
+        problems.extend(_check_verl_patch(c))
+        problems.extend(_check_leanstral_fix(c, cfg, path, serve_too=serves))
     problems.extend(_check_lean_versions(c, cfg))
     problems.extend(_check_disk(c, cfg))
     problems.extend(_check_mcp_server(c, cfg))
@@ -511,40 +512,18 @@ def _check_mcp_server(c, cfg) -> list[str]:
     return []
 
 def _check_serve_path(c, cfg) -> list[str]:
-    """Is there a checkpoint vLLM can actually SERVE, and is it still on disk?
+    """Is the checkpoint the policy server reads still on disk?
 
-    Training and serving need the same weights in DIFFERENT layouts -- fused for transformers,
-    per-expert for vLLM's native loader -- so `policy.serve_path` is a second directory, not a
-    second copy of the same one. Two things can go wrong and both are quiet:
-
-      * it is not configured, so `serving._launch` falls back to `policy.path` and vLLM dies
-        with `KeyError: layers.0.mlp.experts.down_proj` AFTER the allocation is granted;
-      * it is configured and has been PURGED. The only copy lives on ClusterA `$SCRATCH`, which
-        HPC purges on access age, and it was last read 2026-08-30. Losing it costs a ~3 h
-        `unpack_experts.slurm` rebuild, discovered at the moment the evolution phase starts.
-
-    Checked with `ls`, not by loading anything: the question is whether the bytes are there.
+    The evolution phase and the gate serve `policy.serve_path`, or `policy.path` when no
+    separate serving copy is configured. Checked with `ls`, not by loading anything: the
+    question is whether the bytes are there before an allocation is spent on them.
     """
-    sp = cfg.policy.serve_path
-    if sp is None:
-        return ["policy.serve_path is not set. The RL phase is fine (rollout_load_format is "
-                "`dummy`), but the EVOLUTION phase and the GATE need a vLLM server, and vLLM "
-                "cannot read the FUSED checkpoint `policy.path` names -- its native loader "
-                "only generates per-expert names. Point serve_path at the per-expert copy."]
-    sp = str(sp)
+    sp = str(cfg.policy.serve_path or cfg.policy.path)
     rc, out = c.sh(f"test -d {sp} && ls {sp}/*.safetensors 2>/dev/null | wc -l", timeout=60)
     shards = next((int(t) for t in out.split() if t.isdigit()), 0) if rc == 0 else 0
     if rc != 0 or shards < 1:
-        return [f"policy.serve_path: {sp} has no .safetensors on {c.host}. This is the ONLY "
-                f"checkpoint vLLM can serve; if $SCRATCH purged it, rebuild with "
-                f"cluster/unpack_experts.slurm (~3 h) and stage it to /work so it cannot "
-                f"happen again."]
-    if sp.startswith("/scratch"):
-        print(f"[verify] policy.serve_path OK on {c.host}: {shards} shards -- but it is on "
-              f"$SCRATCH, which is PURGED on access age. Stage it to /work (~266 GB free) "
-              f"before it disappears mid-run.")
-    else:
-        print(f"[verify] policy.serve_path OK on {c.host}: {shards} shards")
+        return [f"serving checkpoint {sp} has no .safetensors on {c.host}"]
+    print(f"[verify] serving checkpoint OK on {c.host}: {shards} shards")
     return []
 
 
@@ -590,12 +569,12 @@ def _check_policy_endpoint(cfg) -> list[str]:
         nodes = int(m.group(1)) if m else 0
         tp = int(re.search(r"TP=\$\{TP:-(\d+)\}", body).group(1)) if re.search(
             r"TP=\$\{TP:-(\d+)\}", body) else 0
-        gpn = 1 if str(serving.get("system", "clustera")) == "clustera" else 4
+        gpn = int(serving.get("gpus_per_node") or cfg.rl.cluster.get("gpus_per_node", 1))
         problems = []
         if nodes * gpn < max(tp, 1):
             problems.append(
                 f"{script.name} declares `#SBATCH -N {nodes or '?'}` but needs TP={tp or '?'} "
-                f"GPUs, and a {serving.get('system', 'clustera')} node has {gpn}. "
+                f"GPUs, and a {serving.get('system')} node has {gpn}. "
                 f"`serving._launch` passes no --nodes, so the script's own -N is the whole "
                 f"story: it would land on {nodes * gpn} GPU(s) and vLLM would refuse the "
                 f"tensor-parallel size after the allocation was granted.")
@@ -898,9 +877,9 @@ def _check_verl_patch(c) -> list[str]:
     presence of the patch is asserted here rather than assumed.
     """
     rc, out = c.sh(
-        "for v in $VERLENV /work/PROJECT/USER/*/verlenv; do "
+        f"for v in $VERLENV {c.scratch}/verlenv; do "
         "  f=$v/verl/utils/vllm/patch.py; [ -f \"$f\" ] && "
-        "  python3 /scratch/PROJECT/USER/rlhevo/cluster/patch_verl_moe_wrapper.py "
+        f"  python3 {c.scratch}/rlhevo/cluster/patch_verl_moe_wrapper.py "
         "  \"$f\" --check 2>&1 && break; done", timeout=90)
     if "already patched" in out or "OK " in out:
         print(f"[verify] verl MoE wrapper patch present on {c.name}")
@@ -951,7 +930,7 @@ def _check_leanstral_fix(c, cfg, path: str, *, serve_too: bool = True) -> list[s
     problems = []
     serve = getattr(cfg.policy, "serve_path", None) if serve_too else None
     for d in [path] + ([serve] if serve else []):
-        _, out = c.sh(f'python3 /scratch/PROJECT/USER/rlhevo/cluster/fix_leanstral_config.py "{d}" '
+        _, out = c.sh(f'python3 {c.scratch}/rlhevo/cluster/fix_leanstral_config.py "{d}" '
                       f'--check 2>&1', timeout=60)
         if "already fixed" in out:
             print(f"[verify] Leanstral config fix present: {d}")
@@ -959,9 +938,9 @@ def _check_leanstral_fix(c, cfg, path: str, *, serve_too: bool = True) -> list[s
             problems.append(f"Leanstral config NOT fixed at {d} on {c.name}: {out.strip()[-300:]}\n"
                             f"       run: cluster/fix_leanstral_config.py {d}")
     _, out = c.sh(
-        "for v in $VERLENV /work/PROJECT/USER/*/verlenv; do "
+        f"for v in $VERLENV {c.scratch}/verlenv; do "
         "  f=$v/transformers/models/deepseek_v3/modeling_deepseek_v3.py; [ -f \"$f\" ] && "
-        "  python3 /scratch/PROJECT/USER/rlhevo/cluster/patch_transformers_deepseek_v3_leanstral.py "
+        f"  python3 {c.scratch}/rlhevo/cluster/patch_transformers_deepseek_v3_leanstral.py "
         "  \"$f\" --check 2>&1 && break; done", timeout=90)
     if "already patched" in out:
         print(f"[verify] transformers deepseek_v3 Leanstral patch present on {c.name}")
@@ -1018,7 +997,7 @@ def _check_lean_versions(c, cfg) -> list[str]:
     if not vm_root or not cl_root:
         return []
 
-    here = _lean_stack(_vm, vm_root, "/home/USER/lean_env/lib/python3*/site-packages")
+    here = _lean_stack(_vm, vm_root, f"{sys.prefix}/lib/python3*/site-packages")
     # NOT `$VERLENV`: `c.sh` runs a plain non-login shell that never sources the machine env
     # file, so the variable is empty and the glob matches the whole filesystem root. The
     # overlay's location is the same shape on both clusters, and the verl-patch checks above
@@ -1184,7 +1163,7 @@ def _parity(cfg: Config) -> list[str]:
     than an assertion somewhere: on a host without the model they cannot run at all, and a
     check that is skipped silently is worse than one that is absent.
     """
-    from rlhevo import mistral_tools, parity
+    from rlhevo import tool_parsing, parity
 
     try:
         from transformers import AutoTokenizer
@@ -1208,17 +1187,10 @@ def _parity(cfg: Config) -> list[str]:
         return ["--parity needs verl's ContinuousTokenBuilder, which is what the RL phase "
                 "actually uses; checking against anything else would prove nothing."]
 
-    # DID verl RECOGNISE THIS MODEL?
-    #     `_MODEL_TYPE_TO_FAMILY` registers qwen2/qwen3*, minimax*, glm4*, gemma4, gpt_oss and
-    #     deepseek_v2/v3/v4 -- and no Mistral family. On an unknown `model_type` the factory
-    #     does NOT raise: it logs a warning and returns a GENERIC builder. This model's type is
-    #     `mistral4`, so the fallback is the expected path, and a generic builder framing
-    #     `[INST]` / `[TOOL_CALLS]` boundaries is precisely how every turn in the run could be
-    #     off by a few tokens with nothing to show for it.
-    #
-    #     So the fallback is reported, loudly, and then the parity check below decides whether
-    #     it actually matters. Reporting it without the check would be alarmism; running the
-    #     check without reporting it would hide which builder was tested.
+    # DID verl RECOGNISE THIS MODEL? On an unknown `model_type` the factory does not raise: it
+    # returns a GENERIC builder, which can frame turn boundaries a few tokens off with nothing
+    # to show for it. The fallback is reported, and the parity check below decides whether it
+    # matters.
     print(f"[parity] builder: {type(builder).__name__}")
     try:
         from verl.utils.tokenizer import continuous_token_wiring as _w
@@ -1228,7 +1200,7 @@ def _parity(cfg: Config) -> list[str]:
         families = getattr(_w, "_CONTINUOUS_TOKEN_BUILDER_REGISTRY", {})
         mt = getattr(getattr(tok, "config", None), "model_type", None) or "unknown"
         fam_names = {getattr(k, "value", str(k)) for k in families}
-        if not any("mistral" in f for f in fam_names):
+        if not any(f in str(mt) for f in fam_names):
             print(f"[parity] NOTE model_type={mt!r} is not in verl's builder registry "
                   f"({len(families)} families), so this is verl's GENERIC builder. The "
                   f"comparison below is what decides whether that is adequate.")
@@ -1242,15 +1214,17 @@ def _parity(cfg: Config) -> list[str]:
                    f"the tokens trained on would not be the tokens sampled")
     out.extend(f"token mask: {e}" for e in report.mask_errors)
 
+    # Mistral-format samples: for `mistral` the fallback must agree with vLLM's parser on
+    # them; for any other parser the check only proves vLLM's parser loads.
     samples = ['[TOOL_CALLS][{"name": "m_lean_goal", "arguments": {"line": 3}}]',
                '[THINK]checking[/THINK][TOOL_CALLS][{"name": "m_lean_run_code", '
                '"arguments": {"code": "theorem t : 1 = 1 := rfl"}}]',
                "no tools here, just prose"]
-    disagreements = mistral_tools.parity_check(samples, tok)
+    disagreements = tool_parsing.parity_check(samples, tok, cfg.policy.tool_parser)
     if disagreements:
         out += [f"tool-parser parity: {d}" for d in disagreements]
     else:
-        print("[parity] the tool parser agrees with vLLM's on every sample")
+        print(f"[parity] vLLM's {cfg.policy.tool_parser!r} tool parser loads and agrees")
     return out
 
 
@@ -1401,13 +1375,12 @@ def cmd_sync(args) -> int:
     # a staging exercise, and that is only true if the machine you move TO is already
     # current. `--cluster` narrows it when you deliberately want one.
     targets = ([args.cluster] if args.cluster
-               else [t for t in sync_mod.CLUSTERS])
+               else list(remote_mod.sites()))
 
     total, drifted = 0, 0
     for name in targets:
         try:
-            c = (remote_mod.clusterb() if name.startswith("clusterb")
-                 else remote_mod.clustera())
+            c = remote_mod.get(name)
             result = (sync_mod.check(cfg, c) if args.check
                       else sync_mod.push(cfg, c, verbose=False))
         except Exception as e:                                  # noqa: BLE001
@@ -1452,7 +1425,7 @@ def main() -> int:
     p = sub.add_parser("sync", help="mirror this repo onto the cluster (automatic on launch)")
     p.add_argument("--check", action="store_true",
                    help="report drift and exit non-zero; change nothing")
-    p.add_argument("--cluster", choices=("clusterb", "clustera"), default=None,
+    p.add_argument("--cluster", default=None,
                    help="only this machine; default is every cluster")
     p.set_defaults(fn=cmd_sync)
 

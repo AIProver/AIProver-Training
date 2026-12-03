@@ -30,6 +30,8 @@
 #
 #     This shadow applies ONLY to jobs that bind $VERLENV. The serving job does not bind it,
 #     so plain inference keeps the container's 5.15.0 exactly as it is today.
+#
+# PRUNE_DRY_RUN=1 prints what the prune would delete and deletes nothing.
 set -uo pipefail
 set +u; module load hpc-apptainer; set -u
 # WHICH MACHINE. Defaults to clustera for backwards compatibility; the ClusterB trainer
@@ -38,13 +40,16 @@ set +u; module load hpc-apptainer; set -u
 source "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/${RLHEVO_ENV:-clustera.env}"
 
 OUT=$RLHEVO_REMOTE/resolve
-mkdir -p "$OUT" "$VERLENV" /scratch/PROJECT/USER/pipcache
+PIPCACHE=${PIPCACHE:-$RLHEVO_REMOTE/pipcache}
+mkdir -p "$OUT" "$VERLENV" "$PIPCACHE"
 echo "[verl] host=$(hostname) job=${SLURM_JOB_ID:-none}"
 echo "[verl] overlay: $VERLENV"
 
-BIND=(--bind "$OUT":/out --bind "$VERLENV":/verlenv
-      --bind /scratch/PROJECT/USER/pipcache:/pipcache)
-ENVS=(--env PIP_CACHE_DIR=/pipcache --env PIP_DISABLE_PIP_VERSION_CHECK=1)
+# The container sees only these binds: never the host $HOME or the current directory.
+BIND=(--no-mount home,cwd --bind "$OUT":/out --bind "$VERLENV":/verlenv
+      --bind "$PIPCACHE":/pipcache)
+ENVS=(--env PIP_CACHE_DIR=/pipcache --env PIP_DISABLE_PIP_VERSION_CHECK=1
+      --env PRUNE_DRY_RUN="${PRUNE_DRY_RUN:-0}")
 RUN=($APPTAINER exec "${BIND[@]}" "${ENVS[@]}" "$CONTAINER")
 
 # ---------------------------------------------------------------- 1. freeze + resolve
@@ -90,10 +95,11 @@ tail -15 "$OUT/pip-install.log"
 # protobuf 7.36.0, which silently replaced the container's 6.33.6 for the whole job.
 echo "[verl] === 4. prune distributions the container already provides"
 "${RUN[@]}" python3 - <<'PY'
-import re, shutil, sys
+import os, re, shutil, sys
 from pathlib import Path
 
 KEEP_SHADOW = {"transformers", "tokenizers"}   # deliberate: see the header
+DRY = os.environ.get("PRUNE_DRY_RUN") == "1"
 
 def norm(n): return re.sub(r"[-_.]+", "-", n).lower()
 
@@ -107,6 +113,7 @@ for line in Path("/out/container-freeze.txt").read_text().splitlines():
         container.add(norm(name))
 
 overlay = Path("/verlenv")
+root = overlay.resolve()
 pruned, kept, shadowed = [], [], []
 for info in sorted(overlay.glob("*.dist-info")):
     meta = info / "METADATA"
@@ -124,21 +131,15 @@ for info in sorted(overlay.glob("*.dist-info")):
     if n not in container:
         kept.append(name)
         continue
-    # Remove the distribution: its RECORD lists every path it installed.
+    # Remove exactly the files its RECORD lists, and only those inside the overlay. RECORD
+    # holds paths such as `../../bin/<script>`, so each is resolved before it is trusted.
     rec = info / "RECORD"
-    targets = set()
-    if rec.is_file():
-        for row in rec.read_text(errors="replace").splitlines():
-            p = row.split(",")[0].strip()
-            if p:
-                targets.add(p.split("/")[0])
-    for t in targets:
-        p = overlay / t
-        if p.is_dir():
-            shutil.rmtree(p, ignore_errors=True)
-        elif p.exists():
-            p.unlink()
-    shutil.rmtree(info, ignore_errors=True)
+    for row in rec.read_text(errors="replace").splitlines() if rec.is_file() else []:
+        p = (overlay / row.split(",")[0].strip()).resolve()
+        if root in p.parents and p.is_file():
+            print(f"  would unlink {p}") if DRY else p.unlink()
+    if not DRY:
+        shutil.rmtree(info, ignore_errors=True)
     pruned.append(name)
 
 print(f"  PRUNED   ({len(pruned)}): {' '.join(sorted(pruned)) or '-'}")

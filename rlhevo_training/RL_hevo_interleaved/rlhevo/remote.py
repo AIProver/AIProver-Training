@@ -356,28 +356,31 @@ class Forwards:
 
 
 # ===========================================================================
-# THE TWO CLUSTERS
+# THE CLUSTERS, FROM THE SITE FILE
 # ===========================================================================
-def clustera() -> Cluster:
-    return Cluster(name="clustera", host="USER@clustera.example.org",
-                   sock=Path.home() / ".ssh/clustera.sock",
-                   scratch="/scratch/PROJECT/USER",
-                   account=os.environ.get("CLUSTERA_ACCOUNT", "ALLOCATION_A"),
-                   partition="gh", dev_partition="gh-dev", arch="aarch64")
+# Site-specific values (login host, scratch, allocation, partitions) are not tracked. They
+# live in `sites.yaml` next to `config.yaml`, or in the file `RLHEVO_SITES` names, keyed by
+# the name `rl.cluster.system` and `serving.system` use; `sites.example.yaml` documents it.
+SITES_FILE = Path(os.environ.get("RLHEVO_SITES")
+                  or Path(__file__).resolve().parents[1] / "sites.yaml")
 
 
-def clusterb() -> Cluster:
-    return Cluster(name="clusterb", host="USER@clusterb.example.org",
-                   sock=Path.home() / ".ssh/clusterb.sock",
-                   scratch="/scratch/PROJECT/USER",
-                   account=os.environ.get("CLUSTERB_ACCOUNT", "ALLOCATION_B"),
-                   partition="h100", dev_partition="h100", arch="x86_64")
-
-
-CLUSTERS = {"clustera": clustera, "clusterb": clusterb}
+def sites() -> dict[str, dict]:
+    """Every cluster the site file defines, by name."""
+    import yaml                                                # noqa: PLC0415
+    if not SITES_FILE.is_file():
+        raise RemoteError(f"no site file at {SITES_FILE}; copy sites.example.yaml to "
+                          f"sites.yaml and describe the cluster, or set RLHEVO_SITES")
+    return yaml.safe_load(SITES_FILE.read_text()) or {}
 
 
 def get(name: str) -> Cluster:
-    if name not in CLUSTERS:
-        raise RemoteError(f"unknown cluster {name!r}; known: {sorted(CLUSTERS)}")
-    return CLUSTERS[name]()
+    known = sites()
+    if name not in known:
+        raise RemoteError(f"unknown cluster {name!r}; {SITES_FILE} defines {sorted(known)}")
+    d = known[name]
+    return Cluster(name=name, host=d["host"],
+                   sock=Path(d.get("sock") or Path.home() / f".ssh/{name}.sock").expanduser(),
+                   scratch=d["scratch"], account=d.get("account", ""),
+                   partition=d["partition"], dev_partition=d.get("dev_partition", d["partition"]),
+                   arch=d.get("arch", "x86_64"))

@@ -47,12 +47,15 @@ set +u; module load hpc-apptainer; set -u
 source "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/${RLHEVO_ENV:-clusterb.env}"
 
 OUT=$RLHEVO_REMOTE/resolve_overlay
-mkdir -p "$OUT" "$VERLENV" /scratch/PROJECT/USER/pipcache
+PIPCACHE=${PIPCACHE:-$RLHEVO_REMOTE/pipcache}
+mkdir -p "$OUT" "$VERLENV" "$PIPCACHE"
 echo "[overlay-deps] host=$(hostname) job=${SLURM_JOB_ID:-none}"
 echo "[overlay-deps] overlay: $VERLENV"
 
-BIND=(--bind "$OUT":/out --bind "$VERLENV":/verlenv
-      --bind /scratch/PROJECT/USER/pipcache:/pipcache --bind /scratch --bind /work)
+# --no-mount home,cwd: the container never sees $HOME or the submit directory, so no step
+# running inside it can delete them, as the overlay prune of install_verl once did.
+BIND=(--no-mount home,cwd --bind "$OUT":/out --bind "$VERLENV":/verlenv
+      --bind "$PIPCACHE":/pipcache --bind /scratch --bind /work)
 ENVS=(--env PIP_CACHE_DIR=/pipcache --env PIP_DISABLE_PIP_VERSION_CHECK=1
       --env PYTHONPATH=/verlenv)
 RUN=($APPTAINER exec "${BIND[@]}" "${ENVS[@]}" "$CONTAINER")

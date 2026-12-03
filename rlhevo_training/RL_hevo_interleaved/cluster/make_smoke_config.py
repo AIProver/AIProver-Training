@@ -6,9 +6,9 @@ launcher, its own render_config or its own reward manager, because then it tests
 other than what runs. So this rewrites `config.yaml` in place-by-copy with the smallest
 numbers that still exercise every branch:
 
-  * the tiny model has Leanstral's EXACT architecture (see build_tiny_leanstral.slurm), so
-    `render_config`, the FSDP loader, the LoRA regex, vLLM's native path and the weight sync
-    all take the same branches they will take tonight.
+  * the smoke model should share the production model's architecture, so `render_config`,
+    the FSDP loader, the LoRA targets, vLLM's loader and the weight sync all take the same
+    branches the full run will take.
   * one step, four problems, two rollouts -- enough for GRPO to form a group and for the
     optimizer to take a step, which is what makes the WEIGHT SYNC happen. That sync is the
     only thing left that cannot be probed offline.
@@ -27,6 +27,8 @@ d["policy"]["path"] = model
 # LoRA rank stays as-is: the regex and the merge path are what is under test, not the rank.
 
 rl = d["rl"]
+# The smoke sizes below are set on `rl.cluster`; a per-cluster override would undo them.
+rl.pop("clusters", None)
 rl["steps_per_epoch"] = 1
 rl["problems_per_step"] = 4
 rl["rollouts_per_problem"] = 2

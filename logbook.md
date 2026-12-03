@@ -14,10 +14,11 @@
 - Copy the run records that exist only on the cluster: the `hevo_mixed_v1` memory tree behind
   the evolved harness, and the interleaved RLSF and HarnessEvolve run (gate scores, accepted
   rounds, per-round adapters).
-- Publish the intermediate SAM and SFT adapters and `heads.pt` if the ablations are to be
-  reproducible without retraining; the final model is `AIProver/aiprover-119b`.
+- Bring the code in line with the paper on Issues 2 to 7 and 9, and port the parts that exist
+  only outside this repository.
 - Replace the cluster-specific job scripts in `rlhevo_training/RL_hevo_interleaved/cluster/`
   and `harness_runner/*.sbatch` with generic versions.
+- Add the CriticLeanGPT-checked informalization loop of App. A.2.3, or correct the appendix.
 - Add the CriticLeanGPT-checked informalization loop of App. A.2.3, or correct the appendix.
 - Add license terms for the Mizar Mathematical Library, the bounded-arithmetic textbook,
   ShadowBench, and MathAtlas to the data repository, or drop the derived external files.
@@ -35,13 +36,18 @@
   from the champion `hevo_mixed_v1/d01_r04` only in default paths.
 - Released the data as the Hugging Face dataset `AIProver/AIProver-Data` and the model weights
   as `AIProver/aiprover-119b`.
+- Released the data as the Hugging Face dataset `AIProver/AIProver-Data` and the model weights
+  as `AIProver/aiprover-119b`.
+- Scored the pass@k curve of MathAtlas-Hard with the `or_fl_and_nl` rule of Table 3; both it
+  and `evaluation/metrics.py` now read the scorers from `evaluation/scoring.py`.
 - Passed the GPU-free test suites: HarnessEvolve, the RLSF driver, the reward checks (57), SAM
   (48), and statement extraction.
 
 ## Decisions
 
-- The code and configurations stay as they ran, and departures of the paper from them are
-  listed below as errata for the camera-ready version.
+- The paper is the reference, and the code is brought in line with it. The exception is semantic
+  correctness: the code keeps `or_fl_and_nl`, which produced every reported number, and App.
+  A.4.1 is reworded in the camera-ready version to define SC by that rule.
 - The data lives in a Hugging Face dataset repository, mounted as the `data/` submodule, since
   its 3.5 GB exceed the GitHub LFS quota and the Hub serves it with a dataset viewer.
 - AIProver-Harness is a submodule for the coding-agent skill, whereas the evolved harness of
@@ -49,12 +55,14 @@
 
 ## Issues
 
-The rebuttal version departs from the code and the run configuration in the following points.
+The code departs from the rebuttal version in the following points. Item 1 is corrected in
+the paper, whereas items 2 to 9 are corrected in the code or require artifacts from the runs.
 
 1. Semantic correctness on LoCoBench-Val. App. A.4.1 defines SC as the conjunction of all four
-   judge verdicts, whereas every reported number uses `or_fl_and_nl`, which requires only one
-   judge's formal verdict. The conjunction is the `consensus` scorer and gives lower numbers,
-   for example 14.9 instead of 23.1 for Claude-Opus-5.
+   judge verdicts, whereas every reported number uses `or_fl_and_nl`, which accepts a candidate
+   when either judge accepts the formal comparison and both judges accept the informal one. The
+   camera-ready version adopts the latter definition; the conjunction, the `consensus` scorer,
+   gives lower numbers, for example 14.9 instead of 23.1 for Claude-Opus-5.
 2. Reward. Table 1 credits a one-direction BEq+ match (rungs 0.325 and 0.60), whereas the
    reward passes a single match verdict for both directions, so a half match scores as a miss.
 3. RLSF adapters. App. A.1 places LoRA on all linear layers, whereas the run targets the
@@ -70,5 +78,7 @@ The rebuttal version departs from the code and the run configuration in the foll
    CriticLeanGPT checks until accepted, whereas `locobench/` calls Claude Sonnet 4.6 through
    OpenRouter for the Lean sources and GPT-OSS-120B by default for the Mizar sources, and no
    CriticLeanGPT loop exists in any branch.
-10. Pass@k on MathAtlas-Hard. `evaluation/external_benchmarks/passk_curve.py` counts a sample as
-   correct under the four-way conjunction, whereas Table 3 uses `or_fl_and_nl`.
+9. Informalization. App. A.2.3 describes a Claude Code (Opus 4.8) writer whose drafts
+   CriticLeanGPT checks until accepted, whereas `locobench/` calls Claude Sonnet 4.6 through
+   OpenRouter for the Lean sources and GPT-OSS-120B by default for the Mizar sources, and no
+   CriticLeanGPT loop exists in any branch.

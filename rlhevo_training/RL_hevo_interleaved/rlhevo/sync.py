@@ -170,12 +170,9 @@ def check(cfg: Config, c: Any) -> dict:
     return push(cfg, c, dry_run=True)
 
 
-CLUSTERS = ("clusterb", "clustera")
-
-
 def _cluster(name: str) -> Any:
     from . import remote as remote_mod
-    return remote_mod.clusterb() if name.startswith("clusterb") else remote_mod.clustera()
+    return remote_mod.get(name)
 
 
 def push_all(cfg: Config, *, required: str | None = None, verbose: bool = True) -> dict:
@@ -192,7 +189,8 @@ def push_all(cfg: Config, *, required: str | None = None, verbose: bool = True) 
     training on is a reason to warn, not a reason to refuse to submit.
     """
     out: dict[str, Any] = {"clusters": {}, "changed": 0, "failed": []}
-    for name in CLUSTERS:
+    from . import remote as remote_mod
+    for name in remote_mod.sites():
         try:
             c = _cluster(name)
             r = push(cfg, c, verbose=False)

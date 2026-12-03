@@ -1,5 +1,6 @@
 #!/bin/bash
 #SBATCH -J rlhevo_serve
+#SBATCH -N 1
 # Serve one epoch's policy for the evolution phase and the gate.
 #
 #   sbatch serve_policy.sbatch <BASE_MODEL_DIR> <ADAPTER_DIR|""> <HANDOFF_FILE> <SERVED_NAME>
@@ -25,7 +26,7 @@ SERVED_NAME=${4:-policy}
 PORT=${PORT:-8061}
 
 mkdir -p "$(dirname "$HANDOFF")"
-source ~/lean_env/bin/activate 2>/dev/null || true
+[ -n "${VLLM_ENV:-}" ] && source "$VLLM_ENV/bin/activate"
 
 # The jobid and the adapter go into the handoff so a stale file cannot silently point a client
 # at a dead node -- or, worse, at a live server running a DIFFERENT epoch's policy, which
@@ -38,31 +39,22 @@ command -v nvidia-smi >/dev/null && \
 
 ARGS=(serve "$MODEL_DIR"
       --port "$PORT"
-      # LEANSTRAL'S FULL CONTEXT, AND IT MUST HAVE HEADROOM OVER THE HARNESS'S THRESHOLD.
-      #     This read 200000 -- exactly the harness's own `auto_compact_threshold`
-      #     (`MODEL["max_context"] = 200_000`). Equal numbers are the trap, not a match:
-      #     vibe compacts when the context REACHES the threshold, so a request can already be
-      #     over it by the time it is sent, and a 200k server rejects that outright. Measured
-      #     in the step0val eval -- both arms ran the same 200k threshold and only the arm on
-      #     the 200k SERVER produced context-overflow deaths (16 rollouts); the arm on ClusterA's
-      #     1M server could not hit that failure at all.
-      #
-      #     MLA is what makes this affordable: the KV cache holds a 576-dim latent per token,
-      #     not full per-head K/V, so 4 GH200 at TP=4 measured a 1,170,032-token cache -- above
-      #     the full context -- with weights at 55.99 GiB/GPU (job 953603).
-      #
-      #     This is the SERVING layer. The RL path deliberately does the opposite: its engine
-      #     `max_model_len` is 147456, BELOW the harness threshold, precisely so compaction can
-      #     never fire -- vibe's compaction rewrites history and would raise `NotAppendOnly` in
-      #     `tokens.Trace`. Do not "unify" the two; they are solving different problems.
-      --max-model-len 1048576
+      # The model's context window, set ABOVE the harness's compaction threshold: vibe
+      # compacts when the context reaches that threshold, so a request can already exceed it
+      # when sent, and a server sized exactly at the threshold rejects it. The RL engine's
+      # `rl.max_model_len` deliberately stays below the threshold instead, so compaction never
+      # rewrites a trajectory that is being recorded.
+      --max-model-len "${MAX_MODEL_LEN:?set MAX_MODEL_LEN (serving.max_model_len)}"
       --tensor-parallel-size "${TP:-4}"
-      # The harness is a TOOL-CALLING agent and its prompt was evolved against exactly these
-      # parsers. Dropping them would hand the agent raw `[TOOL_CALLS]` text, which reads as a
-      # model that has stopped calling tools.
-      --tool-call-parser mistral
-      --enable-auto-tool-choice
-      --reasoning-parser mistral)
+      # The harness is a TOOL-CALLING agent and its prompt was evolved against the parsed
+      # message shape, so the model's own vLLM parsers are required (`policy.tool_parser`,
+      # `policy.reasoning_parser`). Dropping them hands the agent raw tool-call text.
+      --tool-call-parser "${TOOL_CALL_PARSER:?set TOOL_CALL_PARSER (policy.tool_parser)}"
+      --enable-auto-tool-choice)
+[ -n "${REASONING_PARSER:-}" ] && ARGS+=(--reasoning-parser "$REASONING_PARSER")
+# Site- or model-specific vLLM flags, e.g. "--gpu-memory-utilization 0.85".
+read -ra EXTRA <<< "${VLLM_EXTRA_ARGS:-}"
+ARGS+=("${EXTRA[@]}")
 
 if [ -n "$ADAPTER" ] && [ -d "$ADAPTER" ]; then
   # THE ADAPTER TAKES THE HARNESS'S MODEL NAME, and the base weights are renamed out of the

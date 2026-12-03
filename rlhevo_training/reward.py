@@ -18,18 +18,22 @@ THE TABLE. This is the specification; everything else in this file only implemen
  yes         no                  --              --                    --                        0.05
  yes         yes                 no              not verified          --                        0.15
  yes         yes                 YES             not verified          --                        0.30
+ yes         yes                 no              ONE DIRECTION         --                        0.325
  yes         yes                 no              VERIFIED              --                        0.50
+ yes         yes                 YES             ONE DIRECTION         --                        0.60
  yes         yes                 YES             VERIFIED              b in (0,1]                1.00 - 0.10*(1-b)
 
+This is Table 1 of the paper: with v_SC in {0, 0.5, 1}, an unfinished proof earns
+0.15 + 0.35 v_SC and a finished one 0.30 + 0.60 v_SC, whose top value is the solved row. The
+original run behind aiprover-119b credited no half match, so `DEFAULT_REWARDS` sets the two
+ONE DIRECTION rows to their misses (0.15, 0.30) and `PAPER_REWARDS` holds Table 1's values.
 A crash, a timeout or a missing verdict is also 0.00 AND stays in the denominator, so a
 policy can never gain by failing to produce a result.
 
-WHY THE STEPS ARE UNEVEN. Each is strictly more of the task done than the last, and the gaps
-say how hard each property is to get right. Getting the statement verified when the proof is
-already finished is worth 0.55 (0.30 -> 0.85); finishing the proof once the statement is
-verified is worth 0.35 (0.50 -> 0.85); making the proof follow the given argument is worth
-0.15. The statement stays the dominant term, which is correct -- a beautifully structured
-proof of the wrong theorem is worth nothing extra.
+WHY THE STEPS ARE UNEVEN. A matched statement outweighs a finished proof, since a flawless
+proof of the wrong theorem is not useful, and a half match (one BEq+ direction) earns half of
+the semantic increment. The half-match rows pass the same admission tests as the 0.30 row,
+because a trivially weak statement follows from any gold in the forward direction.
 
 TWO NAMES THAT HAVE CAUSED REAL CONFUSION, because the underlying grader's field names are
 misleading and are not ours to rename:
@@ -86,19 +90,23 @@ UNFINISHED         = "incomplete"           # -> 0.15  Lean took it, but it is n
                                             #          a `sorry`, or a vacuous file
 PROVED_NOT_MATCHED = "compiles"             # -> 0.30  a real, finished proof of a non-trivial
                                             #          theorem we could not match to the gold
+HALF_NOT_PROVED    = "incomplete_half"      # -> 0.15 (Table 1: 0.325) one BEq+ direction, unfinished
 MATCHED_NOT_PROVED = "incomplete_faithful"  # -> 0.50  statement verified, proof still missing
+HALF_PROVED        = "compiles_half"        # -> 0.30 (Table 1: 0.60)  one BEq+ direction, finished
 SOLVED             = "solved"               # -> 1.00 - 0.10*(1-b)  the deliverable
 
 # Worst to best. Every consumer that reports a histogram should use this order.
-OUTCOMES = (NOTHING_WRITTEN, DOES_NOT_COMPILE, UNFINISHED,
-            PROVED_NOT_MATCHED, MATCHED_NOT_PROVED, SOLVED)
+OUTCOMES = (NOTHING_WRITTEN, DOES_NOT_COMPILE, UNFINISHED, PROVED_NOT_MATCHED,
+            HALF_NOT_PROVED, MATCHED_NOT_PROVED, HALF_PROVED, SOLVED)
 
 OUTCOME_LABEL = {
     NOTHING_WRITTEN:    "nothing written",
     DOES_NOT_COMPILE:   "written, does not compile",
     UNFINISHED:         "compiles, proof unfinished",
     PROVED_NOT_MATCHED: "proved, statement not matched to the reference",
+    HALF_NOT_PROVED:    "statement matches the reference in one direction, proof unfinished",
     MATCHED_NOT_PROVED: "statement matches the reference, proof unfinished",
+    HALF_PROVED:        "proved, statement matches the reference in one direction",
     SOLVED:             "solved",
 }
 
@@ -110,9 +118,14 @@ DEFAULT_REWARDS = {
     DOES_NOT_COMPILE:   0.05,
     UNFINISHED:         0.15,
     PROVED_NOT_MATCHED: 0.30,
+    HALF_NOT_PROVED:    0.15,   # the original run: a half match earns what a miss earns
     MATCHED_NOT_PROVED: 0.50,
+    HALF_PROVED:        0.30,   # likewise
     SOLVED:             1.00,   # the CEILING of the top band, not a flat value; see below
 }
+
+# Table 1 of the paper, which credits a half match (v_SC = 0.5); `config.paper.yaml` uses it.
+PAPER_REWARDS = {**DEFAULT_REWARDS, HALF_NOT_PROVED: 0.325, HALF_PROVED: 0.60}
 
 # Of the top reward, how much rides on the proof's LENGTH agreeing with the reference proof's.
 #
@@ -156,6 +169,7 @@ class Signals:
     statement_is_trivial: bool | None = None         # closed by the automation on its own
     statement_matches_reference: bool | None = None  # BEq+, FL vs FL: against the gold
                                                      #   Lean statement, not the English
+    statement_half_matches: bool | None = None       # exactly one BEq+ direction proved
     brevity: float | None = None                     # FL vs FL: how close the proof is in
                                                      #   LENGTH to the reference proof. A
                                                      #   DEDUCTION: None means no penalty.
@@ -188,17 +202,25 @@ def outcome_for(s: Signals) -> str:
     # COLUMN 4 -- does the FL statement match the FL reference (BEq+)?
     # `is True`, not truthiness: an unknown is NOT a match, and must never score as one.
     matches = s.statement_matches_reference is True
+    # A half match (v_SC = 0.5) passes the same admission tests as row 4, since any trivially
+    # weak statement, `True` included, follows from the gold in the forward direction.
+    admissible = s.declares_theorem and s.statement_is_trivial is not True
+    half = not matches and s.statement_half_matches is True and admissible
 
     # COLUMN 3 -- proof finished?
     if not s.proved:
         if matches:
-            return MATCHED_NOT_PROVED           # ROW 5  ->  0.50
-        return UNFINISHED                       # ROW 3  ->  0.15
+            return MATCHED_NOT_PROVED           # 0.15 + 0.35  =  0.50
+        if half:
+            return HALF_NOT_PROVED              # 0.15 + 0.175 =  0.325
+        return UNFINISHED                       # 0.15
 
     if matches:
-        # The NAME of row 6. Its number is not a constant -- `reward_for_outcome` computes
-        # 1.00 - 0.10*(1-b) for it, and this is the only row brevity applies to.
-        return SOLVED                           # ROW 6  ->  1.00 - 0.10*(1-b)
+        # The NAME of the top row. Its number is not a constant -- `reward_for_outcome`
+        # computes 1.00 - 0.10*(1-b) for it, and this is the only row brevity applies to.
+        return SOLVED                           # 1.00 - 0.10*(1-b)
+    if half:
+        return HALF_PROVED                      # 0.30 + 0.30  =  0.60
 
     # ROW 4, but it has TWO admission tests, because this is the row a policy would farm:
     #   declares_theorem      a file no statement can be extracted from has formalized
@@ -207,8 +229,8 @@ def outcome_for(s: Signals) -> str:
     #                         (`theorem t (n : Nat) : n = n := rfl` compiles, is not vacuous).
     # `is not True` keeps an unmeasurable statement admissible, so a flaky checker cannot
     # demote honest work; a high unknown rate should trip a validity gate instead.
-    if s.declares_theorem and s.statement_is_trivial is not True:
-        return PROVED_NOT_MATCHED               # ROW 4  ->  0.30
+    if admissible:
+        return PROVED_NOT_MATCHED               # 0.30
 
     # Failed an admission test: a finished proof, but of nothing. Demoted to row 3 -- this is
     # the one path the table above does not show as its own line.
@@ -228,7 +250,7 @@ def reward_for_outcome(outcome: str, rewards: dict | None = None,
     rewards = rewards or DEFAULT_REWARDS
     value = rewards[outcome]
 
-    # ROWS 1-5 are constants, straight from the table: 0.00 / 0.05 / 0.15 / 0.30 / 0.50.
+    # Every row but the top one is a constant, straight from the table.
     if outcome != SOLVED or not band:
         return value
 

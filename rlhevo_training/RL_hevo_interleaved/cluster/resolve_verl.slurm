@@ -26,13 +26,16 @@
 # transformers, the resolver wants to DOWNGRADE it, and that decision needs a human.
 set -uo pipefail
 set +u; module load hpc-apptainer; set -u
-source "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/clustera.env" 2>/dev/null || source /scratch/PROJECT/USER/rlhevo/cluster/clustera.env
+source "${SLURM_SUBMIT_DIR:-$(dirname "$0")}/${RLHEVO_ENV:-clustera.env}"
 
 OUT=$RLHEVO_REMOTE/resolve
-mkdir -p "$OUT" /scratch/PROJECT/USER/pipcache
+PIPCACHE=${PIPCACHE:-$RLHEVO_REMOTE/pipcache}
+mkdir -p "$OUT" "$PIPCACHE"
 echo "[resolve] host=$(hostname) job=${SLURM_JOB_ID:-none} container=$CONTAINER"
 
-BIND=(--bind "$OUT":/out --bind /scratch/PROJECT/USER/pipcache:/pipcache)
+# --no-mount home,cwd: the container never sees $HOME or the submit directory, so no step
+# running inside it can delete them, as the overlay prune of install_verl once did.
+BIND=(--no-mount home,cwd --bind "$OUT":/out --bind "$PIPCACHE":/pipcache)
 ENVS=(--env PIP_CACHE_DIR=/pipcache --env PIP_DISABLE_PIP_VERSION_CHECK=1)
 
 # The freeze is the ground truth for the prune step later, and for the record.

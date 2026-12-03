@@ -180,6 +180,11 @@ def _semantic(hevo_cfg: Any, node: Any, stats: dict, run: bool, max_passes: int)
     stats["semantic_ok"] = ok
     stats["semantic"] = detail
     stats["semantic_counts"] = evaluate.semantic_status_counts(node)
+    # The triviality pass, after the semantic verdicts it selects on, exactly as harness
+    # evolution runs it. Without it every statement's triviality is unknown, and unknown is
+    # admissible, so a trivially weak statement would collect the `compiles` and half-match
+    # rungs in the RL reward.
+    stats["triviality"] = hevo_link.triviality().run_pass(hevo_cfg, node)
     return stats
 
 

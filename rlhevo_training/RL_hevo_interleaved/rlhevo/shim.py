@@ -17,7 +17,7 @@ an RL phase that endpoint is this shim, and the substitution is invisible to it.
 
 WHY NOT JUST PROXY TO A NORMAL vLLM SERVER AND READ THE TOKEN IDS BACK
     Because the policy is a TOOL-CALLING model. Between the engine and the HTTP response sits
-    `--tool-call-parser mistral --reasoning-parser mistral`, which rewrites the generation into
+    the server's `--tool-call-parser` and `--reasoning-parser`, which rewrite the generation into
     `content` + `reasoning_content` + structured `tool_calls`. The raw token sequence is gone,
     and re-encoding what comes out does not reproduce it. verl measured the consequence and
     states it plainly: training on re-rendered chat history makes PPO "not even converge".
@@ -55,7 +55,7 @@ import uuid as _uuid
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 
-from . import mistral_tools
+from . import tool_parsing
 from .tokens import NotAppendOnly, Trace
 
 # (prompt_ids, sampling_params, request_id) -> (token_ids, logprobs | None)
@@ -100,6 +100,7 @@ class Shim:
     def __init__(self, *, generate: Generate, make_trace: Callable[[list[dict] | None], Trace],
                  decode: Callable[[list[int]], str], model_id: str,
                  sampling: dict | None = None, vllm_parser: Any = None,
+                 parse_fallback: bool = True,
                  max_response_tokens: int | None = None,
                  max_model_len: int | None = None):
         self._generate = generate
@@ -115,6 +116,8 @@ class Shim:
         self._config_sampling = dict(sampling or {})
         self.sampling = dict(self._config_sampling)
         self.vllm_parser = vllm_parser
+        # Whether the Mistral text fallback may stand in for a missing vLLM parser.
+        self.parse_fallback = parse_fallback
         self.max_response_tokens = max_response_tokens
         # The engine's total context. Without it, `_sampling_params` cannot bound a request by
         # the remaining window and the "no room to generate" guard is dead code.
@@ -311,7 +314,8 @@ class Shim:
             s.trace.emit(token_ids, logprobs)
 
         text = self._decode(token_ids)
-        parsed = mistral_tools.parse(text, vllm_parser=self.vllm_parser,
+        parsed = tool_parsing.parse(text, vllm_parser=self.vllm_parser,
+                                    fallback=self.parse_fallback,
                                      id_prefix=f"c{s.calls}")
         if parsed.parse_error:
             # Recorded, not raised. A generation we could not read is still a real generation
@@ -499,7 +503,7 @@ class Shim:
                 f"policy failure.")
         return params
 
-    def _response(self, s: Session, parsed: mistral_tools.ParsedMessage,
+    def _response(self, s: Session, parsed: tool_parsing.ParsedMessage,
                   prompt_ids: list[int], token_ids: list[int],
                   budget: int | None = None) -> dict:
         # `finish_reason` could previously only be "stop" or "tool_calls", because the parser

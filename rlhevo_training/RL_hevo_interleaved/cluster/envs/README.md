@@ -1,9 +1,8 @@
 # Frozen host environments
 
-`pip freeze` of the venvs the AGENT HARNESS runs as host processes, captured from ClusterB
-on 2026-08-29. They exist so the same environment can be REBUILT on another architecture
-rather than copied: ClusterA is aarch64 and ClusterB is x86_64, and a venv holds compiled
-wheels, so `rsync` produces something that imports and then segfaults.
+`pip freeze` of the environments the agent harness runs as host processes, captured on an
+x86_64 host. They exist so the same environment can be rebuilt on another architecture rather
+than copied, since a venv holds compiled wheels. `./setup.sh train` builds both into `envs/`.
 
 | | |
 |---|---|

@@ -1,68 +1,43 @@
-epochs: 9
+# Interleaved HarnessEvolve and Agentic RLSF (Sec. 4.2, App. A.1).
+#
+# THE DEFAULTS REPRODUCE THE ORIGINAL LEANSTRAL RUN. `config.paper.yaml` overlays the paper's
+# settings (Table 1's half credit, the 30 s equivalence timeout, 4 rounds), and another model
+# such as Nemotron is selected through the environment without editing either file: every
+# `${VAR:-default}` below takes the variable when it is set and the original run's value when it
+# is not (README.md, "Running another model"). `sites.yaml` (from `sites.example.yaml`) describes
+# a cluster other than the original two, named by RLHEVO_CLUSTER.
+epochs: 9                     # interleaved rounds of HarnessEvolve and Agentic RLSF
 policy:
-  model_id: mistralai/Leanstral-1.5-119B-A6B
-  # THE INITIAL POLICY. One path, on SHARED /work, for both clusters.
-  #     storage `/work` is cross-mounted on ClusterA and ClusterB, so both machines name the
-  #     same bytes -- which is what lets the RL phase move between them without a re-stage.
-  #     `rl.render_config` writes this into the rendered verl.yaml AND into env.sh as
-  #     $BASE_MODEL, so the trainer and every preflight read one value.
-  #
-  #     There WAS a `path_by_system` override sending ClusterA to /scratch, from a time when
-  #     /work was near quota. /work now holds the checkpoint (238.8 GB, byte-identical to the
-  #     scratch copy) with room to spare, and /scratch is PURGE-ELIGIBLE -- the ClusterA copy had
-  #     not been touched in 15 days. A run whose weights are deleted between submission and
-  #     start fails after its queue wait, which is the most expensive way to learn this.
-  path: /work/PROJECT/USER/leanstral_hf_fused
-  # THE SERVING COPY -- THE SAME WEIGHTS, PER-EXPERT, BECAUSE vLLM CANNOT READ THE FUSED ONE.
-  #     `path` above is FUSED (one 3-D tensor per layer), which is what transformers wants and
-  #     what lets a 213 GB ClusterA node hold a 222 GB model. vLLM's native deepseek_v2 loader
-  #     only generates PER-EXPERT names, so pointed at `path` it dies with
-  #         KeyError: layers.0.mlp.experts.down_proj
-  #     The RL phase never hits this (`rollout_load_format: dummy` -- vLLM gets its weights
-  #     through verl's FSDP sync), but the EVOLUTION phase and the GATE talk to a real vLLM
-  #     server, which must read a checkpoint off disk.
-  #
-  #     AND IT IS THE RIGHT BASE FOR AN RL-TRAINED POLICY, WHICH IS NOT OBVIOUS.
-  #     An RL step does not write a checkpoint -- it writes a PEFT LoRA ADAPTER
-  #     (`adapter_model.safetensors`, a few hundred MB). `serve_policy.sbatch` then serves
-  #     FROZEN BASE + that adapter via `--enable-lora --lora-modules`, which is why the base
-  #     stays byte-identical all run and "the policy changed" can only mean "the adapter
-  #     changed". So the base under the adapter must carry the SAME NUMERICS the adapter was
-  #     trained against.
-  #
-  #     It does. `policy.lora.target_modules` selects attention projections and SHARED experts
-  #     -- never the routed experts -- and fused vs per-expert differ ONLY in routed-expert
-  #     layout. Verified by hashing the raw tensor bytes in both checkpoints:
-  #         layers.0.self_attn.q_a_proj                51275fb4e8cbf0eb  SAME
-  #         layers.0.self_attn.kv_b_proj               e8955ad5bc4059cb  SAME
-  #         layers.0.self_attn.o_proj                  aac349bc43c9deb0  SAME
-  #         layers.0.mlp.shared_experts.gate_proj      a6b19827dd5874e1  SAME
-  #         layers.17.mlp.shared_experts.down_proj     e6aac192f08d3cbc  SAME
-  #         layers.35.mlp.shared_experts.up_proj       ca724b784d60f47a  SAME
-  #     Every module the adapter touches is the same bytes, so an adapter trained on `path`
-  #     applies exactly to `serve_path`.
-  #
-  #     DO NOT substitute the fp8 original at clusterb/leanstral_training/model. It serves
-  #     fine and it is what ablation C was measured against, so it is right for epoch 0 -- but
-  #     it is fp8 where the adapter is bf16, for attention too, so from epoch 1 onward it would
-  #     put a bf16 LoRA over different weights. Correct-looking and wrong.
-  #
-  #     WARNING: the only copy is on ClusterA $SCRATCH and was last accessed 2026-08-30. Scratch
-  #     is purged on access age. Stage it to /work (~266 GB of quota free) or rebuild it with
-  #     `cluster/unpack_experts.slurm` (~3 h). `interleave.py verify` warns while it is here.
-  serve_path: /scratch/PROJECT/USER/leanstral_hf_bf16_unpacked
+  # The served model NAME the harness pins (frozen with the run), and the Hugging Face
+  # checkpoint the trainer loads: the base model, or the SAM-merged one (sam_training/merge.py).
+  model_id: ${POLICY_MODEL_ID:-mistralai/Leanstral-1.5-119B-A6B}
+  # Leanstral: converted to Hugging Face, experts FUSED (what transformers wants), on shared
+  # /work. See leanstral_hf/LEANSTRAL_HF.md and cluster/README.md.
+  path: ${POLICY_PATH:-/work/PROJECT/USER/leanstral_hf_fused}
+  # The same weights PER-EXPERT, because vLLM's native loader cannot read the fused layout. The
+  # LoRA targets below touch only attention and shared experts, which are byte-identical in the
+  # two copies, so an adapter trained on `path` applies exactly to `serve_path`. Another model
+  # sets POLICY_SERVE_PATH to the same checkpoint as POLICY_PATH.
+  serve_path: ${POLICY_SERVE_PATH:-/scratch/PROJECT/USER/leanstral_hf_bf16_unpacked}
+  # vLLM's tool-call and reasoning parser names (`none` for no reasoning parser).
+  tool_parser: ${POLICY_TOOL_PARSER:-mistral}
+  reasoning_parser: ${POLICY_REASONING_PARSER:-mistral}
+  # Leanstral was converted from Mistral's native format; `verify` then checks the conversion.
+  mistral_conversion: ${POLICY_MISTRAL_CONVERSION:-true}
   temperature: 1.0
   reasoning_effort: high
   lora:
     rank: 32
     alpha: 64
-    target_modules: (?!.*vision_tower).*\.(q_a_proj|q_b_proj|kv_a_proj_with_mqa|kv_b_proj|o_proj|shared_experts\.(gate_proj|up_proj|down_proj))
+    # Leanstral: latent attention and shared experts, never the vision tower or the 128 routed
+    # experts. Another model: `all-linear` (App. A.1), or a regex over its module names.
+    target_modules: '${POLICY_LORA_TARGETS:-(?!.*vision_tower).*\.(q_a_proj|q_b_proj|kv_a_proj_with_mqa|kv_b_proj|o_proj|shared_experts\.(gate_proj|up_proj|down_proj))}'
     merge_on_sync: true
 harness:
   seed: rlhevo_training/step0evolved_best_harness.py
   extra_args: []
 paths:
-  run_root: /home/USER/rlhevo_prod1
+  run_root: ${RLHEVO_ROOT:-/home/USER}/rlhevo_prod1
   runner: harness_runner/runner.py
   type_grader: harness_runner/grade_type_correctness.py
   semantic_grader: harness_runner/grade_semantic_equivalence.py
@@ -70,13 +45,13 @@ paths:
   dataset_dir: data/locobench/train
   excluded_uuids:
   - rlhevo_training/data/holdout/locolib_test_100.uuids.txt
-  workspace_root: /home/USER/rlhevo_ws_prod1
+  workspace_root: ${RLHEVO_ROOT:-/home/USER}/rlhevo_ws_prod1
 splits:
   seed: 20260827
   stratify_by: domain
   sizes:
-    harness_dev: 1000
-    joint_dev: 500
+    harness_dev: 1000         # the HarnessEvolve pool; `evolution.task_set` draws 300 from it
+    joint_dev: 500            # the held-out set of the round gate
     locolib_test: 100
 rl:
   steps_per_epoch: 20
@@ -96,37 +71,29 @@ rl:
   clip_ratio_high: 0.28
   entropy_coef: 0.0
   learning_rate: 1.0e-05
-  # 8, AND THE CONSTRAINT IS ON `ppo_mini_batch_size * rollouts_per_problem`.
-  #     verl scales by `rollout.n` (`ray_trainer.py:1328`) and asserts the PRODUCT against the
-  #     data-parallel size (`engine_workers.py:266`), inside `update_actor` -- i.e. after the
-  #     whole step has been generated and graded, so a mismatch costs the entire step with no
-  #     reward attached (job 957679). Here 8 x 8 = 64, a multiple of 16. `interleave.py verify`
-  #     checks the product before a job is submitted.
-  #
-  #     This briefly read 16, changed to satisfy a verify check that compared the BARE value
-  #     against dp. That check was too strict -- it can only raise false alarms, never miss a
-  #     real one -- and 8 is the intended value: with `problems_per_step: 32` it gives four
-  #     gradient steps per batch rather than two.
+  # verl asserts `ppo_mini_batch_size * rollouts_per_problem` against the data-parallel size;
+  # `interleave.py verify` checks the product before a job is submitted.
   ppo_mini_batch_size: 8
   ppo_epochs: 1
+  # Kept BELOW the harness's compaction threshold, so compaction never rewrites a recorded
+  # trajectory.
   max_model_len: 147456
-  # 16, NOT 192 -- AND THIS IS THE FIX FOR THE REWARD, NOT A TUNING PREFERENCE.
-  #     Measured on job 958695: 192 concurrent rollouts against a KV cache that vLLM itself
-  #     reports as 381,968 tokens at util 0.40 is 1729% occupancy. Every prefix is evicted
-  #     before its next turn, so each turn re-prefills the whole ~34k context: 957.6M prefill
-  #     tokens against 2.46M completion tokens, 389:1, i.e. 36x more prefill than needed.
-  #     That is why a turn took 225 s and a rollout hit the 7200 s wall with an EMPTY
-  #     Work.lean -- 73% of them did -- and why mean_reward was 0.0396 while ablation C, same
-  #     model and same harness, scored 0.7677 with 0/300 killed by the clock.
-  #     At util 0.55 the cache is 1,046,064 tokens, so 16 x 34,397 = 53% occupancy, inside
-  #     ablation C's PROVEN 71% (24 workers against a 1,170,032-token cache).
-  #     Concurrency was actively harmful: 192 thrashing is ~30x SLOWER than 16 that fit.
+  # Bounded by the KV cache: concurrent rollouts whose prefixes do not fit are re-prefilled
+  # every turn, which slows each rollout far more than the added concurrency gains (job 958695).
   max_concurrent_rollouts: 16
   variant_isolation: true
   cluster:
-    system: clustera
+    system: ${RLHEVO_CLUSTER:-clustera}
     time_limit: '48:00:00'
     max_reservations: 4
+    # A site described only in sites.yaml uses these; the two original clusters override them
+    # below. `rl.render_config` asserts trainer_nodes * gpus_per_node == TP * PP.
+    trainer_nodes: 1
+    gpus_per_node: 8
+    tensor_model_parallel_size: 8
+    pipeline_model_parallel_size: 1
+    # Explicit `--gpus-per-node` requests are opt-in: the original clusters allocate whole nodes.
+    request_gpus: ${RLHEVO_REQUEST_GPUS:-false}
   clusters:
     clusterb:
       partition: h100
@@ -138,65 +105,43 @@ rl:
     clustera:
       partition: gh
       account: ALLOCATION_A
-      # 16 NODES AT TP=16, NOT 8 AT TP=8 -- and the reason is `reasoning_effort: high`.
-      #     With thinking ON the policy emits 2.3x more trained tokens (9,737 vs 4,227,
-      #     measured job 961242), so the MoE backward needs 2.3x the activation memory and no
-      #     longer fits: `update_actor` OOM'd on allocations of 1.10-2.04 GiB after the step
-      #     had already produced its best reward yet (0.2875, 2 of 8 solved).
-      #     TP=16 halves the per-GPU weights on BOTH sides -- 13.9 GiB instead of 27.8 for
-      #     vLLM's copy and for the FSDP shard -- and halves the LoRA-merge chunk that failed
-      #     at 4.00 GiB. Measured: job 960203 ran 5/5 steps with 5 checkpoints and exit 0,
-      #     where every TP=8 attempt managed 1-3 of 5. The KV cache also grows to 1,691,776
-      #     tokens from 1,046,064, which buys back concurrency.
-      #     `rl.render_config` asserts nnodes * gpus_per_node == TP * PP, so these move together.
+      # 16 nodes at TP=16: with `reasoning_effort: high` the MoE backward did not fit at TP=8
+      # (job 961242); TP=16 ran 5/5 steps (job 960203).
       trainer_nodes: 16
       gpus_per_node: 1
       tensor_model_parallel_size: 16
-      # 0.55: the cache is 2.7x bigger than at 0.40 (1,046,064 vs 381,968 tokens, vLLM's own
-      # numbers) for the same marginal risk. Probe F ran 3 steps + 3 checkpoints and exited 0
-      # here. The floor is ~0.30 -- TP8 weights alone are 27.8 GiB of 95 -- and above ~0.6 the
-      # post-step vLLM wake fails outright (job 959836).
+      # 0.55: the KV cache is 2.7x larger than at 0.40; above ~0.6 the post-step wake fails
+      # (job 959836).
       gpu_memory_utilization: 0.55
       pipeline_model_parallel_size: 1
-  handoff: /scratch/PROJECT/USER/servers/rlhevo_rl.txt
+  handoff: ${RLHEVO_SCRATCH:-/scratch/PROJECT/USER}/servers/rlhevo_rl.txt
 serving:
   # `slurm` = this loop submits the server, forwards a port to it, and cancels it when the
-  # phase ends. `handoff` = an OPERATOR brings a server up and the loop merely waits for it
-  # (`ready_timeout` seconds, then fails) -- correct when a human is driving, wrong for an
-  # unattended multi-day run, which is what the interleaved loop is.
+  # phase ends. `handoff` = an operator brings a server up and the loop waits for it.
   backend: slurm
-  handoff: /scratch/PROJECT/USER/servers/rlhevo_policy.txt
+  handoff: ${RLHEVO_SCRATCH:-/scratch/PROJECT/USER}/servers/rlhevo_policy.txt
   api_base: http://localhost:18052/v1
   host: ''
   ready_timeout: 5400
-  # THE CLUSTERA SCRIPT, not verl_config/serve_policy.sbatch. That one declares no node count
-  # and runs `vllm` from PATH -- both ClusterB assumptions (4 GPUs in one node, a vllm in
-  # lean_env). A ClusterA `gh` node has ONE GH200 and vLLM lives in the apptainer container, so
-  # 222.4 GiB of weights needs 4 nodes at TP=4 with a Ray cluster spanning them.
-  sbatch: rlhevo_training/RL_hevo_interleaved/cluster/serve_policy_clustera.slurm
-  # The LOCAL port the loop forwards to the compute node; `api_base` is derived from it.
+  # The original ClusterA script (4 GH200 nodes, vLLM in the container). Another model or site:
+  # verl_config/serve_policy.sbatch with SERVE_GPUS set to its GPU count.
+  sbatch: ${RLHEVO_SERVE_SBATCH:-rlhevo_training/RL_hevo_interleaved/cluster/serve_policy_clustera.slurm}
   local_port: 18052
-  system: clustera
-  partition: gh
-  account: ALLOCATION_A
+  system: ${RLHEVO_CLUSTER:-clustera}
   time_limit: '24:00:00'
+  # GPUs of one node, requested explicitly only when set (the original script needs none).
+  gpus: ${SERVE_GPUS:-}
 evolution:
-  rounds: 6
+  rounds: 6                   # HarnessEvolve iterations per interleaved round
   task_set:
-    per_domain: 100
+    per_domain: 100           # 300 problems, frozen for the whole search (App. A.1)
     seed: 20260827
     rollouts_per_problem: 1
   overrides:
     rollout:
       workers: 24
-      # 5400, NOT 2700 -- the harness's OWN clock sets the floor, and `interleave.py verify`
-      # enforces it. step0evolved_best_harness.py has FINALIZE_DEADLINE 3700 and
-      # COMPILE_TIMEOUT 600, so it needs 3700 + 2x600 = 4900 s to reach its finalize path and
-      # land an answer. Cap it below that and a slow rollout is killed mid-write: a rung-0
-      # `no_answer` that looks like a policy failure and is really a budget failure.
-      # Ablation C ran at 2700 only because its rollouts finished at median 232 s (p90 732),
-      # so the deadline never bound. 7200 was the other error -- with the cache thrashing,
-      # every doomed rollout burned two full hours before reporting nothing.
+      # The harness's own clock sets the floor: FINALIZE_DEADLINE 3700 s plus two 600 s
+      # compiles. A shorter cap kills a slow rollout mid-write and scores it `no_answer`.
       timeout: 5400
       local_execution: true
       max_turns_ceiling: 100
@@ -212,38 +157,45 @@ gate:
   margin: 0.024
   on_failure: roll_back
 reward:
+  # Frozen with the run: changing it makes recorded numbers incomparable. The original run gave
+  # no half credit, so each `_half` rung equals its no-match rung; config.paper.yaml sets
+  # Table 1's 0.325 and 0.60.
   rungs:
     no_answer: 0.0
     no_elaborate: 0.05
     incomplete: 0.15
     compiles: 0.3
+    incomplete_half: 0.15
     incomplete_faithful: 0.5
+    compiles_half: 0.3
     solved: 1.0
-  # The band the top rung risks on BREVITY (proof length vs the reference). It replaced
-  # faithfulness, which had no judge wired up; see rlhevo_training/reward.py.
+  # The band the top rung risks on BREVITY (proof length vs the reference); see reward.py.
   brevity_band: 0.10
   semantic:
-    mathlib_root: /home/USER/hevo_lean/TmpProjDir
-    timeout: 60
+    mathlib_root: ${LEAN_PROJECT:-/home/USER/hevo_lean/TmpProjDir}
+    timeout: 60               # per-proof seconds; config.paper.yaml: 30
     env_timeout: 600
     workers: 4
 cluster:
+  # Where the agent's toolchain lives on the host that runs rollouts (see ENVIRONMENT.md).
   env:
-    AGENT_SIF: ''
-    AGENT_MATHLIB_HOST: /home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir
-    AGENT_ELAN_HOST: /home/USER/.elan
-    AGENT_VIBE_HOST: /home/USER/vibe_env
-    AGENT_MCP_HOST: /home/USER/mcp_env
-    AGENT_WS_ROOT: /home/USER/rlhevo_ws
-    AGENT_MATHLIB: /home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir
-    AGENT_ELAN: /home/USER/.elan
-    BEQ_MATHLIB_ROOT: /home/USER/hevo_lean/TmpProjDir
+    AGENT_MODEL: ${POLICY_MODEL_ID:-mistralai/Leanstral-1.5-119B-A6B}
+    AGENT_SIF: '${AGENT_SIF:-}'
+    AGENT_MATHLIB_HOST: ${LEAN_PROJECT:-/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir}
+    AGENT_ELAN_HOST: ${ELAN_HOME:-/home/USER/.elan}
+    AGENT_VIBE_HOST: ${AGENT_VIBE_ENV:-/home/USER/vibe_env}
+    AGENT_MCP_HOST: ${AGENT_MCP_ENV:-/home/USER/mcp_env}
+    AGENT_WS_ROOT: ${RLHEVO_ROOT:-/home/USER}/rlhevo_ws
+    AGENT_MATHLIB: ${LEAN_PROJECT:-/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir}
+    AGENT_ELAN: ${ELAN_HOME:-/home/USER/.elan}
+    BEQ_MATHLIB_ROOT: ${LEAN_PROJECT:-/home/USER/hevo_lean/TmpProjDir}
   rl_env:
-    AGENT_WS_ROOT: /tmp/rlhevo_ws
+    AGENT_WS_ROOT: ${RLHEVO_SCRATCH:-/scratch/PROJECT/USER}/w
     RAY_memory_monitor_refresh_ms: '0'
     TRITON_CACHE_DIR: /tmp/triton_cache
     TRITON_HOME: /tmp/triton_home
     TORCHINDUCTOR_CACHE_DIR: /tmp/inductor_cache
+  # The original clusters' toolchains. A site from sites.yaml uses `rl_env` and the variables.
   rl_env_by_system:
     clusterb:
       AGENT_MATHLIB_HOST: /work/PROJECT/USER/clusterb/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir

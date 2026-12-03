@@ -19,8 +19,8 @@ WHAT verl IS TOLD, AND WHY EACH OF THE UNOBVIOUS ONES
     actor.use_rollout_log_probs=True    train against the BEHAVIOUR policy's own logprobs.
                                         Recomputing them after an update measures a different
                                         distribution than the one that sampled.
-    model.lora_rank / lora_alpha        a full fine-tune of a 119B MoE does not fit; see
-                                        PLAN.md's hardware table
+    model.lora_rank / lora_alpha        LoRA, since a full fine-tune of a model this size does
+                                        not fit the allocation
     rollout.layered_summon=True         gather FSDP shards per LAYER when syncing the adapter
                                         to vLLM. At this size the all-at-once path peaks over
                                         device memory.
@@ -51,7 +51,7 @@ import yaml
 
 from . import agent_loop as al
 from . import rollout as rollout_mod
-from .config import Config
+from .config import Config, resolved_yaml
 from .rollout import Task, load_tasks
 
 PKG = Path(__file__).resolve().parents[1]
@@ -245,7 +245,7 @@ def _assert_adapter_matches(cfg: Config, adapter: Path) -> None:
     THE RIGHT WAY TO BUILD ON SFT IS TO MERGE IT INTO THE BASE, not to continue its adapter:
     then RL starts from the improved weights with its own target set, and the two runs
     ("off-the-shelf" vs "SAM-tuned") differ in `policy.path` and nothing else, which is what
-    makes them comparable. See RL_HEVO_PIPELINE.md.
+    makes them comparable.
     """
     import json as _json
 
@@ -711,7 +711,7 @@ def render_config(cfg: Config, *, epoch: int, run_dir: Path, dataset: Path,
         #     TOP LEVEL of the request body. A real vLLM server in mistral tokenizer mode
         #     forwards that into `apply_chat_template`, which is why the eval arm renders
         #     `"high"`. Our shim reads only `messages` and `tools`, so the value was dropped,
-        #     and `MistralContinuousTokenBuilder` takes template kwargs from exactly one place
+        #     and `PrefixContinuousTokenBuilder` takes template kwargs from exactly one place
         #     -- `data.apply_chat_template_kwargs` -- which nothing ever set. Job 960143's own
         #     hydra config records the result: `apply_chat_template_kwargs: {}`.
         #
@@ -964,7 +964,7 @@ def _write_env(cfg: Config, run_dir: Path, *, epoch: int, hevo_config: Path,
     # The config the CLUSTER will read, beside the environment that points at it. Copied
     # rather than referenced so the run keeps working if the package moves or changes.
     if cfg.source and cfg.source.is_file():
-        (run_dir / "config.yaml").write_text(cfg.source.read_text())
+        (run_dir / "config.yaml").write_text(resolved_yaml(cfg.source))
 
     p = run_dir / "env.sh"
     # `$RUN_DIR`/`$PKG_DIR` must expand when the script sources this, so those values are
@@ -1157,8 +1157,7 @@ def launch(cfg: Config, run_dir: Path, *, local: bool = False) -> int:
     from . import remote as _remote
 
     cluster_cfg = cfg.rl.cluster
-    c = _remote.clusterb() if str(cluster_cfg.get("system", "")).startswith("clusterb") \
-        else _remote.clustera()
+    c = _remote.get(str(cluster_cfg.get("system", "")))
     if not c.alive():
         raise RLError(f"{c.name}: the ControlMaster socket is dead, so nothing can be "
                       f"submitted. Restart it and re-run this phase.")
@@ -1232,9 +1231,13 @@ def launch(cfg: Config, run_dir: Path, *, local: bool = False) -> int:
             print(f"[rl] adopting {c.name} job {job}, already {c.state(job)} "
                   f"(reservation {attempt}/{budget}, step {reached}/{target})", flush=True)
         else:
-            extra = (f"--partition={cluster_cfg.get('partition', 'h100')} "
-                     f"--account={cluster_cfg.get('account', '')} "
-                     f"--nodes={nodes} "
+            # GPUs are requested explicitly where the cluster allocates them as generic
+            # resources (`rl.cluster.request_gpus`); a whole-node partition needs no request.
+            gpus = (f"--gpus-per-node={cluster_cfg.get('gpus_per_node', 1)} "
+                    if str(cluster_cfg.get("request_gpus", "")).lower() in ("1", "true") else "")
+            extra = (f"--partition={cluster_cfg.get('partition') or c.partition} "
+                     f"--account={cluster_cfg.get('account') or c.account} "
+                     f"--nodes={nodes} {gpus}"
                      f"--time={cluster_cfg.get('time_limit', '24:00:00')} "
                      f"--job-name=rlhevo_{run_dir.parent.name} "
                      # The launcher TELLS the script where the package is. Derived from

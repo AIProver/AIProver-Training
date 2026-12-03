@@ -61,25 +61,36 @@ up from the seed's 0.6775).
 
 ### θ₀ — the initial policy
 
-**`/work/PROJECT/USER/leanstral_hf_fused`** (`config.yaml`: `policy.path`)
+**`policy.path`** in `config.yaml`, `$POLICY_PATH` when set
 
-`mistralai/Leanstral-1.5-119B-A6B`, converted to a trainable HF checkpoint:
-222.4 GiB bf16, 801 tensors over 38 shards, `Mistral3ForConditionalGeneration` over a
-`deepseek_v3` backbone, 36 layers, 128+1 experts top-4, **MoE experts stored FUSED**.
+By default this is the original run's checkpoint: Leanstral-1.5-119B-A6B converted to a
+trainable Hugging Face checkpoint (222.4 GiB bf16, `Mistral3ForConditionalGeneration` over a
+`deepseek_v3` backbone, MoE experts stored fused), built as `leanstral_hf/LEANSTRAL_HF.md` and
+`cluster/README.md` describe, with a per-expert copy (`policy.serve_path`) that vLLM serves for
+the evolution phase and the gate. The paper starts RLSF from SAM, whose run `sam_training/merge.py`
+folds into the base. vLLM never reads `policy.path` during an RL phase, since
+`rl.rollout_load_format` is `dummy` and the rollout engine receives its weights through verl's
+FSDP sync. RL moves it with LoRA (rank 32, α 64, merged on sync), and the base checkpoint is
+never written to.
 
-* On shared storage `/work`, so ClusterA and ClusterB name the same bytes. One path, no
-  per-system override — see ENVIRONMENT.md §5 for why the override was removed.
-* The FUSED layout is transformers' native one, so the safetensors stay mmap'd rather than
-  being re-packed into anonymous host memory at load. That is what lets a 213 GB ClusterA node
-  hold it at all.
-* vLLM never reads this directory: `rl.rollout_load_format` is `dummy` and the rollout engine
-  receives its weights through verl's FSDP sync.
-* RL moves it with **LoRA** (rank 32, α 64, merged on sync), not a full fine-tune; the base
-  checkpoint is never written to.
+### Running another model, such as Nemotron
 
-Neither artefact is produced by this pipeline — bringing them into existence is
-`ENVIRONMENT.md` §10 and `leanstral_hf/LEANSTRAL_HF.md`. This section is only about which two
-things epoch 0 starts from.
+`config.yaml` reproduces the original Leanstral run, `config.paper.yaml` overlays the paper's
+settings, and another model is selected through the environment, without editing either file:
+
+| Variable | Leanstral default | Another model |
+|---|---|---|
+| `POLICY_MODEL_ID` | `mistralai/Leanstral-1.5-119B-A6B` | its served name, which the harness also requests |
+| `POLICY_PATH`, `POLICY_SERVE_PATH` | the fused and per-expert copies | its checkpoint, for both |
+| `POLICY_TOOL_PARSER`, `POLICY_REASONING_PARSER` | `mistral`, `mistral` | the vLLM parser names in its model card's `vllm serve` command (`none` for no reasoning parser) |
+| `POLICY_LORA_TARGETS` | latent attention and shared experts | `all-linear`, or a regex over its module names |
+| `POLICY_MISTRAL_CONVERSION` | `true` | `false` |
+| `RLHEVO_SERVE_SBATCH`, `SERVE_GPUS` | the original ClusterA script | `rlhevo_training/RL_hevo_interleaved/verl_config/serve_policy.sbatch` and its GPU count |
+
+For a model whose chat template verl registers a token builder for, verl's builder is used;
+otherwise `rlhevo/prefix_token_builder.py` encodes turns against the real conversation prefix.
+`interleave.py verify --parity` checks the encoding and the tool parser against the model's
+tokenizer before any reservation is spent.
 
 ---
 
@@ -110,12 +121,12 @@ of a change that a 15-minute smoke would have caught.
 |---|---|---|---|
 | **0 · units** | `tests/run_all.py` | seconds, no cluster | the token stream, the parsers, the reward table, the workspace-path contract |
 | **1 · config** | `interleave.py verify` | seconds, VM + ssh | every path resolves, the batch shapes are legal, disk and the Lean stack agree across machines, the harness sha |
-| **2 · startup** | `prepare_smoke.py --preflight --real-model` then submit with `RLHEVO_STARTUP_ONLY=1` | ~3 min, **1 node on `gh-dev`** | the container, verl/torch/transformers, `rlhevo` imports, the config files ON the node, and that `$BASE_MODEL` is a checkpoint transformers can parse |
-| **3 · real smoke** | `prepare_smoke.py --real-model --uuids-from <C's eval_set.jsonl>` | ~2 h, 16 nodes on `gh` | everything tiers 0–2 are blind to: rollout quality, tool calls, Lean, the reward, the actor update, the checkpoint |
+| **2 · startup** | `prepare_smoke.py --preflight --real-model` then submit with `RLHEVO_STARTUP_ONLY=1` | ~3 min, **1 node on the debug queue** | the container, verl/torch/transformers, `rlhevo` imports, the config files ON the node, and that `$BASE_MODEL` is a checkpoint transformers can parse |
+| **3 · real smoke** | `prepare_smoke.py --real-model --uuids-from <C's eval_set.jsonl>` | ~2 h, the production node count | everything tiers 0–2 are blind to: rollout quality, tool calls, Lean, the reward, the actor update, the checkpoint |
 
 Tier 2 is one node because `--startup-only` returns before the trainer and never loads weights,
-so every error it can catch — a path, an import, a config — is identical at 1 node and at 16.
-`gh-dev` backfills in minutes where a 16-node `gh` request queues.
+so every error it can catch (a path, an import, a config) is identical at 1 node and at the
+production count, and a one-node debug job backfills in minutes.
 
 **Tier 3 is not optional after any change to what the model SEES.** The stub probe
 (`cluster/probe_actor_step.slurm`) answers memory questions only — it never starts vibe, never
@@ -157,15 +168,15 @@ New and load-bearing:
 | `rlhevo/shim.py` | an OpenAI endpoint that is really a token recorder — see below |
 | `rlhevo/agent_loop.py` | verl's `AgentLoop`: one problem → one exactly-tokenized trajectory |
 | `rlhevo/reward_manager.py` | verl's reward hook: a whole batch → Lean verdicts → `reward.py` |
-| `rlhevo/mistral_tools.py` | a Mistral tool-call parser; verl ships none |
+| `rlhevo/tool_parsing.py` | a Mistral tool-call parser; verl ships none |
 
 ---
 
 ## The one thing to understand before changing anything
 
-**Leanstral is a tool-calling model, and that decides the whole RL design.**
+**The policy is a tool-calling model, and that decides the whole RL design.**
 
-The server runs with `--tool-call-parser mistral --reasoning-parser mistral`, so by the time
+The server runs with the model's `--tool-call-parser` and `--reasoning-parser`, so by the time
 the agent sees a response, the generation has been split into `content`, `reasoning_content`
 and structured `tool_calls`. **The raw tokens are gone.** verl states the consequence from
 their own measurements:
@@ -339,8 +350,8 @@ Five things, in order. The first three cost no GPU.
   `export PATH=$HOME/.local/hevo-bin:$PATH`. Sixteen of the agent's 23 Lean tools were
   silently dead once; fixing that was worth more than any harness change.
 
-**ClusterA is aarch64 and ClusterB is x86.** The container image, the Mathlib `.olean`s and the
-vibe/mcp venvs cannot be copied between them — they must be rebuilt. `verify` checks each path
+**A cluster of another CPU architecture needs its own builds.** The container image, the Mathlib
+`.olean`s and the vibe/mcp venvs cannot be copied between architectures; they must be rebuilt. `verify` checks each path
 in `cluster.env` and names the one that is wrong.
 
 ---

@@ -202,8 +202,8 @@ def _launch(cfg: Config, serving: dict, *, adapter: Path | None, policy_id: str,
     """
     from . import remote as _remote                    # noqa: PLC0415
 
-    system = str(serving.get("system") or cfg.rl.cluster.get("system") or "clustera")
-    c = _remote.clusterb() if system.startswith("clusterb") else _remote.clustera()
+    system = str(serving.get("system") or cfg.rl.cluster.get("system"))
+    c = _remote.get(system)
     if not c.alive():
         raise ServingError(f"the {c.name} ssh socket is down; `ssh -fNM -S {c.sock} {c.host}`")
 
@@ -244,13 +244,22 @@ def _launch(cfg: Config, serving: dict, *, adapter: Path | None, policy_id: str,
                 f"name. Check that the RL phase's export ran and that the run root is mirrored.")
     # `None` (epoch 0) becomes the empty string the script expects.
     args = f"{model} {remote_adapter} {handoff} {cfg.policy.model_id}"
-    extra = (f"--partition={serving.get('partition', 'gh')} "
-             f"--account={serving.get('account', 'ALLOCATION_A')} "
+    # `serving.gpus` is for the one-node generic script: it requests that many GPUs and uses
+    # them as tensor parallelism. A script with its own layout (the original ClusterA one)
+    # leaves it unset.
+    gpus = serving.get("gpus")
+    extra = (f"--partition={serving.get('partition') or c.partition} "
+             f"--account={serving.get('account') or c.account} "
              f"--time={serving.get('time_limit', '24:00:00')} "
+             + (f"--gpus-per-node={gpus} " if gpus else "") +
              # THE LAUNCHER TELLS THE SCRIPT WHERE THE PACKAGE IS, exactly as `rl.launch` does.
              # Left to derive it from `$0`, the script finds SLURM's spool copy, where its env
              # file does not exist -- which killed serving job 1001996 in 6 seconds.
-             f"--export=ALL,RLHEVO_PKG_DIR={c.scratch}/rlhevo")
+             f"--export=ALL,RLHEVO_PKG_DIR={c.scratch}/rlhevo,"
+             f"TOOL_CALL_PARSER={cfg.policy.tool_parser},"
+             f"REASONING_PARSER={cfg.policy.reasoning_parser},"
+             f"MAX_MODEL_LEN={serving.get('max_model_len', '')}"
+             + (f",TP={gpus}" if gpus else ""))
     # ADOPT BEFORE SUBMITTING, exactly as `rl.launch` does. A driver restart -- a dropped session,
     # a code fix, a timeout -- leaves the reservation it was waiting on still queued and still
     # holding its place. Submitting another sends it to the back of a queue measured in hours,
@@ -405,7 +414,7 @@ def release(ep: Endpoint) -> None:
     if not ep.job or not ep.cluster:
         return
     from . import remote as _remote                    # noqa: PLC0415
-    c = _remote.clusterb() if ep.cluster.startswith("clusterb") else _remote.clustera()
+    c = _remote.get(ep.cluster)
     if ep.local_port:
         try:
             _remote.Forwards(c, Path.home() / ".rlhevo_forwards").drop(ep.local_port)

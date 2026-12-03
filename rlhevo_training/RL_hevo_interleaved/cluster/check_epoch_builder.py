@@ -4,7 +4,7 @@
 verl resolves `mistral4` to no family, logs "falling back to the default
 ContinuousTokenBuilder", and hands the agent loop one that raises on the first user turn --
 or hands it None, when `data.continuous_token.enable` is off. `verify --parity` measures
-`MistralContinuousTokenBuilder` instead, so without the override in
+`PrefixContinuousTokenBuilder` instead, so without the override in
 `agent_loop._continuous_token_builder` the parity result is a statement about a builder the
 run never uses. This checks the seam itself, on the real tokenizer.
 """
@@ -35,7 +35,7 @@ def main() -> int:
         stub = Stub()
         stub.continuous_token_builder = have
         got = type(agent_loop._continuous_token_builder(stub)).__name__
-        ok = got == "MistralContinuousTokenBuilder"
+        ok = got == "PrefixContinuousTokenBuilder"
         rc += 0 if ok else 1
         print(f"  {'OK  ' if ok else 'FAIL'} given {label:24s} -> {got}")
 

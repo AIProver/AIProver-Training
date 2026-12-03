@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""A `ContinuousTokenBuilder` that works for Mistral-family chat templates.
+"""A `ContinuousTokenBuilder` for chat templates verl has no model-specific builder for.
+
+It applies to any template whose renders are token-level prefix extensions of one another,
+which `verify --parity` checks; Mistral's template is the case it was written for.
 
 WHY VERL'S DEFAULT BUILDER CANNOT BE USED
     verl 0.9.0 registers 14 builder families -- qwen*, minimax*, glm*, gemma4, deepseekv4,
-    gptoss and `default` -- and NO Mistral family, so Leanstral resolves to `default`. That
-    builder raises on the first user turn:
+    gptoss and `default` -- and an unregistered model resolves to `default`. For Mistral's
+    template that builder raises on the first user turn:
 
         ValueError: Continuous Token token-id suffix diff failed for roles: ['user']
 
@@ -47,7 +50,7 @@ from typing import Any
 from verl.utils.tokenizer.continuous_token import ContinuousTokenBuilder
 
 
-class MistralContinuousTokenBuilder(ContinuousTokenBuilder):
+class PrefixContinuousTokenBuilder(ContinuousTokenBuilder):
     """Incremental encoding for `[INST]`-wrapped templates, diffed against the real prefix."""
 
     def _render_tokens(
@@ -174,7 +177,7 @@ class MistralContinuousTokenBuilder(ContinuousTokenBuilder):
         return list(with_[len(without):])
 
 
-def build(tokenizer: Any, **kwargs: Any) -> MistralContinuousTokenBuilder:
+def build(tokenizer: Any, **kwargs: Any) -> PrefixContinuousTokenBuilder:
     """Construct the builder, passing only the kwargs THIS verl's `__init__` accepts.
 
     The constructor signature is not part of verl's public API and it is not the same as
@@ -189,6 +192,6 @@ def build(tokenizer: Any, **kwargs: Any) -> MistralContinuousTokenBuilder:
     accepted = {k: v for k, v in kwargs.items() if k in params}
     dropped = sorted(set(kwargs) - set(accepted))
     if dropped:
-        print(f"[mistral-builder] ContinuousTokenBuilder.__init__ does not accept {dropped}; "
+        print(f"[prefix-builder] ContinuousTokenBuilder.__init__ does not accept {dropped}; "
               f"accepts {sorted(k for k in params if k not in ('self', 'tokenizer'))}")
-    return MistralContinuousTokenBuilder(tokenizer, **accepted)
+    return PrefixContinuousTokenBuilder(tokenizer, **accepted)

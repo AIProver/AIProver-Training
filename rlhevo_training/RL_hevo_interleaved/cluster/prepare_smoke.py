@@ -62,6 +62,8 @@ def smoke_config(base: pathlib.Path, run_root: pathlib.Path,
         raw["policy"]["path"] = SMOKE_MODEL
 
     rl = raw["rl"]
+    # The smoke sizes below are set on `rl.cluster`; a per-cluster override would undo them.
+    rl.pop("clusters", None)
     rl["cluster"]["system"] = "clustera"
     # ONE step, a handful of problems. The question is "does the loop close", not "does it
     # learn"; a second step would only repeat what the first proved.
@@ -326,20 +328,21 @@ def main() -> int:
     print(f"[smoke] staged   : clustera:{rr}")
     nodes = cfg.rl.cluster.get("trainer_nodes")
     if args.preflight:
-        # gh-dev, 20 minutes, one node, and STARTUP_ONLY so no weights are ever read.
-        print(f"\nsbatch -p gh-dev -A ALLOCATION_A -N {nodes} "
+        # The debug queue, 20 minutes, and STARTUP_ONLY so no weights are ever read.
+        print(f"\nsbatch -p {c.dev_partition} -A {c.account} -N {nodes} "
               f"--ntasks-per-node=1 -t 00:20:00 -J rlhevo_preflight \\\n"
               f"  -o {rr}/slurm_%j.out \\\n"
-              f"  --export=ALL,RLHEVO_PKG_DIR=/scratch/PROJECT/USER/rlhevo,"
+              f"  --export=ALL,RLHEVO_PKG_DIR={REMOTE_BASE}/rlhevo,"
               f"RLHEVO_ENV=clustera.env,RLHEVO_STARTUP_ONLY=1 \\\n"
-              f"  /scratch/PROJECT/USER/rlhevo/verl_config/run_rl_phase.sh {rr}")
+              f"  {REMOTE_BASE}/rlhevo/verl_config/run_rl_phase.sh {rr}")
     else:
-        part, wall = ("gh-dev", "02:00:00") if int(nodes or 0) <= 8 else ("gh", "03:00:00")
-        print(f"\nsbatch -p {part} -A ALLOCATION_A -N {nodes} "
+        part, wall = ((c.dev_partition, "02:00:00") if int(nodes or 0) <= 8
+                      else (c.partition, "03:00:00"))
+        print(f"\nsbatch -p {part} -A {c.account} -N {nodes} "
               f"--ntasks-per-node=1 -t {wall} -J rlhevo_smoke \\\n"
               f"  -o {rr}/slurm_%j.out \\\n"
-              f"  --export=ALL,RLHEVO_PKG_DIR=/scratch/PROJECT/USER/rlhevo,RLHEVO_ENV=clustera.env \\\n"
-              f"  /scratch/PROJECT/USER/rlhevo/verl_config/run_rl_phase.sh {rr}")
+              f"  --export=ALL,RLHEVO_PKG_DIR={REMOTE_BASE}/rlhevo,RLHEVO_ENV=clustera.env \\\n"
+              f"  {REMOTE_BASE}/rlhevo/verl_config/run_rl_phase.sh {rr}")
     return 0
 
 

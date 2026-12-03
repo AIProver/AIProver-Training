@@ -20,6 +20,9 @@ WHAT IS *NOT* VALIDATED HERE, AND WHY
 """
 from __future__ import annotations
 
+import os
+import re
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -36,8 +39,8 @@ DEFAULT_CONFIG = PKG_DIR / "config.yaml"
 # The same closed set of rung names `rlhevo_training/reward.py` defines. Duplicated as a
 # literal ONLY so a config typo fails here with a clear message; the authority is reward.py,
 # and `Reward.parse` cross-checks against it.
-RUNG_NAMES = ("no_answer", "no_elaborate", "incomplete", "compiles",
-              "incomplete_faithful", "solved")
+RUNG_NAMES = ("no_answer", "no_elaborate", "incomplete", "compiles", "incomplete_half",
+              "incomplete_faithful", "compiles_half", "solved")
 
 ALGORITHMS = ("grpo", "gae")
 GATE_FAILURE_MODES = ("roll_back", "record_only")
@@ -110,25 +113,55 @@ def _sha(obj: Any) -> str:
                                      separators=(",", ":")).encode()).hexdigest()[:16]
 
 
+_VAR = re.compile(r"\$\{(\w+)(?::-([^}]*))?\}")
+
+
+def expanded_text(path: str | Path) -> str:
+    """A config file's text with `${VAR}` and `${VAR:-default}` replaced from the environment.
+
+    An empty or unset variable takes the default; one without a default is left as written, so
+    a missing site value is visible rather than silently empty.
+    """
+    return _VAR.sub(lambda m: os.environ.get(m[1]) or (m[0] if m[2] is None else m[2]),
+                    Path(path).read_text(encoding="utf-8"))
+
+
+def _merged(base: dict, over: dict) -> dict:
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _merged(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_raw(path: str | Path) -> dict:
+    """A config as a dict, expanded, with `extends: <file>` naming a base it overrides key by key.
+
+    Profiles such as `config.paper.yaml` hold only the values they change this way.
+    """
+    path = Path(path)
+    raw = yaml.safe_load(expanded_text(path)) or {}
+    base = raw.pop("extends", None) if isinstance(raw, dict) else None
+    return _merged(load_raw(path.parent / base), raw) if base else raw
+
+
+def resolved_yaml(path: str | Path) -> str:
+    """The fully resolved config as YAML, for every copy written for the cluster: the compute
+    nodes carry neither the control host's environment nor the profile's base file."""
+    return yaml.safe_dump(load_raw(path), sort_keys=False)
+
+
 # ===========================================================================
 # SECTIONS
 # ===========================================================================
 def _policy_path(d: dict, raw: dict) -> str:
     """Which checkpoint THIS run TRAINS from.
 
-    `policy.path` is the value, and it is now ONE path for both clusters:
-    `/work/PROJECT/USER/leanstral_hf_fused` on shared storage, in transformers' native FUSED
-    expert layout. Fused is not a preference on ClusterA, it is the only way the model loads at
-    all -- the per-expert layout makes transformers re-pack with a `torch.stack` into anonymous
-    memory, peaking rank 0 at 220.3 GB against a 212.75 GB node (job 3451927).
+    `policy.path` is a Hugging Face checkpoint directory that transformers can load, on
+    storage the training nodes can read. `policy.path_by_system.<system>` overrides it for a
+    machine that needs a different copy.
 
-    `policy.path_by_system.<system>` is still honoured for a machine that genuinely needs a
-    different file, but nothing sets it: it used to send ClusterA to a `/scratch` duplicate, which
-    is purge-eligible for no benefit now that /work holds the checkpoint.
-
-    NOT the same thing as `policy.serve_path`. See `Policy.serve_path` -- training and serving
-    need DIFFERENT layouts of the same weights, and conflating them hands vLLM a checkpoint its
-    loader cannot read.
+    NOT the same thing as `policy.serve_path`, which may name a second copy of the same
+    weights in a layout vLLM can read when the two loaders disagree.
     """
     by_system = d.get("path_by_system") or {}
     system = str(((raw.get("rl") or {}).get("cluster") or {}).get("system", "")).lower()
@@ -142,26 +175,19 @@ def _policy_path(d: dict, raw: dict) -> str:
 class Policy:
     model_id: str
     path: Path
-    # THE SAME WEIGHTS IN THE OTHER LAYOUT, BECAUSE vLLM AND transformers DISAGREE.
-    #
-    #     train   `path`, FUSED experts -- one 3-D tensor per layer. transformers' own layout,
-    #             so the safetensors stay mmap'd instead of being re-packed into anonymous
-    #             host memory. This is what the FSDP actor loads.
-    #     serve   `serve_path`, PER-EXPERT tensors. vLLM's native `deepseek_v2` loader only
-    #             ever generates per-expert names (`make_expert_params_mapping`), so handed the
-    #             fused directory it dies with
-    #                 KeyError: layers.0.mlp.experts.down_proj
-    #             It is not a fallback situation: the `transformers` backend cannot run this
-    #             model either (it disagrees with vLLM about the MLA latent shape).
-    #
-    # The RL phase never notices, because `rl.rollout_load_format` is `dummy` -- vLLM is given
-    # noise and receives real weights through verl's FSDP sync. The EVOLUTION phase and the
-    # GATE do notice: they talk to a real vLLM server over HTTP, and that server has to read a
-    # checkpoint off disk.
-    #
-    # None means "no separate serving copy is configured", which `verify` reports rather than
-    # silently resolving to `path`.
+    # The copy vLLM serves for the evolution phase and the gate, when its loader needs a
+    # different layout of the weights than transformers does. None serves `path` itself. The
+    # RL phase never reads it: `rl.rollout_load_format` is `dummy`, and the rollout engine
+    # receives the weights through verl's FSDP sync.
     serve_path: Path | None
+    # vLLM's names for this model's tool-call and reasoning formats, passed to the policy
+    # server as `--tool-call-parser` and `--reasoning-parser`, and used by the RL shim to parse
+    # generations exactly as the server does (e.g. `mistral`, `hermes`, `qwen3_coder`).
+    tool_parser: str
+    reasoning_parser: str
+    # The checkpoint was converted from Mistral's native format, so `verify` checks the
+    # conversion's config fix and the patches it needs (Leanstral).
+    mistral_conversion: bool
     temperature: float
     reasoning_effort: str
     lora_rank: int
@@ -179,6 +205,12 @@ class Policy:
             model_id=str(_need(d, "model_id", "policy")),
             path=_resolve(_policy_path(d, raw or {})),
             serve_path=(_resolve(str(d["serve_path"])) if d.get("serve_path") else None),
+            tool_parser=str(_need(d, "tool_parser", "policy")),
+            # `none` for a model without a reasoning format: an empty variable takes the default.
+            reasoning_parser=("" if str(d.get("reasoning_parser") or "").lower() in ("", "none")
+                              else str(d["reasoning_parser"])),
+            mistral_conversion=str(d.get("mistral_conversion", False)).lower()
+            in ("1", "true", "yes"),
             quantization=str(d.get("quantization", "none")).lower(),
             temperature=float(d.get("temperature", 1.0)),
             reasoning_effort=str(d.get("reasoning_effort", "high")),
@@ -191,8 +223,8 @@ class Policy:
             # Not a supported configuration rather than an unsupported one: a full fine-tune of
             # a 119B MoE does not fit the allocation this loop is written for, and silently
             # accepting rank 0 would fail hours later inside verl with a memory error.
-            raise ConfigError("policy.lora.rank must be > 0. Full fine-tuning of the target "
-                              "model does not fit; see DESIGN.md §6.")
+            raise ConfigError("policy.lora.rank must be > 0. The loop trains LoRA adapters "
+                              "and merges them on sync; see DESIGN.md §6.")
         return p
 
 
@@ -446,6 +478,13 @@ class Reward:
                         f"reward.rungs must increase along {' < '.join(chain)}, but "
                         f"{a}={rungs[a]} is not below {b}={rungs[b]}. Every step is strictly "
                         f"more of the task done; a flat or inverted step removes the gradient.")
+        # A half match (one BEq+ direction) sits between its row's miss and match, and may equal
+        # the miss: that is the reward without half credit, which the original run used.
+        for lo, half, hi in (("incomplete", "incomplete_half", "incomplete_faithful"),
+                             ("compiles", "compiles_half", "solved")):
+            if not rungs[lo] <= rungs[half] <= rungs[hi]:
+                raise ConfigError(f"reward.rungs.{half} must lie in [{lo}, {hi}], got "
+                                  f"{rungs[half]}")
         # `faithfulness_band` is still accepted: the band changed hands on 2026-09-16 from
         # faithfulness (no judge wired) to BREVITY, a length proxy, and a config written
         # before that must keep loading. The default follows `reward.BREVITY_BAND`, not the
@@ -543,7 +582,7 @@ class Config:
         p = Path(path) if path else DEFAULT_CONFIG
         if not p.is_file():
             raise ConfigError(f"no config at {p}")
-        raw = yaml.safe_load(p.read_text()) or {}
+        raw = load_raw(p)
 
         paths = Paths.parse(raw.get("paths") or {})
         # Bind harness evolution BEFORE anything else may want to import it. Doing it here

@@ -180,21 +180,19 @@ cd "$RUN_DIR" || exit 2
 #     smokes never caught it because their wrapper sbatch sources the env file first, so the
 #     one path that is actually used in production was the one path never exercised.
 #
-#     `RLHEVO_ENV` wins if set (that is how the smokes select clustera.env); otherwise the
-#     machine is detected from HPC_SYSTEM, which is the identifier that works -- compute
-#     nodes are named `c642-061` and `c563-004`, carrying no cluster name at all.
+#     The file is the one `RLHEVO_ENV` names, else `cluster/site.env` (from `site.env.example`),
+#     else the original run's `clustera.env` or `clusterb.env`, chosen by HPC_SYSTEM.
 if [ -z "${CONTAINER:-}" ] || [ -z "${VERLENV:-}" ]; then
   ENV_DIR="$PKG/cluster"
   ENV_FILE="${RLHEVO_ENV:-}"
   if [ -z "$ENV_FILE" ]; then
-    case "${HPC_SYSTEM:-}" in
-      clustera)     ENV_FILE=clustera.env ;;
-      clusterb) ENV_FILE=clusterb.env ;;
-      *)         ENV_FILE=clusterb.env ;;
-    esac
+    # site.env when the site provides one; otherwise the original run's machine, from HPC_SYSTEM.
+    if [ -r "$ENV_DIR/site.env" ]; then ENV_FILE=site.env
+    elif [ "${HPC_SYSTEM:-}" = clustera ]; then ENV_FILE=clustera.env
+    else ENV_FILE=clusterb.env; fi
   fi
   if [ -r "$ENV_DIR/$ENV_FILE" ]; then
-    echo "env     : sourcing $ENV_DIR/$ENV_FILE (HPC_SYSTEM=${HPC_SYSTEM:-unset})"
+    echo "env     : sourcing $ENV_DIR/$ENV_FILE"
     # shellcheck source=/dev/null
     . "$ENV_DIR/$ENV_FILE"
   else
@@ -203,6 +201,10 @@ if [ -z "${CONTAINER:-}" ] || [ -z "${VERLENV:-}" ]; then
 fi
 : "${CONTAINER:?run_rl_phase.sh needs CONTAINER from the machine env file}"
 : "${VERLENV:?run_rl_phase.sh needs VERLENV from the machine env file}"
+# No container started from here (or by srun on another node) sees the host $HOME or the
+# submit directory; only the explicit binds below. Set here as well as in the env files,
+# because env.sh may supply CONTAINER and VERLENV without one being sourced.
+export APPTAINER_NO_MOUNT=${APPTAINER_NO_MOUNT:-home,cwd}
 # TWO ARRAYS, NOT ONE WITH A SUFFIX STRIPPED.
 #     `${RUNNER[@]%python3}` looks like "the same command without the interpreter" and is not:
 #     array suffix-stripping rewrites EVERY element and turns the final `python3` into an
@@ -490,7 +492,7 @@ for k in ("RLHEVO_CONFIG", "RLHEVO_HARNESS", "RLHEVO_HEVO_CONFIG"):
 d = os.environ["RLHEVO_STEP_DIR"]; os.makedirs(d, exist_ok=True)
 open(os.path.join(d, ".writetest"), "w").close(); os.remove(os.path.join(d, ".writetest"))
 print("  step dir writable   OK", d)
-import rlhevo.agent_loop, rlhevo.reward_manager, rlhevo.mistral_token_builder
+import rlhevo.agent_loop, rlhevo.reward_manager, rlhevo.prefix_token_builder
 print("  rlhevo imports      OK")
 from transformers import AutoConfig
 mp = os.environ.get("BASE_MODEL", "")

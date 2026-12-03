@@ -11,6 +11,7 @@ scores both, and its certificates guide the harness mutations. The data lives in
 [AIProver-Data](https://huggingface.co/datasets/AIProver/AIProver-Data) submodule, hosted on Hugging Face, and the released harness
 and coding-agent skill live in the
 [AIProver-Harness](https://github.com/AIProver/AIProver-Harness) submodule. The trained
+model is released as [aiprover-119b](https://huggingface.co/AIProver/aiprover-119b). The trained
 model is released as [aiprover-119b](https://huggingface.co/AIProver/aiprover-119b).
 
 ```mermaid
@@ -34,7 +35,7 @@ flowchart LR
 | `data/` | Submodule: LoCoBench, distilled traces, training sets, splits | Sec. 5.1, App. A.2, E |
 | `locobench/` | LoCoBench extraction, informalization, and statistics scripts | App. A.2 |
 | `distillation/` | Synthetic data generation with Pantograph verification and repair | App. E |
-| `sam_training/` | SAM and SFT fine-tuning, latent-space tests, SAM evaluation summaries | Sec. 4.1, App. F |
+| `sam_training/` | SAM and SFT fine-tuning, the merge into the RL policy, latent-space tests | Sec. 4.1, App. F |
 | `rlhevo_training/` | Reward ladder and certificate, HarnessEvolve, Agentic RLSF, co-evolution driver | Sec. 4.2 |
 | `harness_initial/` | Seed harness H0 | App. G.1 |
 | `harness_evolved/` | Evolved harness used for all reported AIProver results | App. G.2 |
@@ -46,10 +47,11 @@ flowchart LR
 
 ## Setup
 
-The setup script initializes both submodules, creates the Python 3.11 environment in `.venv`,
+The setup script initializes both submodules, creates the Python 3.12 environment in `.venv`,
 and builds Lean 4.23.0 with Mathlib (about 10 GB); it requires git-lfs. The optional argument
-`distill` adds the Pantograph environment of `distillation/`, and `agents` adds the agent
-environments of the harness.
+`distill` adds the Pantograph environment of `distillation/`, `agents` adds the agent
+environments of the harness, and `train` adds the training stack (verl 0.9.0, vLLM 0.27.1,
+PEFT) and the two Python 3.12 environments of the rollout agent, for a Linux host with GPUs.
 
 ```bash
 git clone --recurse-submodules https://github.com/AIProver/AIProver-Training
@@ -62,13 +64,35 @@ the corresponding service.
 
 ## Running the pipeline
 
-Each directory documents its stage in its own README. The order of the paper is as follows:
-first, `distillation/` generates the synthetic traces; then `sam_training/` fine-tunes SAM on
-them; next, `rlhevo_training/harness_evolution/` evolves the seed harness, and
-`rlhevo_training/RL_hevo_interleaved/` alternates RLSF and HarnessEvolve with a held-out gate;
-finally, `evaluation/` scores any system on LoCoBench-Val with four attempts per instance. The
-model is served through vLLM with an OpenAI-compatible endpoint, which every harness reads
-from `AGENT_API_BASE`; the released weights (FP8, about 120 GB) are served as follows:
+Each directory documents its stage in its own README. The defaults reproduce the released
+model: Leanstral-1.5-119B-A6B with the settings of the original run. Each stage also has the
+paper's settings as a `config.paper.yaml` profile, and another base model such as Nemotron is
+selected through environment variables, listed in `rlhevo_training/RL_hevo_interleaved/README.md`
+and `sam_training/README.md`. Models are served through vLLM's OpenAI-compatible endpoint,
+which every harness reads from `AGENT_API_BASE`. The distilled traces are released in `data/`,
+so training starts from SAM.
+
+1. Fine-tune SAM and merge it into the base, which becomes the starting policy:
+   ```bash
+   export SAM_MODEL=<base checkpoint> SAM_RUN_ROOT=<runs>
+   (cd sam_training && SAM_LAM=1 SAM_TP=1 SAM_NAME=sam sbatch -N 8 scripts/train.sbatch)
+   (cd sam_training && python merge.py $SAM_RUN_ROOT/sam <merged checkpoint>)
+   ```
+2. Describe the cluster in `rlhevo_training/RL_hevo_interleaved/sites.yaml` and
+   `cluster/site.env` (from the `.example` files), and set `POLICY_PATH` to the merged checkpoint;
+   for another model, also set the variables of the table in that directory's README.
+3. Run the co-evolution, rounds of HarnessEvolve followed by Agentic RLSF, each kept only if a
+   held-out gate improves (add `--config config.paper.yaml` for the paper's settings):
+   ```bash
+   cd rlhevo_training/RL_hevo_interleaved
+   python interleave.py init && python interleave.py verify && python interleave.py run
+   ```
+4. Score any system on LoCoBench-Val with four attempts per instance (`evaluation/README.md`).
+
+The original run used 8 GPUs for SAM, 16 GH200 GPUs for each RLSF phase, and 4 GPUs to serve
+the policy during HarnessEvolve and the gate, with the loop driven from a CPU host over ssh.
+The HarnessEvolve mutator runs Claude Code, and the evaluation judges call the Anthropic and
+OpenAI APIs. The released weights (FP8, about 120 GB) are served as follows:
 
 ```bash
 vllm serve AIProver/aiprover-119b \

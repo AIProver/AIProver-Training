@@ -3,8 +3,10 @@
 
     python -m pytest tests/test_all.py -q
 
-The tiny fused Leanstral (scripts/make_tiny_leanstral.py) is used when present, which
-exercises the real tokenizer, chat template, and module tree of the canonical checkpoint.
+The tiny fused Leanstral (scripts/make_tiny_leanstral.py, SAM_TINY_LEANSTRAL) exercises the real
+tokenizer, chat template, and module tree of the canonical checkpoint, and any small causal LM
+named by SAM_TINY exercises another model's path: an added [PRED] token, attention targets for
+its architecture, and the merge into the RL starting policy.
 """
 
 import json
@@ -23,7 +25,9 @@ from sam import REPO, collate, data, evaluate, graders, losses, report, testset,
 from sam.config import CONFIG
 from sam.evaluate import Generation
 
-TINY = os.environ.get("SAM_TINY", str(Path.home() / "scratch" / "leanstral_tiny_fused"))
+TINY = os.environ.get("SAM_TINY", "")
+TINY_LEANSTRAL = os.environ.get("SAM_TINY_LEANSTRAL",
+                                str(Path.home() / "scratch" / "leanstral_tiny_fused"))
 
 
 class FakeTok:
@@ -598,6 +602,51 @@ class TestTrainer(unittest.TestCase):
 
 # ---------------------------------------------------------------------------
 @unittest.skipUnless(Path(TINY, "config.json").is_file(), f"tiny checkpoint absent at {TINY}")
+class TestTinyModel(unittest.TestCase):
+    """Any small causal LM (SAM_TINY): build -> save -> load -> merge, on CPU."""
+
+    @classmethod
+    def setUpClass(cls):
+        from sam import model as M
+        cls.M = M
+        cls.sam, cls.n_lora = M.build(TINY, "[PRED]", lora_r=4, lora_alpha=8,
+                                      targets=M.ANY_ATTN_PATTERN, proj_dim=16,
+                                      dtype=torch.float32, grad_checkpoint=False)
+
+    def test_pred_token_exists_after_build(self):
+        tok = self.sam.tok
+        self.assertEqual(tok.convert_tokens_to_ids("[PRED]"), self.sam.pred_id)
+        self.assertLess(self.sam.pred_id, self.sam.base.get_input_embeddings().weight.shape[0])
+
+    def test_bos_is_a_control_token_or_none(self):
+        tok = self.sam.tok
+        if tok.bos_token_id is not None:
+            self.assertIn(tok.bos_token, set(tok.all_special_tokens) | set(tok.get_added_vocab()))
+
+    def test_lora_sits_on_attention_only(self):
+        names = [n for n, p in self.sam.named_parameters() if p.requires_grad and "lora_A" in n]
+        self.assertTrue(names)
+        self.assertTrue(all(any(f".{t}." in n for t in self.M.ANY_ATTN_TARGETS) for n in names))
+
+    def test_save_load_merge_round_trip(self):
+        from merge import merge
+        with tempfile.TemporaryDirectory() as d:
+            run, out = Path(d, "run"), Path(d, "merged")
+            with torch.no_grad():
+                self.sam.pred_embed.add_(1.0)
+            self.M.save_trainable(self.sam, run)
+            (run / "config.json").write_text(json.dumps({"args": {
+                "model": TINY, "pred_token": "[PRED]", "proj_dim": 16, "proj_depth": 2}}))
+            merge(run, out, dtype=torch.float32, require_trained=False)
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+            tok = AutoTokenizer.from_pretrained(out)
+            pid = tok.convert_tokens_to_ids("[PRED]")
+            self.assertEqual(pid, self.sam.pred_id)
+            row = AutoModelForCausalLM.from_pretrained(out).get_input_embeddings().weight[pid]
+            self.assertTrue(torch.allclose(row, self.sam.pred_embed.detach(), atol=1e-6))
+
+
+@unittest.skipUnless(Path(TINY_LEANSTRAL, "config.json").is_file(), f"tiny checkpoint absent at {TINY_LEANSTRAL}")
 class TestTinyLeanstral(unittest.TestCase):
     """The exact architecture of the canonical RL checkpoint, real tokenizer, real
     template: build -> forward/backward -> save -> load -> generate, on CPU."""
@@ -606,7 +655,7 @@ class TestTinyLeanstral(unittest.TestCase):
     def setUpClass(cls):
         from sam import model as M
         cls.M = M
-        cls.sam, cls.n_lora = M.build(TINY, CONFIG.pred_token, lora_r=4, lora_alpha=8, proj_dim=16,
+        cls.sam, cls.n_lora = M.build(TINY_LEANSTRAL, CONFIG.pred_token, lora_r=4, lora_alpha=8, proj_dim=16,
                                       dtype=torch.float32, experts_impl="eager")
 
     def test_contract_with_rl(self):

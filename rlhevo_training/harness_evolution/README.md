@@ -36,7 +36,7 @@ python3 evolve.py init                   # memory root, frozen task set, seed no
 python3 evolve.py controls               # ZERO GPU. Do this before spending any.
 python3 evolve.py verify                  # config, fingerprints, task set, integrity
 
-python3 evolve.py run --round 0 --api-base http://c561-002:8041/v1   # the seed baseline
+python3 evolve.py run --round 0 --api-base "$AGENT_API_BASE"   # the seed baseline
 python3 evolve.py noise-probe --api-base ...   # optional, ~1 arm: measures sigma
 python3 evolve.py run --api-base ...           # every remaining round
 

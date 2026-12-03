@@ -39,7 +39,7 @@ echo "adapter : $ADAPTER"
 echo "model   : $MODEL_DIR"
 [ -f "$ADAPTER/adapter_model.safetensors" ] || { echo "FATAL: no adapter_model.safetensors"; exit 2; }
 
-bash "$PKG/cluster/serve_policy_clustera.slurm" "$MODEL_DIR" "$ADAPTER" "$OUT/handoff" "$NAME" \
+bash "$PKG/verl_config/serve_policy.sbatch" "$MODEL_DIR" "$ADAPTER" "$OUT/handoff" "$NAME" \
   > "$OUT/serve.log" 2>&1 &
 SERVER=$!
 

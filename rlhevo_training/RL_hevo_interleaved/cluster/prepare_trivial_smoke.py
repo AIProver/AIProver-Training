@@ -93,6 +93,8 @@ def main() -> int:
     raw["splits"]["sizes"] = {"harness_dev": 2, "joint_dev": 2, "locolib_test": 1}
 
     rl = raw["rl"]
+    # The smoke sizes below are set on `rl.cluster`; a per-cluster override would undo them.
+    rl.pop("clusters", None)
     rl["cluster"]["system"] = "clustera"
     # THE PARTITION AND WALL CLOCK, set here because production's are wrong for a smoke.
     #     partition   production says `gh`, which measured 571/576 nodes allocated with 408

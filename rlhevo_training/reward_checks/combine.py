@@ -89,6 +89,7 @@ def signals_from(checks: Sequence[CheckResult], *, graded: bool = True,
     proved = type_correct and bool(comp and comp.ok)
     # None (unverified) stays None -- `outcome_for` tests `is True`, so an unknown never matches.
     matches = sem.ok if (sem is not None and sem.ran) else None
+    half = (sem.facts.get("directions") == 1) if (sem is not None and sem.ran) else None
     if wrote_something is None:
         wrote_something = bool(tc and tc.ran)      # a check ran at all means there WAS a file
 
@@ -96,7 +97,7 @@ def signals_from(checks: Sequence[CheckResult], *, graded: bool = True,
         graded=graded, wrote_something=bool(wrote_something),
         problem_specific=problem_specific, type_correct=type_correct, proved=proved,
         declares_theorem=declares_theorem, statement_is_trivial=statement_is_trivial,
-        statement_matches_reference=matches,
+        statement_matches_reference=matches, statement_half_matches=half,
     )
 
 
@@ -160,7 +161,8 @@ def consolidate(checks: Sequence[CheckResult], *, rungs: dict | None = None,
 
 def build_from_evidence(*, type_correct: bool | None, tc_errors: str | None = None,
                         lean_src: str | None = None, axioms: list[str] | None = None,
-                        matches: bool | None = None, semantic_detail: str = "",
+                        matches: bool | None = None, half: bool | None = None,
+                        semantic_detail: str = "",
                         gold_src: str | None = None) -> list[CheckResult]:
     """The four checks, from the evidence the grading path has ALREADY gathered.
 
@@ -169,18 +171,17 @@ def build_from_evidence(*, type_correct: bool | None, tc_errors: str | None = No
     result, the task's gold. Re-deriving any of them here would create a second opinion, which
     `scoring.py`'s docstring is explicit is a bug rather than a difference of view.
 
-    ONE DIRECTION IS NOT RECOVERABLE HERE. The pipeline hands us `matches` as a single
-    tri-state, so a BEq+ half-match arrives as False and check 3 cannot tell the two
-    asymmetries apart. The check SUPPORTS the distinction (see `semantic.py`) and will report
-    it as soon as the grader passes both directions through; until then the certificate says
-    only that the statement did not match.
+    `half` marks a BEq+ half match, gold => candidate proved and the converse not. The grader
+    attempts the converse only after the forward direction succeeds, so the opposite half
+    match is not observable and arrives as a miss.
     """
     from . import brevity as _b, completeness as _c, semantic as _s, typecheck as _t
 
     return [
         _t.check(elaborated=type_correct, errors=tc_errors),
         _c.check(lean_src=lean_src, axioms=axioms),
-        _s.check(forward=matches, backward=matches, detail=semantic_detail,
+        _s.check(forward=None if matches is None else bool(matches or half),
+                 backward=matches, detail=semantic_detail,
                  gold_src=gold_src, cand_src=lean_src),
         _b.check(pred_proof_chars=_b.proof_body_chars(lean_src),
                  gold_proof_chars=_b.proof_body_chars(gold_src)),
@@ -201,6 +202,7 @@ GOLD_FIELDS = ("output_lean-thm-proof-pair", "formal_proof")
 
 def checks_from_record(rollout: dict, task: dict | None, *,
                        type_correct: bool | None, matches: bool | None,
+                       half: bool | None = None,
                        semantic_detail: str = "") -> list[CheckResult]:
     """A graded rollout record -> the four checks. ALL record-shape knowledge lives here.
 
@@ -245,7 +247,16 @@ def checks_from_record(rollout: dict, task: dict | None, *,
     return build_from_evidence(
         type_correct=type_correct, tc_errors=errors,
         lean_src=(rollout.get("solution_lean") or "") or None, axioms=axioms,
-        matches=matches, semantic_detail=semantic_detail, gold_src=gold)
+        matches=matches, half=half, semantic_detail=semantic_detail, gold_src=gold)
+
+
+def half_match(rollout: dict) -> bool | None:
+    """Whether BEq+ proved exactly one direction (v_SC = 0.5). None without a certificate."""
+    cert = rollout.get("semantic_equivalence") if isinstance(
+        rollout.get("semantic_equivalence"), dict) else {}
+    if cert.get("status") != "ok":
+        return None
+    return bool(cert.get("beq_plus_fwd")) != bool(cert.get("beq_plus_bwd"))
 
 
 def beq_directions(rollout: dict) -> str:

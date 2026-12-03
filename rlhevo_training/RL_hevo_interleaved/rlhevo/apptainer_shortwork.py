@@ -156,6 +156,21 @@ def rewrite(argv: list[str]) -> list[str]:
     return out
 
 
+def _userns_available() -> bool:
+    """Can this host give an unprivileged process a user namespace? Probed with a no-op, since
+    `unshare` itself starts and only then fails where the kernel restricts user namespaces
+    (Ubuntu's `kernel.apparmor_restrict_unprivileged_userns=1`)."""
+    if not shutil.which("unshare"):
+        return False
+    r = subprocess.run(["unshare", "--user", "--map-root-user", "--mount", "true"],
+                       capture_output=True)
+    if r.returncode != 0:
+        print(f"[shortwork] unprivileged user namespaces unavailable "
+              f"({r.stderr.decode(errors='replace').strip()[:80]}); falling back to a symlink",
+              file=sys.stderr, flush=True)
+    return r.returncode == 0
+
+
 def main() -> int:
     delegate = os.environ.get("RLHEVO_APPTAINER_DELEGATE")
     if not delegate or not Path(delegate).is_file():
@@ -166,7 +181,7 @@ def main() -> int:
     # Enter a private mount namespace and re-exec, so the bind below is visible to this rollout
     # and to nothing else. `--map-root-user` is what makes `mount` permitted without privilege;
     # writes still land as the real uid, because that is what the user namespace maps root to.
-    if os.environ.get(_IN_NS) != "1" and shutil.which("unshare"):
+    if os.environ.get(_IN_NS) != "1" and _userns_available():
         env = dict(os.environ, **{_IN_NS: "1"})
         try:
             os.execvpe("unshare", ["unshare", "--user", "--map-root-user", "--mount",

@@ -30,6 +30,8 @@ args=(
 # Corpus: both (default, the paper's arms: Mathlib/CSLib + FormalRx-judged Mizar) | mathlib | mizar.
 # SAM_MIZAR_JUDGED=0 keeps unjudged Mizar rows. See sam/data.py load_mizar.
 args+=(--train-source "${SAM_TRAIN_SOURCE:-both}")
+[ -n "${SAM_TARGETS:-}" ] && args+=(--lora-target "$SAM_TARGETS")      # a regex over module names
+[ -n "${SAM_PRED_TOKEN:-}" ] && args+=(--pred-token "$SAM_PRED_TOKEN")  # a reserved token, if any
 [ "${SAM_MIZAR_JUDGED:-1}" != "0" ] && args+=(--mizar-judged-only)
 [ -n "${SAM_LIMIT:-}" ] && args+=(--limit "$SAM_LIMIT")
 [ -n "${SAM_LIMIT_LONGEST:-}" ] && args+=(--limit-longest)

@@ -26,29 +26,32 @@ rounds: 15
 # from one cluster to another is therefore an edit HERE and nowhere else.
 #
 # Leave a value empty to keep the seed harness's own default. `evolve.py verify` checks all of
-# them and names the one that is wrong. On a different architecture (ClusterA is aarch64,
-# ClusterB is x86) the SIF, the Mathlib oleans and the vibe/mcp venvs must all be REBUILT —
-# they cannot be copied across.
+# them and names the one that is wrong. `${VAR:-default}` takes the variable when it is set and
+# the original run's value when it is not. On a
+# different CPU architecture the SIF, the Mathlib oleans and the vibe/mcp venvs must all be
+# REBUILT; they cannot be copied across.
 cluster:
   env:
+    # the served model name the harness requests (MODEL["model_id"] reads AGENT_MODEL)
+    AGENT_MODEL: "${POLICY_MODEL_ID:-}"   # empty keeps the harness's own (Leanstral)
     # the apptainer image the agent runs in
     AGENT_SIF: ""                      # unused in local_execution mode (the shim drops it)
     # a BUILT Mathlib project, mounted read-only at /mathlib inside the container
-    AGENT_MATHLIB_HOST: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
+    AGENT_MATHLIB_HOST: "${LEAN_PROJECT:-/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir}"
     # the elan install carrying the pinned toolchain, mounted at /elan
-    AGENT_ELAN_HOST: "/home/USER/.elan"
+    AGENT_ELAN_HOST: "${ELAN_HOME:-/home/USER/.elan}"
     # the mistral-vibe venv, mounted at /vibe
-    AGENT_VIBE_HOST: "/home/USER/vibe_env"
+    AGENT_VIBE_HOST: "${AGENT_VIBE_ENV:-/home/USER/vibe_env}"
     # the lean-lsp-mcp venv, mounted at /mcp
-    AGENT_MCP_HOST: "/home/USER/mcp_env"
+    AGENT_MCP_HOST: "${AGENT_MCP_ENV:-/home/USER/mcp_env}"
     # where runner.py builds its 300 per-problem workspaces
-    AGENT_WS_ROOT: "/home/USER/hevo_ws2"
+    AGENT_WS_ROOT: "${HEVO_ROOT:-/home/USER}/hevo_ws2"
     # the HOST's Lean, for the authoritative re-grade (see paths.host_mathlib / host_elan).
     # Usually the same two directories as AGENT_MATHLIB_HOST / AGENT_ELAN_HOST.
-    AGENT_MATHLIB: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
-    AGENT_ELAN: "/home/USER/.elan"
+    AGENT_MATHLIB: "${LEAN_PROJECT:-/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir}"
+    AGENT_ELAN: "${ELAN_HOME:-/home/USER/.elan}"
     # the semantic grader's REPL project, if different from AGENT_MATHLIB
-    BEQ_MATHLIB_ROOT: "/home/USER/hevo_lean/TmpProjDir"
+    BEQ_MATHLIB_ROOT: "${LEAN_PROJECT:-/home/USER/hevo_lean/TmpProjDir}"
 
 
 # -----------------------------------------------------------------------------
@@ -62,12 +65,12 @@ paths:
   # Where the memory tree lives. Generated, large, gitignored. Put this on a filesystem with
   # room: each node's raw rollout record embeds 300 agent trajectories (a few hundred MB), so
   # a 16-node run is several GB. $HOME is usually too small.
-  memory_root: /home/USER/hevo_memory2
+  memory_root: ${HEVO_ROOT:-/home/USER}/hevo_memory2
 
   # The gold Lean, kept OUTSIDE the memory root. The mutator gets the memory root as its
   # working directory; the ground truth is deliberately not in it. Only the semantic grader
   # ever reads this file. See DESIGN.md §3.
-  gold_root: /home/USER/hevo_memory2.gold
+  gold_root: ${HEVO_ROOT:-/home/USER}/hevo_memory2.gold
 
   # Reused verbatim from the rest of the project — NOT reimplemented here, so this loop and
   # every other evaluation in the repo agree about what "correct" means.
@@ -81,7 +84,7 @@ paths:
   # A BUILT Lean project pinning the same toolchain, for the semantic grader's REPL. Empty
   # lets grade_semantic_equivalence.py use its own default ($BEQ_MATHLIB_ROOT, then
   # $AGENT_MATHLIB, then /mathlib).
-  mathlib_root: "/home/USER/hevo_lean/TmpProjDir"
+  mathlib_root: "${LEAN_PROJECT:-/home/USER/hevo_lean/TmpProjDir}"
 
   # THE HOST'S Lean, for the authoritative re-grade. These become $AGENT_MATHLIB / $AGENT_ELAN,
   # which grade_type_correctness.py reads at MODULE IMPORT time — and whose defaults
@@ -89,8 +92,8 @@ paths:
   # unresolvable, the re-grade raises after the whole 300-problem arm has been spent.
   # Empty means "take them from the seed harness's own HOST_MATHLIB / HOST_ELAN", which is the
   # single source of truth for where they live. `evolve.py verify` checks the canary compiles.
-  host_mathlib: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
-  host_elan: "/home/USER/.elan"
+  host_mathlib: "${LEAN_PROJECT:-/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir}"
+  host_elan: "${ELAN_HOME:-/home/USER/.elan}"
 
 
 # -----------------------------------------------------------------------------
@@ -115,12 +118,12 @@ task_set:
 rollout:
   # vLLM endpoint. Leave empty and pass --api-base, or point server_handoff at the file the
   # server job writes (`node=... port=... job=...`).
-  api_base: "http://localhost:18041/v1"   # SSH-forwarded from c620-151:8041 on ClusterA
-  server_handoff: /scratch/PROJECT/USER/leanstral_server.txt
+  api_base: "${AGENT_API_BASE:-http://localhost:18041/v1}"   # original: SSH-forwarded from ClusterA
+  server_handoff: ""
 
   # Where runner.py builds its per-problem workspaces. Given its own root so this loop's
   # workspace tags can never collide with another experiment's on the same scratch.
-  workspace_root: "/home/USER/hevo_ws2"
+  workspace_root: "${HEVO_ROOT:-/home/USER}/hevo_ws2"
 
   # The TURN BUDGET IS MUTABLE — it is part of the search space, and it should be: ~90% of the
   # seed's runs terminate at its 60-turn cap, so a harness that raises it is making a real and
@@ -165,7 +168,7 @@ rollout:
   max_rollout_retries: 2        # re-runs of the resumable phase before the round is INVALID
 
   # The triviality pass's Lean REPL (see `fitness.require_nontrivial_statement`).
-  triviality_timeout: 60        # per-statement seconds
+  triviality_timeout: 60        # per-statement seconds; the original run. config.paper.yaml: 30
   triviality_env_timeout: 600   # the one-time `import Mathlib`, and each file's own context
 
 
@@ -192,8 +195,12 @@ fitness:
                               #   rejected it (declares nothing / states `True` / assumes False)
     compiles: 0.30            # type-correct, no `sorry`, and a NON-TRIVIAL statement — but not
                               #   verified equivalent to the gold. Gated, see below.
+    # One BEq+ direction proved (v_SC = 0.5 in Table 1). The original run gave no half credit,
+    # so each equals its no-match rung here; config.paper.yaml sets Table 1's 0.325 and 0.60.
+    incomplete_half: 0.15     # one BEq+ direction proved, proof unfinished
     incomplete_faithful: 0.50 # statement VERIFIED EQUIVALENT, proof still unfinished. The hard
                               #   half of the task done; one push from the deliverable.
+    compiles_half: 0.30       # one BEq+ direction proved, proof finished
     solved: 1.00              # compiles AND equivalent — the deliverable
   #
   # WHY THESE VALUES, AND WHY `compiles` CAN BE THIS HIGH.

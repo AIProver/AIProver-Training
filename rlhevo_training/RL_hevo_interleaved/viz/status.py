@@ -100,7 +100,7 @@ def _slurm(cfg: Config) -> dict:
     try:
         from rlhevo import remote as remote_mod
         cluster = str(cfg.rl.cluster.get("system", "")).lower()
-        c = remote_mod.clusterb() if cluster.startswith("clusterb") else remote_mod.clustera()
+        c = remote_mod.get(cluster)
         if not c.alive():
             value["error"] = (f"the {c.name} ControlMaster socket is down; re-run "
                               f"`ssh -fNM -S {c.sock} {c.host}` by hand (HPC needs MFA)")
@@ -139,7 +139,7 @@ def _checkpoint_step(cfg: Config, epoch: int) -> int | None:
     try:
         from rlhevo import remote as remote_mod, rl as rl_mod
         cluster = str(cfg.rl.cluster.get("system", "")).lower()
-        c = remote_mod.clusterb() if cluster.startswith("clusterb") else remote_mod.clustera()
+        c = remote_mod.get(cluster)
         return rl_mod._remote_global_step(c, f"{c.scratch}/rlhevo_run/epoch_{epoch:02d}/rl")
     except Exception:                                                   # noqa: BLE001
         return None

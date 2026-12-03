@@ -80,12 +80,11 @@ def _gold_uuids(hevo_cfg) -> set[str] | None:
 # what this function is: the contract asserted in one place, cheaply, before anything expensive
 # runs. A new failure of this shape should be added here, not discovered again.
 # ===========================================================================
-def check_contract(rollouts, ev) -> list[str]:
+def check_contract(rollouts, ev, ws_root: Path) -> list[str]:
     """Assert the agent actually had, and used, the environment it was promised."""
     import collections
     import glob as _glob
 
-    ws_root = Path(os.environ.get("AGENT_WS_ROOT") or "/tmp")
     base = ws_root / rollouts.tag
     problems: list[str] = []
 
@@ -246,7 +245,8 @@ def main() -> int:
           f"{(rollout_s / max(1, len(tasks))) * cfg.rl.problems_per_step * cfg.rl.rollouts_per_problem / max(1, cfg.rl.max_concurrent_rollouts) / 3600:.1f} h")
     # The contract decides the exit code, not the return code. A runner that exits 0 having
     # produced nothing gradeable is the failure mode this whole file exists to catch.
-    failures = check_contract(r, ev)
+    failures = check_contract(
+        r, ev, Path(os.environ.get("AGENT_WS_ROOT") or cfg.paths.workspace_root))
     if failures:
         print("\n[contract] FAILED -- do not spend GPU-hours on this:")
         for f in failures:

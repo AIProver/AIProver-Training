@@ -453,6 +453,9 @@ def run(cfg: Config, *, tasks: list[Task], harness: Path, api_base: str, directo
     # So each key is a DEFAULT. The evolution phase, which genuinely runs on the VM with none
     # of these exported, still gets every one of them; the RL phase keeps its own.
     env = dict(os.environ)
+    # The workspace root before `cluster.env`, whose AGENT_WS_ROOT may name another directory:
+    # the host regrade reads `paths.workspace_root`, so the runner must write there.
+    env.setdefault("AGENT_WS_ROOT", str(cfg.paths.workspace_root))
     for _k, _v in cfg.cluster_env.items():
         env.setdefault(str(_k), str(_v))
     # WHERE ROLLOUT WORKSPACES GO, AND WHY IT IS SHARED STORAGE AND NOT /tmp.
@@ -478,7 +481,7 @@ def run(cfg: Config, *, tasks: list[Task], harness: Path, api_base: str, directo
     #
     #     `runner.py` was written for Lustre -- `mkdir` is atomic there, which is how its
     #     workspace claims are race-free -- so this is the filesystem it was designed against.
-    env.setdefault("AGENT_WS_ROOT", str(cfg.paths.workspace_root))
+    # (AGENT_WS_ROOT is set above, ahead of `cluster.env`.)
     # No container runtime on this host? Run the agent directly, the way every rollout in this
     # project has been produced so far. Opt-in via `evolution.overrides.rollout.local_execution`
     # so it can never happen by accident on a machine that does have apptainer.

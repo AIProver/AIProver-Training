@@ -97,40 +97,34 @@ _HOST = _ShimHost()
 
 
 def _continuous_token_builder(agent_loop: Any) -> Any:
-    """The builder `Trace` encodes with -- OURS, not the one verl resolved for this model.
+    """The builder `Trace` encodes with: verl's model-specific one when it has one, ours
+    otherwise.
 
-    verl sets `AgentLoopBase.continuous_token_builder` in its `__init__`, and for Leanstral
-    that value is wrong in two different ways:
-
-      * it is None unless `data.continuous_token.enable` is set (`rl.render_config` now sets
-        it, but a config written by hand may not);
-      * even enabled, `mistral4` matches no registered family, so verl logs "falling back to
-        the default ContinuousTokenBuilder" and hands back one that raises
-        `suffix diff failed for roles: ['user']` on the first user turn -- which is the whole
-        reason `mistral_token_builder` exists.
-
-    Taking verl's builder here would also mean training on an encoding nothing has checked:
-    `verify --parity` measures `MistralContinuousTokenBuilder`, so this is what makes the
-    parity result a statement about the run. Anything that is NOT the generic base class is
-    returned untouched, so a future verl that registers a Mistral family wins over us.
+    verl sets `AgentLoopBase.continuous_token_builder` in its `__init__`. For a model family
+    verl registers (Qwen, DeepSeek, GLM, Gemma, gpt-oss, and others) that builder is used
+    unchanged. For any other family verl falls back to its generic base class, which diffs
+    each appended message against a synthetic prefix and raises on templates whose rendering
+    depends on context, such as Mistral's `[INST]` blocks. `PrefixContinuousTokenBuilder`
+    diffs against the real conversation prefix instead, which is what `verify --parity`
+    measures for such a model.
     """
     from verl.utils.tokenizer.continuous_token import ContinuousTokenBuilder
 
-    from . import mistral_token_builder
+    from . import prefix_token_builder
 
     have = getattr(agent_loop, "continuous_token_builder", None)
     if have is not None and type(have) is not ContinuousTokenBuilder:
         return have
     print(f"[agent-loop] verl gave {type(have).__name__}; encoding with "
-          f"MistralContinuousTokenBuilder", flush=True)
-    return mistral_token_builder.build(
+          f"PrefixContinuousTokenBuilder", flush=True)
+    return prefix_token_builder.build(
         agent_loop.tokenizer,
         chat_template_kwargs=getattr(agent_loop, "apply_chat_template_kwargs", None) or {})
 
 
 def _build_shim(agent_loop: Any, cfg: Config) -> shim_mod.Shim:
     """Wire the shim to verl's token-in/token-out server and to the model's own tokenizer."""
-    from . import mistral_tools
+    from . import tool_parsing
 
     tokenizer = agent_loop.tokenizer
     builder = _continuous_token_builder(agent_loop)
@@ -152,7 +146,8 @@ def _build_shim(agent_loop: Any, cfg: Config) -> shim_mod.Shim:
         decode=lambda ids: tokenizer.decode(ids, skip_special_tokens=False),
         model_id=cfg.policy.model_id,
         sampling={"temperature": cfg.policy.temperature},
-        vllm_parser=mistral_tools.load_vllm_parser(tokenizer),
+        vllm_parser=tool_parsing.load_vllm_parser(tokenizer, cfg.policy.tool_parser),
+        parse_fallback=cfg.policy.tool_parser == "mistral",
         max_response_tokens=cfg.rl.response_length,
         # The engine's total window, so a request can be bounded by what is LEFT of it. The
         # prompt grows every turn, so `response_length` alone is not a bound: on a late turn

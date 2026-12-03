@@ -11,21 +11,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-# The rung ladder, worst to best. Order matters: the viewer renders bars in this order and
-# the fitness table is keyed by it, so a rung added to the loop must be added here too.
-RUNGS = ("no_answer", "no_elaborate", "incomplete", "compiles", "incomplete_faithful", "solved")
-RUNG_LABEL = {
-    "no_answer": "nothing written",
-    "no_elaborate": "doesn't compile",
-    "incomplete": "incomplete (sorry)",
-    "compiles": "compiles, unverified",
-    "incomplete_faithful": "faithful, unproven",
-    "solved": "solved",
-}
-RUNG_VALUE = {"no_answer": 0.0, "no_elaborate": 0.05, "incomplete": 0.15,
-              "compiles": 0.30, "incomplete_faithful": 0.50, "solved": 1.00}
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "rlhevo_training"))
+import reward  # noqa: E402
+
+# The rung ladder, worst to best, and its rewards, read from the shared reward definition so
+# the viewer cannot drift from the loop.
+RUNGS = reward.OUTCOMES
+RUNG_LABEL = reward.OUTCOME_LABEL
+RUNG_VALUE = reward.DEFAULT_REWARDS
 
 
 def _json(path: Path) -> dict:

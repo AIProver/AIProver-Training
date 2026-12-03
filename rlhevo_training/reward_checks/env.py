@@ -28,7 +28,9 @@ class LeanEnvError(RuntimeError):
 def _from_config() -> dict:
     """`reward.semantic` out of the pipeline config, if one is reachable. Never raises."""
     try:
-        import yaml
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "RL_hevo_interleaved"))
+        from rlhevo.config import load_raw      # expands ${VAR:-default} and `extends:`
     except Exception:                                             # noqa: BLE001
         return {}
     for cand in (os.environ.get("RLHEVO_CONFIG"),
@@ -39,7 +41,7 @@ def _from_config() -> dict:
         if not p.is_file():
             continue
         try:
-            doc = yaml.safe_load(p.read_text()) or {}
+            doc = load_raw(p) or {}
             return dict(((doc.get("reward") or {}).get("semantic")) or {})
         except Exception:                                         # noqa: BLE001
             continue

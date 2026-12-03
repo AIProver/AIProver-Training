@@ -1,7 +1,8 @@
 # Sourced by every sbatch script. Machine-specific settings live here and in .env.
 #
 #   .env (repo root, chmod 600):  HF_API_KEY, WANDB_API_KEY, WANDB_ENTITY, CLAUDE_CODE_OAUTH_TOKEN
-#   SAM_MODEL          checkpoint dir on shared storage (the fused Mistral3 checkpoint)
+#   SAM_MODEL          the base model's checkpoint dir on shared storage (the fused
+#                      Mistral3 Leanstral checkpoint by default)
 #   SAM_LEAN_PROJECT   built Lean v4.23.0 project (staged node-local by the graders)
 #   SAM_RUN_ROOT       where runs are written
 #   SAM_STAGE=0        skip node-local weight staging (e.g. weights already local)

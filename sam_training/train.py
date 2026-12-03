@@ -73,7 +73,7 @@ def _git_info():
 
 def parse():
     p = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
-    p.add_argument("--model", required=True, help="HF checkpoint dir (the fused Mistral3 one on HPC)")
+    p.add_argument("--model", required=True, help="HF checkpoint dir (the fused Mistral3 Leanstral one by default)")
     p.add_argument("--name", default="sam", help="arm name; the run dir")
     p.add_argument("--out", default=None, help="run dir; default $SAM_RUN_ROOT/<name>")
 

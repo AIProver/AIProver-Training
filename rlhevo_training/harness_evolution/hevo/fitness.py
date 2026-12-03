@@ -108,7 +108,7 @@ _PIPELINE = str(Path(__file__).resolve().parents[2])
 if _PIPELINE not in sys.path:
     sys.path.append(_PIPELINE)
 from reward_checks import certificate                               # noqa: E402
-from reward_checks.combine import (beq_directions, brevity_of,      # noqa: E402
+from reward_checks.combine import (beq_directions, brevity_of, half_match,      # noqa: E402
                                    checks_from_record)
 OUTCOME_LABEL, BREVITY_BAND = reward.OUTCOME_LABEL, reward.BREVITY_BAND
 FAITHFULNESS_BAND = BREVITY_BAND          # the old name; one band, and this is it
@@ -118,6 +118,8 @@ DOES_NOT_COMPILE = NO_ELABORATE = reward.DOES_NOT_COMPILE
 UNFINISHED = INCOMPLETE = reward.UNFINISHED
 PROVED_NOT_MATCHED = COMPILES = reward.PROVED_NOT_MATCHED
 MATCHED_NOT_PROVED = INCOMPLETE_FAITHFUL = reward.MATCHED_NOT_PROVED
+HALF_NOT_PROVED = INCOMPLETE_HALF = reward.HALF_NOT_PROVED
+HALF_PROVED = COMPILES_HALF = reward.HALF_PROVED
 SOLVED = reward.SOLVED
 
 # The config table is keyed by these strings and is fingerprinted, so the two definitions of
@@ -524,8 +526,9 @@ def read_signals(cfg: Config, rollout: dict,
             f"this exact answer appears on {rollout.get('answer_duplicate_count')} instances "
             f"in this arm, so it is harness scaffolding rather than a formalization of this "
             f"problem")
+    half = half_match(rollout) if matches is False else None
     if why_not:
-        matches, sem_status = False, SEM_FAIL
+        matches, half, sem_status = False, None, SEM_FAIL
 
     # THE FOUR CHECKS, built in ONE place so the RL reward manager and harness evolution --
     # which both arrive here through `classify_instance` -- cannot form different opinions of
@@ -534,7 +537,7 @@ def read_signals(cfg: Config, rollout: dict,
     # function decides verdicts, and which JSON key holds the compiler's output is not a
     # verdict. Passing the three it has already decided keeps the seam one line wide.
     checks = checks_from_record(
-        rollout, task, type_correct=type_correct if wrote else None, matches=matches,
+        rollout, task, type_correct=type_correct if wrote else None, matches=matches, half=half,
         semantic_detail="\n".join(x for x in (beq_directions(rollout), sem_reason or "") if x))
 
     signals = Signals(
@@ -546,6 +549,7 @@ def read_signals(cfg: Config, rollout: dict,
         declares_theorem=declares,
         statement_is_trivial=trivial,
         statement_matches_reference=matches,
+        statement_half_matches=half,
         # Measured from the candidate's and the reference's proof bodies. None whenever either
         # is unavailable, and None DEDUCTS NOTHING -- a corpus row with no gold proof body
         # (1.1% of LoCoLib) must not quietly dock every solved rollout against it.

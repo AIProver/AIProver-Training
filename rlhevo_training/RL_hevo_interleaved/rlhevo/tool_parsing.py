@@ -1,31 +1,27 @@
 #!/usr/bin/env python3
-"""Turn generated TEXT back into an OpenAI-shaped assistant message, for a Mistral model.
+"""Turn generated TEXT back into an OpenAI-shaped assistant message, for any served model.
 
 This is the ONE place text is produced in the RL path, and it is produced for the agent's
 benefit only. Nothing downstream reads it back: the tokens the update trains on are the ones
 `tokens.Trace` recorded, straight from the engine. See DESIGN.md §4.
 
 WHY THIS FILE EXISTS AT ALL
-    The production server runs `--tool-call-parser mistral --reasoning-parser mistral`, so it
-    does this job today and the harness depends on the result. During an RL phase the harness
-    talks to our shim instead of to that server, so the shim owes it the same message shape --
-    a `[TOOL_CALLS]` blob presented to `vibe` unparsed is a model that appears to have stopped
+    The policy server runs with `--tool-call-parser <policy.tool_parser>`, so it turns raw
+    generations into tool calls and the harness depends on the result. During an RL phase the
+    harness talks to our shim instead of to that server, so the shim owes it the same message
+    shape -- an unparsed tool-call blob presented to `vibe` reads as a model that has stopped
     calling tools.
 
-    verl ships parsers for hermes, gpt-oss, qwen3, glm, seed, minimax, kimi, deepseek and
-    gemma. There is no mistral one.
-
 PREFER vLLM'S OWN PARSER, ALWAYS
-    `vllm.entrypoints.openai.tool_parsers.MistralToolParser` is the exact code the production
-    server runs. Using it means the message the agent sees during RL is byte-identical to the
-    one it sees during evaluation and deployment -- which matters because the harness was
-    EVOLVED against that shape, and a subtly different one would silently change the harness's
-    behaviour mid-experiment while every fingerprint stayed identical.
+    `load_vllm_parser(tokenizer, name)` loads the parser registered in vLLM under the same name
+    the server uses, so the message the agent sees during RL is byte-identical to the one it
+    sees during evaluation and deployment. That matters because the harness was EVOLVED
+    against that shape.
 
-    The fallback below exists so this module is importable, and testable, on a host with no
-    vLLM. `parity_check()` asserts the two agree, and the RL phase refuses to start without
-    vLLM's parser unless `allow_fallback_parser` is set -- because "close enough" here is a
-    silent change to the harness's input.
+    The text fallback below reads only Mistral's `[TOOL_CALLS]` format. It exists so the module
+    is testable on a host with no vLLM, and `parse` uses it only when `policy.tool_parser` is
+    `mistral`; for any other model a missing vLLM parser is an error, never a silent change to
+    the harness's input.
 """
 from __future__ import annotations
 
@@ -74,6 +70,9 @@ def _tool_call_id(seed: str) -> str:
     """
     return hashlib.sha1(seed.encode("utf-8", "replace")).hexdigest()[:9]
 THINK_OPEN, THINK_CLOSE = "[THINK]", "[/THINK]"
+# Reasoning spans in either common convention: Mistral's `[THINK]` and the `<think>` tags of
+# Qwen, DeepSeek, and Nemotron chat templates.
+_ANY_THINK_RE = re.compile(r"(?:\[THINK\]|<think>)(.*?)(?:\[/THINK\]|</think>)", re.S)
 
 
 @dataclass
@@ -300,65 +299,82 @@ def _first_json_array(s: str) -> str:
 # ===========================================================================
 # vLLM'S PARSER, WHEN IT IS THERE
 # ===========================================================================
-# WHERE vLLM KEEPS ITS TOOL PARSERS, newest location first.
-#
-# `vllm.entrypoints.openai.tool_parsers` was the path through 0.2x and is GONE in 0.27.1 --
-# verified on the cluster 2026-08-28, where `vllm.entrypoints.openai` holds only api_server,
-# chat_completion, cli_args, completion, dp_supervisor, engine, models, parser, responses and
-# run_batch. The class now lives at `vllm.tool_parsers.mistral_tool_parser` and imports on a
-# CPU-only node. The old path is kept as a fallback so this still works against ClusterA's
-# container if that ever ships an older vLLM.
-# The SUBMODULE, not the package: `vllm.tool_parsers` is a package that does NOT re-export
-# MistralToolParser at its top level (verified 2026-08-28 -- importing it succeeds and then
-# `getattr` raises AttributeError, which is a different failure from the module being absent
-# and is why both are reported separately below).
+# WHERE vLLM KEEPS ITS TOOL PARSERS, newest location first. Each module is asked for
+# `ToolParserManager`, the registry behind the server's `--tool-call-parser` flag; the
+# Mistral submodule is kept because 0.27.x was verified to import it on a CPU-only node.
 _VLLM_PARSER_PATHS = (
-    "vllm.tool_parsers.mistral_tool_parser",    # 0.27.x
-    "vllm.tool_parsers",                        # in case a later release re-exports it
+    "vllm.tool_parsers",                        # 0.27.x and later
+    "vllm.tool_parsers.mistral_tool_parser",    # 0.27.x, Mistral only
     "vllm.entrypoints.openai.tool_parsers",     # <= 0.2x
 )
 
 
-def load_vllm_parser(tokenizer: Any) -> Any:
-    """`vllm`'s own MistralToolParser, or None.
+def load_vllm_parser(tokenizer: Any, name: str = "mistral") -> Any:
+    """vLLM's tool parser registered as `name` (the server's `--tool-call-parser`), or None.
 
-    Never raises -- a vLLM upgrade that moves this class must not abort a rollout, because
-    `parse()` has a working fallback. But absence is NOT silent: returning None here means
-    every generation in the run is parsed by our fallback INSTEAD of the parser the server
-    actually uses, and until 2026-08-28 that is exactly what was happening, unlogged, because
-    the only import path tried had been removed two releases earlier. The reason is recorded
-    on the function so `parity_check` can report WHY rather than just "not importable".
+    Never raises, because a vLLM upgrade that moves a class must not abort a rollout. Absence
+    is not silent either: the reasons are recorded on the function so `parity_check` can report
+    WHY the parser is missing rather than just that it is.
     """
     problems = []
     for path in _VLLM_PARSER_PATHS:
         try:
-            mod = __import__(path, fromlist=["MistralToolParser"])
-            cls = getattr(mod, "MistralToolParser")
+            mod = __import__(path, fromlist=["ToolParserManager"])
+            manager = getattr(mod, "ToolParserManager", None)
+            cls = (manager.get_tool_parser(name) if manager is not None
+                   else getattr(mod, "MistralToolParser") if name == "mistral" else None)
+            if cls is None:
+                raise LookupError(f"no ToolParserManager and no class for {name!r}")
         except Exception as e:                                 # noqa: BLE001
             problems.append(f"{path}: {type(e).__name__}: {str(e)[:120]}")
             continue
         try:
-            parser = MistralToolParser = cls(tokenizer)
-            load_vllm_parser.source = path                     # type: ignore[attr-defined]
+            parser = cls(tokenizer)
+            load_vllm_parser.source = f"{path}:{name}"         # type: ignore[attr-defined]
             return parser
         except Exception as e:                                 # noqa: BLE001
-            problems.append(f"{path}: constructing MistralToolParser raised "
+            problems.append(f"{path}: constructing the {name!r} parser raised "
                             f"{type(e).__name__}: {str(e)[:120]}")
     load_vllm_parser.source = None                             # type: ignore[attr-defined]
     load_vllm_parser.problems = problems                       # type: ignore[attr-defined]
     return None
 
 
-def parse(text: str, *, vllm_parser: Any = None, id_prefix: str = "call") -> ParsedMessage:
-    """Parse one generation. vLLM's parser when available, ours otherwise."""
+def parse(text: str, *, vllm_parser: Any = None, id_prefix: str = "call",
+          fallback: bool = True, tools: list | None = None) -> ParsedMessage:
+    """Parse one generation. vLLM's parser when available; otherwise the Mistral text fallback
+    when `fallback` is set, and plain content with a recorded parse error when it is not.
+
+    `fallback=False` holds on EVERY path, including a vLLM parser that raises or returns
+    something unusable: the fallback reads only Mistral's `[TOOL_CALLS]` dialect, so for any
+    other model it would invent or mangle calls the server itself would never have produced.
+
+    `tools` are the OpenAI-style tool schemas of the request, handed to vLLM's parser the way
+    the server does; some parsers (e.g. `qwen3_coder`) type the arguments from them.
+    """
+    def _gave_up(why: str) -> ParsedMessage:
+        if fallback:
+            out = parse_fallback(text, id_prefix=id_prefix)
+            out.parse_error = f"{why}; used the fallback"
+            return out
+        return ParsedMessage(content=text.strip(), raw=text,
+                             parse_error=f"{why}; no fallback for this model, so tool calls "
+                                         f"were not extracted")
+
     if vllm_parser is None:
-        return parse_fallback(text, id_prefix=id_prefix)
+        if fallback:
+            return parse_fallback(text, id_prefix=id_prefix)
+        return ParsedMessage(content=text.strip(), raw=text,
+                             parse_error="no vLLM tool parser for this model; tool calls "
+                                         "were not extracted")
+    request = None
+    if tools:
+        from types import SimpleNamespace
+        request = SimpleNamespace(tools=tools, tool_choice="auto")
     try:
-        info = vllm_parser.extract_tool_calls(text, request=None)
+        info = vllm_parser.extract_tool_calls(text, request=request)
     except Exception as e:                                     # noqa: BLE001
-        out = parse_fallback(text, id_prefix=id_prefix)
-        out.parse_error = f"vllm parser raised {type(e).__name__}: {e}; used the fallback"
-        return out
+        return _gave_up(f"vllm parser raised {type(e).__name__}: {e}")
 
     calls = []
     for n, c in enumerate(getattr(info, "tool_calls", None) or []):
@@ -375,11 +391,8 @@ def parse(text: str, *, vllm_parser: Any = None, id_prefix: str = "call") -> Par
         #     episode -- the exact failure the parse-time check was added to prevent, which
         #     until now only guarded the fallback path.
         if not _VALID_TOOL_NAME.fullmatch(name):
-            out = parse_fallback(text, id_prefix=id_prefix)
-            out.parse_error = (
-                f"vllm parser returned a name mistral_common will reject "
-                f"({name[:60]!r}); used the fallback")
-            return out
+            return _gave_up(f"vllm parser returned a name mistral_common will reject "
+                            f"({name[:60]!r})")
         cid = str(getattr(c, "id", "") or "")
         if not _VALID_TOOL_ID.fullmatch(cid):
             # vLLM's own parser generates nine alphanumerics, so this is belt and braces --
@@ -415,11 +428,8 @@ def parse(text: str, *, vllm_parser: Any = None, id_prefix: str = "call") -> Par
                     json.loads(recovered)
                     args = recovered
                 except Exception:                               # noqa: BLE001
-                    out = parse_fallback(text, id_prefix=id_prefix)
-                    out.parse_error = (
-                        f"vllm parser returned non-JSON arguments for {name!r} "
-                        f"({args[:60]!r}); used the fallback")
-                    return out
+                    return _gave_up(f"vllm parser returned non-JSON arguments for {name!r} "
+                                    f"({args[:60]!r})")
         else:
             args = "{}"
         calls.append({"id": cid,
@@ -430,25 +440,26 @@ def parse(text: str, *, vllm_parser: Any = None, id_prefix: str = "call") -> Par
     # vLLM's tool parser does not split reasoning; the reasoning parser is a separate object.
     # Recovering it with the fallback's rule keeps the two halves in one place and cannot
     # affect tool calls, which have already been extracted above.
-    think = _THINK_RE.search(text)
+    think = _ANY_THINK_RE.search(text)
     if think:
         out.reasoning = think.group(1).strip()
     return out
 
 
-def parity_check(samples: list[str], tokenizer: Any) -> list[str]:
-    """Assert our fallback and vLLM's parser read the same generations the same way.
+def parity_check(samples: list[str], tokenizer: Any, name: str = "mistral") -> list[str]:
+    """Assert vLLM's `name` parser loads and, for `mistral`, that our fallback agrees with it.
 
-    Returns a list of disagreements, empty when they agree. Run by `interleave.py verify` on a
+    Returns a list of problems, empty when there are none. Run by `interleave.py verify` on a
     host that has vLLM; a disagreement means the fallback must not be used, because the agent
     would receive a different message shape than the one the harness was evolved against.
     """
-    vp = load_vllm_parser(tokenizer)
+    vp = load_vllm_parser(tokenizer, name)
     if vp is None:
         why = "; ".join(getattr(load_vllm_parser, "problems", []) or ["no reason recorded"])
-        return [f"vLLM's MistralToolParser could not be loaded, so the fallback parser is "
-                f"UNVALIDATED and would be used for every generation in the run. Tried "
-                f"{list(_VLLM_PARSER_PATHS)} -- {why}"]
+        return [f"vLLM's {name!r} tool parser could not be loaded, so tool calls could not be "
+                f"extracted during RL. Tried {list(_VLLM_PARSER_PATHS)} -- {why}"]
+    if name != "mistral":
+        return []
     problems = []
     for i, text in enumerate(samples):
         a, b = parse_fallback(text), parse(text, vllm_parser=vp)

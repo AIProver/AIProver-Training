@@ -1,0 +1,18 @@
+# The paper's settings as a profile over config.yaml, which reproduces the original Leanstral
+# run. Only the values that differ are here; `extends` supplies the rest.
+#
+#   python interleave.py --config config.paper.yaml <command>
+#
+# It keeps Leanstral's LoRA targets (attention and shared experts): "all linear layers"
+# (App. A.1) would also train its vision tower and its 128 routed experts. Another model sets
+# POLICY_LORA_TARGETS=all-linear, as README.md describes.
+extends: config.yaml
+
+epochs: 4                     # interleaved rounds (Sec. 5.3)
+
+reward:
+  rungs:
+    incomplete_half: 0.325    # one BEq+ direction proved, proof unfinished (Table 1, v_SC = 0.5)
+    compiles_half: 0.60       # one BEq+ direction proved, proof finished
+  semantic:
+    timeout: 30               # per-proof seconds (App. A.4.2)

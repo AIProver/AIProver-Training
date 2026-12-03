@@ -32,7 +32,7 @@ set +u; module load hpc-apptainer; set -u
 source /scratch/PROJECT/USER/rlhevo/cluster/clustera.env
 
 MODEL=${MODEL:-/work/PROJECT/USER/leanstral_hf_pe}
-BIND=(--bind /scratch --bind /work --bind /tmp --bind /home1)
+BIND=(--bind /scratch --bind /work --bind /tmp --bind /home1:/home1:ro)
 
 echo "[8bit] node     $(hostname)"
 echo "[8bit] MemTotal $(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo)"

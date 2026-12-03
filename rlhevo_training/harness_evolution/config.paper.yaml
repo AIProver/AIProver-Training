@@ -1,0 +1,13 @@
+# The paper's settings (Table 1, App. A.4.2) as a profile over config.yaml, which reproduces the
+# original run. Only the values that differ are here; `extends` supplies the rest.
+#
+#   python evolve.py --config config.paper.yaml <command>
+extends: config.yaml
+
+rollout:
+  triviality_timeout: 30        # per-statement seconds, BEq+ and triviality (App. A.4.2)
+
+fitness:
+  rungs:
+    incomplete_half: 0.325      # one BEq+ direction proved, proof unfinished (v_SC = 0.5)
+    compiles_half: 0.60         # one BEq+ direction proved, proof finished (v_SC = 0.5)

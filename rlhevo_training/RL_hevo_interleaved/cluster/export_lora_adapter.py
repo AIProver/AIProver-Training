@@ -24,7 +24,7 @@ WHAT IT WRITES
     <TARGET_DIR>/lora_adapter/adapter_config.json      (rank/alpha from lora_train_meta.json)
 
     which is exactly what `rl._latest_adapter` looks for, and what
-    `serve_policy_clustera.slurm --lora-modules` serves.
+    `verl_config/serve_policy.sbatch --lora-modules` serves.
 """
 import sys
 from pathlib import Path

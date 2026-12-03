@@ -35,7 +35,7 @@ for p in (str(HEV), str(HEV / "tests")):
         sys.path.insert(0, p)
 
 from hevo import fitness, io_utils, memory as M, regrade, selection, validate  # noqa: E402
-from hevo.config import RUNG_NAMES, Config, Fitness                            # noqa: E402
+from hevo.config import DEFAULT_CONFIG, RUNG_NAMES, Config, Fitness             # noqa: E402
 from hevo.io_utils import HevoError                                            # noqa: E402
 from helpers import GOOD_HARNESS, cleanup, tmp_config                          # noqa: E402
 
@@ -63,8 +63,12 @@ def rollout(**kw) -> dict:
 
 
 def sem_ok(**kw) -> dict:
-    d = {"status": "ok", "beq_plus": True, "beql": False, "beq_plus_trustworthy": True,
-         "beq_plus_fwd": True, "trivially_provable": {"generated": False, "gold": False}}
+    """A BEq+ certificate. Both directions follow `beq_plus` unless set explicitly, so
+    `beq_plus=False` alone means neither direction and a half match must say `beq_plus_fwd`."""
+    both = kw.get("beq_plus", True)
+    d = {"status": "ok", "beq_plus": both, "beql": False, "beq_plus_trustworthy": True,
+         "beq_plus_fwd": both, "beq_plus_bwd": both,
+         "trivially_provable": {"generated": False, "gold": False}}
     d.update(kw)
     return d
 
@@ -140,6 +144,50 @@ class TestRungClassification(unittest.TestCase):
                      rejected_because="contains sorry",
                      semantic=sem_ok(beq_plus=False))
         self.assertEqual(self.rung(rl), fitness.INCOMPLETE)
+
+    # ---- the half-match rungs (v_SC = 0.5) --------------------------------
+    def half(self, **kw) -> dict:
+        return sem_ok(beq_plus=False, beq_plus_fwd=True, beq_plus_bwd=False, **kw)
+
+    def test_one_direction_with_sorry_is_incomplete_half(self):
+        rl = rollout(compiles=False, exit_ok=True, has_sorry=True,
+                     rejected_because="contains sorry", semantic=self.half())
+        self.assertEqual(self.rung(rl), fitness.INCOMPLETE_HALF)
+
+    def test_one_direction_compiling_is_compiles_half(self):
+        self.assertEqual(self.rung(rollout(compiles=True, semantic=self.half())),
+                         fitness.COMPILES_HALF)
+
+    def test_a_trivial_statement_earns_no_half_credit(self):
+        """`True` follows from any gold, so the forward direction alone must not pay."""
+        rl = rollout(compiles=True, lean="import Mathlib\ntheorem t : True := trivial\n",
+                     semantic=self.half(), triviality={"trivially_provable": True})
+        self.assertEqual(self.rung(rl), fitness.INCOMPLETE)
+
+    def test_an_unfinished_trivial_statement_earns_no_half_credit(self):
+        rl = rollout(compiles=False, exit_ok=True, has_sorry=True,
+                     rejected_because="contains sorry", semantic=self.half(),
+                     triviality={"trivially_provable": True})
+        self.assertEqual(self.rung(rl), fitness.INCOMPLETE)
+
+    def test_the_triviality_pass_selects_every_half_match(self):
+        """The real selection, not a fixture: an unfinished half match must be checked."""
+        from hevo.triviality import needs_check
+        sorry = dict(compiles=False, exit_ok=True, has_sorry=True,
+                     rejected_because="contains sorry")
+        self.assertTrue(needs_check(CFG, rollout(**sorry, semantic=self.half())))
+        self.assertFalse(needs_check(CFG, rollout(**sorry, semantic=sem_ok(beq_plus=False))))
+        self.assertTrue(needs_check(CFG, rollout(compiles=True, semantic=self.half())))
+        self.assertFalse(needs_check(CFG, rollout(compiles=True, semantic=sem_ok())))
+
+    def test_half_rungs_default_to_the_original_run_and_the_paper_profile_sets_table_1(self):
+        r = CFG.fitness.rungs
+        self.assertEqual((r[fitness.INCOMPLETE_HALF], r[fitness.COMPILES_HALF]),
+                         (r[fitness.INCOMPLETE], r[fitness.COMPILES]))
+        paper = Config.load(DEFAULT_CONFIG.with_name("config.paper.yaml"))
+        r = paper.fitness.rungs
+        self.assertEqual((r[fitness.INCOMPLETE_HALF], r[fitness.COMPILES_HALF]), (0.325, 0.60))
+        self.assertEqual(paper.rollout.triviality_timeout, 30)
 
     def test_a_trivially_provable_statement_does_not_earn_compiles(self):
         """The gate that makes a high `compiles` value safe.
@@ -414,6 +462,8 @@ class TestConfigValidation(unittest.TestCase):
                      (base + 0.30, base + 0.10)):       # compiling worth more
             rungs = dict(CFG.fitness.rungs)
             rungs[fitness.COMPILES], rungs[fitness.INCOMPLETE_FAITHFUL] = a, b
+            rungs[fitness.INCOMPLETE_HALF] = (base + b) / 2
+            rungs[fitness.COMPILES_HALF] = (a + 1.0) / 2
             rungs[fitness.SOLVED] = 1.0
             Fitness.parse(self._fit(rungs=rungs))      # must not raise
 

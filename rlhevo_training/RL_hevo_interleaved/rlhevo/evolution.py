@@ -39,7 +39,7 @@ import yaml
 
 from . import hevo_link
 from . import rollout as rollout_mod
-from .config import Config
+from .config import Config, load_raw
 
 CONFIG_NAME = "config.yaml"
 GOLD_SUFFIX = ".gold"
@@ -85,7 +85,7 @@ def render_config(cfg: Config, *, epoch: int, seed_harness: Path, api_base: str,
     base_path = cfg.paths.harness_evolution / CONFIG_NAME
     if not base_path.is_file():
         raise EvolutionError(f"no base harness-evolution config at {base_path}")
-    doc = yaml.safe_load(base_path.read_text()) or {}
+    doc = load_raw(base_path)
 
     memory_root = out.parent
     doc["rounds"] = cfg.evolution.rounds
@@ -150,7 +150,7 @@ def hevo_config_for_smoke(cfg: Config, out: Path | None = None):
     base_path = cfg.paths.harness_evolution / CONFIG_NAME
     if not base_path.is_file():
         raise EvolutionError(f"no base harness-evolution config at {base_path}")
-    doc = yaml.safe_load(base_path.read_text()) or {}
+    doc = load_raw(base_path)
     doc.setdefault("rollout", {})["workspace_root"] = str(cfg.paths.workspace_root)
     doc.setdefault("fitness", {})["rungs"] = dict(cfg.reward.rungs)
     doc.setdefault("paths", {}).update({

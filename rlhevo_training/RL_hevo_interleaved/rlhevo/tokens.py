@@ -13,7 +13,7 @@ THE ONE RULE
     parser rewrites the assistant message it extracts calls from, so re-encoding that message
     does not reproduce what the model emitted -- and "apply_chat_template to the final chat
     history messages make PPO training not even converge in single-turn". Our policy is a
-    TOOL-CALLING model served with `--tool-call-parser mistral --reasoning-parser mistral`, so
+    TOOL-CALLING model served with vLLM's `--tool-call-parser` and `--reasoning-parser`, so
     every assistant turn goes through exactly that rewrite before the agent ever sees it.
 
 WHAT A TRACE IS
