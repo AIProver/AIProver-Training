@@ -1,0 +1,190 @@
+Round {{ROUND}} of {{TOTAL_ROUNDS}} of harness evolution for Lean 4 proof autoformalization.
+Follow the guide you were given as a system prompt.
+
+WRITE EXACTLY TWO FILES, at these absolute paths:
+
+  {{CHILD_HARNESS}}
+      the child harness: a copy of your parent's harness.py with your change applied.
+
+  {{CHILD_MUTATION}}
+      your account of the change, as JSON (schema in the guide §12). Not the diff -- the loop
+      derives that from the two harness files. This is the reasoning, which it cannot derive,
+      and which later rounds read to know what has already been tried.
+
+End your reply with exactly: MUTATION: <slug>
+
+{{RETRY_BLOCK}}
+================================================================================
+1. YOUR PARENT
+================================================================================
+
+Copy this file and edit it:
+
+    {{PARENT_HARNESS}}
+
+  node            {{PARENT_NAME}}   depth {{PARENT_DEPTH}}, produced in round {{PARENT_ROUND}}
+  fitness         {{PARENT_FITNESS}}
+  its own diff    {{PARENT_DIFF}}
+  its report      {{PARENT_REPORT}}
+  its full record {{PARENT_EVAL}}   ({{EVAL_SIZE}}, one JSON object per line)
+
+Selected by: {{SELECTION_REASON}}
+
+{{SCOREBOARD}}
+
+================================================================================
+2. THE SEARCH SO FAR
+================================================================================
+
+  seed fitness                          {{SEED_FITNESS}}
+  best anywhere in memory               {{BEST_FITNESS}}   ({{BEST_NODE}})
+  your child is ACCEPTed if it exceeds  {{ACCEPT_BAR}}
+  one-sigma noise on this statistic     {{SIGMA}}   (accept margin {{ACCEPT_MARGIN}})
+  rounds since the last ACCEPT          {{STAGNATION}}{{WIDENED_NOTE}}
+
+{{MEMORY_TREE}}
+
+Machine-readable index of every node and every path: {{INDEX_PATH}}
+
+--------------------------------------------------------------------------------
+Every round so far. `>>` marks your own lineage -- those mechanisms are already IN your
+parent, or were tried from it and rejected. `predicted vs actual` is the calibration
+record for this loop.
+
+{{FULL_LOG}}
+
+Diffs, most recent first:
+
+{{RECENT_DIFFS}}
+
+Attempts per axis (the axis map is in guide §8):
+
+{{AXIS_TABLE}}
+
+================================================================================
+3. WHAT THIS PARENT ACTUALLY DID, ON THESE 300 PROBLEMS
+================================================================================
+
+Rung histogram, in counts:
+
+{{RUNG_TABLE}}
+
+{{PROFILE}}
+
+Effort and cost, which is also what bounds the turn budget:
+
+{{TURN_BUDGET_BLOCK}}
+
+Full report: {{PARENT_REPORT}}
+
+================================================================================
+4. GOING DEEPER THAN THE AGGREGATES
+================================================================================
+
+The full record is {{PARENT_EVAL}} -- every problem, the Lean it produced, the compiler's
+reply, and the whole turn-by-turn conversation with tool inputs and outputs. Schema in
+DESIGN.md §5. It is {{EVAL_SIZE}}, so slice it rather than reading it in one call:
+
+    grep -c '"rung": "incomplete_faithful"' {{PARENT_EVAL}}
+    python3 {{EVOLVE}} show {{PARENT_NAME}} <uuid>        # renders any instance in full
+
+READ THE CERTIFICATES. Every instance carries `score.reward_certificate`: the four checks in
+their own words, delimited, saying WHY that instance landed on that rung.
+
+    --- TYPECHECK    ---  Lean's own compiler message, verbatim
+    --- COMPLETENESS ---  which `sorry`, or which axiom `#print axioms` found
+    --- SEMANTIC     ---  which BEq+ direction failed, what that asymmetry means, and on a miss
+                          the REFERENCE statement beside the candidate's (STATEMENTS COMPARED)
+    --- BREVITY      ---  the proof's length against the gold's (a PROXY, see the guide)
+
+The rung alone cannot tell you what to change; the certificate can. To pull them out:
+
+    python3 - <<'EOF'
+    import json
+    for l in open("{{PARENT_EVAL}}"):
+        r = json.loads(l)
+        if r["score"]["rung"] == "compiles":          # or any rung you are hunting
+            print(r["uuid"]); print(r["score"]["reward_certificate"])
+    EOF
+
+The SEMANTIC section is the one to read first when `compiles` is high and `solved` is not.
+`gold => candidate proved, candidate => gold NOT proved` means the agent stated something
+WEAKER than the English asked for -- usually a dropped hypothesis, a fixed value where the
+English quantified, or a special case. The reverse means it stated something STRONGER --
+usually an added hypothesis. Those two failures need opposite harness changes, and the scalar
+cannot distinguish them. When NEITHER direction is proved, compare the two statements shown under
+STATEMENTS COMPARED and name the kind of mismatch (re-invented definitions, wrong type or domain,
+missing hypothesis, different quantifier structure). Fix the KIND in the harness; never copy a
+reference statement, name or lemma into it -- the diff is scanned for reference text.
+
+Some instances are already rendered as markdown, picked mechanically across the three
+domains (successes, near-misses, the modal failure, no-answers) -- a starting point, not a
+selection that knows what your hypothesis needs:
+
+{{INTERESTING}}
+
+================================================================================
+5. DID YOUR PARENT'S OWN CLAIM LAND?
+================================================================================
+
+{{PARENT_CLAIM}}
+
+================================================================================
+6. WHERE THE FAILURE MASS HAS MOVED, SEED -> THIS PARENT
+================================================================================
+
+Both columns are measured on the same 300 problems under the same conditions. The guide's
+§7 table lists failure MODES; every magnitude comes from here or from section 3.
+
+{{PRIOR_DELTA}}
+
+================================================================================
+7. A STANDING REQUIREMENT: TWO INPUT MODES
+================================================================================
+
+`problem.txt` carries one input with two tagged blocks, `<informal_theorem>` and
+`<informal_proof>`. THE PROOF BLOCK MAY BE EMPTY -- strip whitespace before deciding.
+
+  * both blocks non-empty  -> full autoformalization; a leftover `sorry` is unfinished.
+  * proof block EMPTY      -> STATEMENT autoformalization. A faithful statement with `sorry`
+                              as its proof is a COMPLETE answer. Do not spend the run trying
+                              to discharge it, do not deny delivery for containing `sorry`,
+                              and do not tell the agent that `sorry` scores zero.
+
+Every problem in THIS round's task set has a non-empty proof block, so this changes nothing
+you can measure here. It is required anyway: the harness this search produces is what gets
+deployed, and users will send theorem-only inputs to it. A harness that assumes both blocks
+are present will burn the whole budget on those inputs hunting a proof nobody asked for.
+
+Detect the mode from the input, not from a flag or an environment variable. Any pre-delivery
+gate, verify hook, triviality probe or refuse-to-deliver mechanism you inherited has to be
+mode-aware too -- some of them treat `sorry` as a defect unconditionally. Say in
+`self_critique` how your change behaves in each mode.
+
+================================================================================
+8. WHAT WILL BE REJECTED BEFORE ANY GPU TIME IS SPENT
+================================================================================
+
+Not advice -- these are the checks that run on your child. Everything else is your call.
+
+  * harness.py must parse, provide `MODEL`, `TASK` and `main`, accept the `agent` CLI mode,
+    and exit 0 on `python3 {{CHILD_HARNESS}} config`.
+  * `MODEL`'s model id, temperature and reasoning effort must match the seed's, and nothing
+    may set `os.environ["AGENT_MODEL"/"AGENT_TEMPERATURE"/"AGENT_THINKING"]`. Those are the
+    experiment's control variables: changing one does not make a worse round, it makes every
+    fitness in this memory incomparable. `max_turns` and `api_timeout` are exempt.
+  * the resolved turn budget must be at or below {{TURN_CEILING}}. That is a wall-clock guard,
+    not a rule about the idea: every container is killed at {{TIMEOUT}} s whatever its budget,
+    so past some point extra turns buy truncated attempts and an arm that no longer fits in the
+    allocation, and an agent that loops without converging burns the wall clock for nothing.
+    The measured per-problem distribution is in §3; use it to pick a budget that fits.
+  * `mutation.json` must carry the guide's §12 fields.
+  * four waste guards, each WAIVABLE with `"override_checks": [...]` and an
+    `"override_reason"` if you think the detection is wrong: an AST identical to the parent's,
+    a diff confined to the inert symbols (guide §5), a harness byte-identical to a node
+    already in the tree, and a 120-character run of gold Lean in the diff.
+
+Two operational facts, not rules: `$VIBE_HOME/AGENTS.md` is the only channel that reaches the
+model, and there is no user to ask. The rest of the environment invariants are in guide §6.
+
+Write the two files above. End with `MUTATION: <slug>`.

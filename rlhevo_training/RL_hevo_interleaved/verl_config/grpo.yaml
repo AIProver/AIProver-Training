@@ -1,0 +1,173 @@
+# =============================================================================
+# The verl base config for an RL phase. `rlhevo/rl.py` overlays this per epoch with the
+# values that change (the model path, the adapter to resume from, the dataset, the step
+# count, the run directory) and writes the result as `<epoch>/rl/verl.yaml`.
+#
+# Everything here is a DEFAULT, and everything that decides what a number means lives in this
+# package's own `config.yaml` instead. Read DESIGN.md §6 for why verl owns this phase and
+# which of its parts are load-bearing.
+#
+# THIS FILE IS AN OVERLAY ON verl's OWN `ppo_trainer` CONFIG, not a standalone one. The
+# `defaults` block below is what pulls in verl's full schema; without it hydra has nothing to
+# merge these keys into and every one of them is an unknown key. `pkg://` rather than the
+# relative `file://verl/trainer/config` verl's own recipes use, because those assume they are
+# launched from the verl repo root and this one is launched from an epoch directory.
+# =============================================================================
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  # `prompt` is a stub column. The real prompt is built inside the container by the harness,
+  # from problem.txt -- and the harness is the thing being evolved, so a prompt here would be
+  # a second, competing definition of it.
+  prompt_key: prompt
+  max_prompt_length: 8192
+  max_response_length: 122880
+  # REQUIRED by the agent-loop path.
+  return_raw_chat: true
+  shuffle: false            # the sample is already drawn and seeded by `rl.sample_problems`
+  filter_overlong_prompts: false
+
+algorithm:
+  adv_estimator: grpo       # no critic: at 119B a critic is a second 119B model
+  use_kl_in_reward: false   # the KL is a LOSS term (actor.use_kl_loss), not a reward penalty:
+                            # putting it in the reward would mix it into the advantage and
+                            # make the recorded reward not comparable to a harness fitness
+
+actor_rollout_ref:
+  hybrid_engine: true
+  model:
+    use_shm: true           # preload into /dev/shm; at 238 GB the load time is not a detail
+    enable_gradient_checkpointing: true
+    use_remove_padding: true
+    lora_rank: 32
+    lora_alpha: 64
+    target_modules: all-linear
+
+  actor:
+    strategy: fsdp2
+    use_rollout_log_probs: true     # train against the BEHAVIOUR policy's own logprobs
+    use_kl_loss: true
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    clip_ratio: 0.2
+    entropy_coeff: 0.0              # >0 widens the tool-call token distribution: the opposite
+                                    # of what this run is trying to protect
+    ppo_epochs: 1
+    optim:
+      lr: 1.0e-6
+      warmup_style: constant
+    fsdp_config:
+      param_offload: true
+      optimizer_offload: true
+      # verl defaults this to fp32. See rl.render_config for why bf16 is both the affordable
+      # and the correct choice here; overridden per run from `rl.model_dtype`.
+      model_dtype: bf16
+
+  ref:
+    fsdp_config:
+      param_offload: true
+      model_dtype: bf16
+
+  rollout:
+    name: vllm
+    mode: async                     # REQUIRED by the agent loop; also what runs the rollout
+                                    # servers as real vLLM OpenAI servers
+    load_format: safetensors        # required with LoRA, so vLLM loads the base model
+    layered_summon: true            # gather FSDP shards per layer when syncing the adapter;
+                                    # the all-at-once path peaks over device memory at 70B+
+    gpu_memory_utilization: 0.75
+    tensor_model_parallel_size: 4
+    # Leanstral's FULL context length. This read 200000, matched to the harness's own
+    # auto_compact_threshold -- and EQUAL is the trap: compaction fires when the context
+    # REACHES the threshold, so a request already over it is fine against a 1M engine and
+    # rejected outright by a 200k one. It costs nothing to allow: MLA holds the KV cache at
+    # ~22.5 KiB/token. The engine's window is not the trainer's tensor budget; that is
+    # rollout.prompt_length / response_length below, and it is bounded by GPU memory.
+    max_model_len: 1048576
+    # TRUE, and it costs almost nothing HERE.
+    #     verl unconditionally forces `compilation_config.cudagraph_mode =
+    #     "FULL_AND_PIECEWISE"` when this is false, and vLLM then captures its default ladder
+    #     up to `max_num_seqs`. verl's own `rollout/rollout.yaml` warns that this pool "can not
+    #     be offloaded during update policy" -- so with `hybrid_engine` colocation at
+    #     `gpu_memory_utilization: 0.90` it is taken straight out of the FSDP actor's headroom,
+    #     permanently, and shows up as an OOM in the optimizer step rather than in the rollout.
+    #
+    #     The usual reason to accept that risk is rollout throughput, and that reason does not
+    #     apply to this loop: a rollout is dominated by the HARNESS, which runs Lean for ~1351 s
+    #     per problem. Token generation is a small fraction of that, so eager execution moves
+    #     the step time barely at all while removing an unrecoverable allocation. verl's own
+    #     reward-model rollout defaults to `enforce_eager: true` for the same reason.
+    enforce_eager: true
+    calculate_log_probs: true
+    free_cache_engine: true
+    # The agent loop drives generation through the token-in/token-out API, so these are the
+    # defaults it inherits, not the values the harness asks for -- the shim overrides
+    # temperature from `policy.temperature`, which is a frozen control variable.
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    n: 8
+    # `multi_turn` is deliberately NOT set. It configures verl's own ToolAgentLoop -- its tool
+    # schemas, its tool parser (`format: hermes`, and verl ships no mistral one), its response
+    # truncation. None of that is in our path: our tools are a Lean LSP behind MCP, they are
+    # part of the HARNESS, and the harness is the thing being evolved. Enabling machinery we
+    # do not use is surface area that can only surprise us.
+
+    agent:
+      # NOTE THE NESTING: `agent` is a child of `rollout`, not of `actor_rollout_ref`
+      # (`verl.workers.config.AgentLoopConfig`, reached at
+      # `actor_rollout_ref.rollout.agent`). Put a level too high it is an unknown key, and the
+      # agent loop is never registered -- so every rollout silently falls back to
+      # `single_turn_agent`, which would generate one completion per problem and never run the
+      # harness at all.
+      agent_loop_config_path: agent.yaml
+      # THIS IS A COUNT OF RAY ACTORS, not a concurrency limit -- the previous comment said
+      # "concurrent rollouts per worker process", which understates the real number by 16x.
+      # `AgentLoopManager._init_agent_loop_workers` creates `num_workers` actors and shards the
+      # batch across them; each then runs its whole shard as concurrent asyncio tasks. With
+      # train_batch_size 32 x rollout.n 8 = 256 samples, that is 256 CONCURRENT HARNESS RUNS,
+      # 16 per actor -- each holding a container with a Lean LSP.
+      #
+      # keeper.sh measured 1.33 GB per concurrent agent. 256 of them is ~340 GB of Lean LSPs;
+      # a ClusterB h100 node has ~1 TB of RAM, so memory is not the binding constraint there,
+      # but 96 cores are. The real cap is `rl.max_concurrent_rollouts` in this package's
+      # config.yaml, enforced by a semaphore in `rlhevo/agent_loop.py`, because verl has no
+      # knob for it.
+      num_workers: 16
+
+reward:
+  # NOTE `reward.num_workers` (default 8) belongs to the EXPERIMENTAL per-sample reward_loop,
+  # which is off here -- `reward_loop_source` is null in verl's generated ppo_trainer config, so
+  # the batch `__call__` path is what runs. It is left at its default deliberately: setting it
+  # would imply this configuration uses it.
+  reward_manager:
+    source: importlib
+    name: LeanRewardManager
+    # module.path is filled in per epoch by `rl.render_config`.
+
+trainer:
+  project_name: rlhevo
+  logger: [console]
+  val_before_train: false
+  test_freq: -1                     # the gate is this loop's, on joint_dev, across BOTH levers
+  # CHECKPOINT EVERY STEP. -1 means never, which made `resume_mode: auto` below point at a
+  # directory that is empty until the phase is already over: a walltime kill at step 7 of 20
+  # lost all seven steps, and `_latest_adapter` then found nothing and raised. One step of this
+  # loop costs hours of agent time, so the checkpoint is cheap by comparison -- and it is the
+  # only thing that makes the "every phase survives a preempted allocation" claim true.
+  save_freq: 1
+  total_epochs: 1
+  # ONE node, FOUR GPUs -- ClusterB h100. `rollout.tensor_model_parallel_size: 4` above needs
+  # a world size that is a multiple of 4, and this block previously said 2 nodes x 1 GPU = 2,
+  # which vLLM cannot build a 4-way TP group from and verl's validate_config rejects. ClusterA's
+  # gh nodes are 1 GPU each, which is what made TP=4 impossible there; ClusterB's 4 x H100 in
+  # one NVLink domain is why training moved.
+  nnodes: 1
+  n_gpus_per_node: 4
+  resume_mode: auto                 # every phase must survive a preempted allocation

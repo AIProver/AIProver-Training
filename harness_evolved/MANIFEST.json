@@ -1,0 +1,14 @@
+{
+ "champion": "hevo_mixed_v1/d00_r00/d01_r04 (round 4, fitness 0.5375 on 509 train problems: 205 solved, 9 faithful-with-sorry, 173 compile-but-unfaithful)",
+ "source": "harness_evolution memory tree, node d00_r00/d01_r04 (champion)",
+ "harness_sha256": "334c6b126b268db2ea98233556adec21ccbd23095b2e66ec93866fad19faadb0",
+ "grader_source": "harness_runner/grade_type_correctness.py",
+ "grader_sha256": "a0ca0135bcb35d6413be380fc32771b2da3eb2c18058e798f39ae03cde310328",
+ "model_settings": {
+  "temperature": 1.0,
+  "reasoning_effort": "high",
+  "max_turns": 100,
+  "auto_compact_threshold": 200000
+ },
+ "note": "Byte-identical to the evolved champion except that the cluster-specific default paths (all overridable through AGENT_* environment variables) were replaced by placeholders for the anonymised release. Do not edit: `aiprover doctor` verifies these hashes."
+}

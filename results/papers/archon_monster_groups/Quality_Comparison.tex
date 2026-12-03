@@ -1,0 +1,110 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,array,amsmath,amssymb,xcolor,enumitem,tabularx}
+\usepackage[colorlinks,linkcolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\definecolor{good}{HTML}{1B7837}\definecolor{bad}{HTML}{B2182B}
+\newcommand{\best}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\worst}[1]{\textcolor{bad}{#1}}
+\newcommand{\Gm}{G_{\mathfrak m}}\newcommand{\Sm}{S_{\mathfrak m}}
+\setlist{nosep,leftmargin=1.2em}
+\emergencystretch=2em
+\title{\vspace{-2em}Quality of four Lean~4 formalizations of the $\Gm$/$\Sm$ blueprint}
+\date{}
+\begin{document}
+\maketitle\vspace{-3em}
+
+\section*{What is compared}
+All four formalizations start from the same natural-language blueprint: 6 theorems, 30 lemmas and 2 definition blocks, each with a proof. The theorems are the consistency of the presentation of $\Gm$, Hua's identity and $\mathrm{St}_2(\mathbb C)$, generation of $\Sm$, perfectness of $\Sm$, and non-triviality and non-commutativity of $\Sm$. Each output is a Lean~v4.22.0 + Mathlib~v4.22.0 library with the same module layout. The four formalizations are \textbf{CC}, \textbf{Archon+CC}, \textbf{Archon+CC+NLA} and \textbf{Archon+CC+AIProver}.
+
+Every output was checked in five ways:
+\begin{itemize}
+\item mechanically: \texttt{lake build}, a scan for placeholders, \texttt{\#print axioms} on the six theorems, and coverage of the 37 blueprint labels;
+\item by two independent blind reviews of faithfulness;
+\item by a manual audit of the definitions;
+\item by a \emph{proof-term dependency analysis}, which walks the proof term of each of the six theorems inside Lean and records which blueprint-labelled declarations it actually uses, compared with the citation graph of the blueprint's own proofs;
+\item by line, declaration and build statistics.
+\end{itemize}
+
+\section*{1\quad Correctness and faithfulness: all four are equal}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & CC & Archon+CC & Archon+CC+NLA & Archon+CC+AIProver\\\midrule
+\texttt{lake build} of the library & \checkmark & \checkmark & \checkmark & \checkmark\\
+\texttt{sorry} / \texttt{admit} / new \texttt{axiom} & 0 / 0 / 0 & 0 / 0 / 0 & 0 / 0 / 0 & 0 / 0 / 0\\
+Six theorems present, standard axioms only & 6/6 & 6/6 & 6/6 & 6/6\\
+Statements judged FAITHFUL (2 blind reviews) & 6/6, 6/6 & 6/6, 6/6 & 6/6, 6/6 & 6/6, 6/6\\
+Lemmas and definitions with a faithful counterpart & 32/32 & 32/32 & 32/32 & 32/32\\
+Blueprint labels covered & 37/37 & 37/37 & 37/37 & 37/37\\
+Proofs follow the blueprint (reviewers) & 6/6 & 6/6 & 6/6 & 6/6\\\bottomrule
+\end{tabular}\end{center}
+The six statements are mathematically equivalent across the four outputs. The only differences are notational: $u\in\mathbb C^\times$ versus $u\neq0$, and perfectness written as $[\top,\top]=\top$, as \texttt{commutator}${}=\top$, or as the closure of the commutators ${}=\top$. On correctness the four outputs cannot be told apart. They differ in \emph{how closely the formal development mirrors the paper} and \emph{how it reads}.
+
+\section*{2\quad Fidelity to the structure of the paper}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}\toprule
+ & CC & Archon+CC & Archon+CC+NLA & Archon+CC+AIProver\\\midrule
+Blueprint lemmas/theorems formalized as \emph{exactly one} declaration & 35/36 & \worst{26/36} & 35/36 & \best{36/36}\\
+Most declarations for one blueprint lemma & 2 & \worst{5} & 2 & \best{1}\\
+Main proofs reach the blueprint's cited lemmas (proof-term recall) & 89\% & 96\% & 89\% & \best{100\%}\\
+Blueprint lemmas \emph{bypassed} by the main proofs & \worst{3}$^{a}$ & 1$^{b}$ & \worst{3}$^{a}$ & \best{0}\\
+Helper declarations with no label (undocumented) & \worst{152} & \best{0} & 7 & 12\\
+Labelled lemmas never used by any of the six theorems & 3 & 2 & \worst{15} & 3\\
+Linked informal blueprint shipped (\texttt{\textbackslash lean} links) & \worst{none} & 91 & 204 & 175\\\bottomrule
+\end{tabularx}\end{center}
+{\footnotesize $^{a}$\,\texttt{lem:gl2-model}, \texttt{lem:rho-hom}, \texttt{lem:tau-basic}: each is stated as its own theorem, but the proof of \texttt{thm:consistent} does not use that theorem: it goes through other component facts instead. $^{b}$\,\texttt{lem:gl2-model}.}
+
+\medskip
+Only \textbf{Archon+CC+AIProver} gives a one-to-one map from the paper to the code. Every blueprint lemma and theorem is exactly one Lean declaration, and the proof terms of all six theorems pass through \emph{every} lemma the paper cites, with nothing bypassed. In CC and Archon+CC+NLA, the proof of the consistency theorem does not go through three of the paper's lemmas. Those lemmas are stated, but as side results, not as steps of the proof. CC also carries 152 helper lemmas with no link to the paper, and Archon+CC splits 10 blueprint lemmas into several declarations each (up to 5).
+
+\section*{3\quad Brevity and engineering}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}\toprule
+ & CC & Archon+CC & Archon+CC+NLA & Archon+CC+AIProver\\\midrule
+Lean lines (non-blank, non-comment) & \best{1{,}267} & 1{,}382 & 1{,}484 & 1{,}598\\
+\quad of which in blueprint-item declarations & 471 & 566 & 329 & 497\\
+Declarations in total & 225 & 186 & 226 & \best{168}\\
+Median / 90th-percentile declaration length (lines) & 3 / 12 & 3 / 20 & 4 / 12 & 6 / 22\\
+Longest proof (lines) & \worst{196}$^{c}$ & 58 & \best{53} & 77\\
+Proofs over 100 lines & \worst{1} & 0 & 0 & 0\\
+\texttt{set\_option maxHeartbeats} overrides & \worst{1}$^{c}$ & \worst{1} & \best{0} & \best{0}\\
+Compiler warnings & 0 & 0 & 0 & 2$^{d}$\\
+Declarations not used by any of the six theorems & 119 & 110 & 116 & \best{103}\\
+Clean build of the library & 63\,s & 61\,s & 59\,s & 60\,s\\\bottomrule
+\end{tabularx}\end{center}
+{\footnotesize $^{c}$\,\texttt{critF\_kills}: the whole relator check of \texttt{lem:criterion} in one lemma, which needs \texttt{maxHeartbeats 2000000}. $^{d}$\,Unused variables. Both are hypotheses that the blueprint's statements include, so they are kept.}
+
+\section*{4\quad How a mathematician would read them}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & CC & Archon+CC & Archon+CC+NLA & Archon+CC+AIProver\\\midrule
+Find the paper's lemma in the code & \worst{Hard}: no linked blueprint, 152 unlabelled helpers & Medium: linked, but 10 lemmas split over up to 5 declarations & Medium: linked, but 181 sub-lemmas and 15 unused labelled lemmas & \best{Easy}: one declaration per lemma, linked\\
+Formal proof $=$ paper's argument & Mostly; 3 cited lemmas bypassed & Almost; 1 bypassed & Mostly; 3 bypassed & \best{Yes}; every cited lemma used\\
+Proof granularity & \worst{One 196-line monolith} & Even & Even & \best{Even}; one sub-lemma per relation family\\
+Compactness & \best{Most compact} in lines & Compact & Fragmented & Longest in lines, fewest declarations\\
+Robustness & \worst{Heartbeat override} & Heartbeat override & \best{Clean} & \best{Clean}\\
+\midrule
+\textbf{Overall reading} & Correct, but hard to audit against the paper & Correct, navigable & Correct, cluttered & \best{Correct, reads like the paper}\\\bottomrule
+\end{tabularx}\end{center}
+
+\paragraph{Brevity.}
+A mathematician does not judge a formalization by its line count. They look for the paper's lemmas in it and check that each formal proof is a recognisable form of the paper's argument.
+\begin{itemize}
+\item \textbf{CC} is the most compact in raw lines. It gets there by splitting the work into many micro-lemmas: 225 declarations with a median of 3 lines, 152 of them unconnected to the paper. It also packs the criterion's whole relator check, one paragraph in the blueprint, into a single 196-line lemma that only compiles with a raised heartbeat limit. A reader has to rebuild the paper's structure themselves.
+\item \textbf{Archon+CC+AIProver} is longer in lines (1,598) but has the fewest declarations (168). Its proofs are written in fuller steps (median 6 lines) and contain no monolith. Its proof of the criterion is 20 lines and follows the paper: detect through a representation, kill the relators (one named sub-lemma per relation family: Im:1, Im:2, Im:6, U:1, U:2, U:4, real), and show the transvections are non-trivial.
+\item \textbf{Archon+CC+NLA} has the least code inside the blueprint items themselves (329 lines). It achieves that by pushing the work into 181 auxiliary sub-lemmas, and it leaves 15 labelled lemmas that no theorem uses, which makes it the most cluttered.
+\item \textbf{Archon+CC} sits in between.
+\end{itemize}
+
+\section*{5\quad Harmless deviations noted by the reviewers}
+None of these changes the meaning of any statement.
+\begin{itemize}
+\item \textbf{CC}: \texttt{lem:T3} parts (2)--(3) are stated for all $p,q$, including $p=q$ (a harmless strengthening); \texttt{lem:T4} drops $p\neq q$; the word $\widetilde w(s)$ is defined for $\Sm$ but unused; $c_{\ell j}$ is defined for all $\ell,j$ but used only where $\ell<j$.
+\item \textbf{Archon+CC}: none noted.
+\item \textbf{Archon+CC+NLA}: many docstring labels that do not exist in the blueprint; condition (c) of the criterion uses the natural-number expression $j-\ell$, which is correct under $\ell<j$.
+\item \textbf{Archon+CC+AIProver}: the additivity of $\tau_{p,q}$ is stated for all $p,q$ (a harmless strengthening, since $\tau_{p,p}=\mathrm{id}$); the Weyl relations quantify $u\neq0$ rather than $u\in\mathbb C^\times$.
+\end{itemize}
+
+\section*{Bottom line}
+All four formalizations are correct and faithful: no \texttt{sorry}, every lemma tackled, and every statement judged FAITHFUL by two blind reviewers. Archon+CC+AIProver is the only one whose formal development \emph{mirrors the paper one-to-one}. It has one declaration per blueprint lemma and theorem (36/36), its main proofs use 100\% of the lemmas the paper cites with none bypassed, it has no monolithic proof and no heartbeat override, and it has the fewest declarations. Of the four, it is the one a mathematician can audit line by line against the blueprint.
+\end{document}

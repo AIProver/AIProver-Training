@@ -1,0 +1,121 @@
+{
+ "lean": {
+  "commuted": {
+   "beq_plus": true,
+   "beq_plus_bwd": true,
+   "beq_plus_fwd": true,
+   "beq_plus_trustworthy": true,
+   "beql": true,
+   "bwd_attempted": true,
+   "closed_by_bwd": "exact?",
+   "closed_by_fwd": "exact?",
+   "direction_failure": null,
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "generated is sorry (statement still right)": {
+   "beq_plus": true,
+   "beq_plus_bwd": true,
+   "beq_plus_fwd": true,
+   "beq_plus_trustworthy": true,
+   "beql": true,
+   "bwd_attempted": true,
+   "closed_by_bwd": "exact?",
+   "closed_by_fwd": "exact?",
+   "direction_failure": null,
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "generated strictly stronger": {
+   "beq_plus": false,
+   "beq_plus_bwd": false,
+   "beq_plus_fwd": false,
+   "beq_plus_trustworthy": true,
+   "beql": false,
+   "bwd_attempted": false,
+   "closed_by_bwd": null,
+   "closed_by_fwd": null,
+   "direction_failure": "over_generalised_or_unrelated",
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "gold does not elaborate": {
+   "beq_plus": null,
+   "beq_plus_bwd": null,
+   "beq_plus_fwd": null,
+   "beq_plus_trustworthy": null,
+   "beql": null,
+   "bwd_attempted": null,
+   "closed_by_bwd": null,
+   "closed_by_fwd": null,
+   "direction_failure": null,
+   "status": "error",
+   "trivially_provable": null
+  },
+  "identical": {
+   "beq_plus": true,
+   "beq_plus_bwd": true,
+   "beq_plus_fwd": true,
+   "beq_plus_trustworthy": true,
+   "beql": true,
+   "bwd_attempted": true,
+   "closed_by_bwd": "exact?",
+   "closed_by_fwd": "exact?",
+   "direction_failure": null,
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "renamed binders": {
+   "beq_plus": true,
+   "beq_plus_bwd": true,
+   "beq_plus_fwd": true,
+   "beq_plus_trustworthy": true,
+   "beql": true,
+   "bwd_attempted": true,
+   "closed_by_bwd": "exact?",
+   "closed_by_fwd": "exact?",
+   "direction_failure": null,
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "unrelated": {
+   "beq_plus": false,
+   "beq_plus_bwd": false,
+   "beq_plus_fwd": false,
+   "beq_plus_trustworthy": true,
+   "beql": false,
+   "bwd_attempted": false,
+   "closed_by_bwd": null,
+   "closed_by_fwd": null,
+   "direction_failure": "over_generalised_or_unrelated",
+   "status": "ok",
+   "trivially_provable": null
+  },
+  "weakened forall->instance (known false positive)": {
+   "beq_plus": true,
+   "beq_plus_bwd": true,
+   "beq_plus_fwd": true,
+   "beq_plus_trustworthy": false,
+   "beql": false,
+   "bwd_attempted": true,
+   "closed_by_bwd": "convert",
+   "closed_by_fwd": "apply",
+   "direction_failure": null,
+   "status": "ok",
+   "trivially_provable": {
+    "generated": true,
+    "gold": true
+   }
+  }
+ },
+ "module": "grade_semantic_equivalence",
+ "pure_python": {
+  "context_ends_dangling": 0,
+  "decl_starts_with_modifier": 1740,
+  "no_decl": 0,
+  "rows": 18757,
+  "sha_contexts": "8b4d47391646f724b34af1ebea62e5d7",
+  "sha_decls": "183002c887dc0a04d54ef29245a225fd",
+  "sha_self_merged": "8b4d47391646f724b34af1ebea62e5d7"
+ }
+}

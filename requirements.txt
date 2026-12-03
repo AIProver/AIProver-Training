@@ -1,0 +1,37 @@
+# Python 3.11 environment for the evaluation pipeline, the graders, HarnessEvolve and the
+# interleaved RL driver (everything except the two agent venvs and the trainer container).
+#
+#   python3.11 -m venv ~/lean_env && source ~/lean_env/bin/activate
+#   pip install -r requirements.txt
+#
+# Versions are the ones the reported runs used; newer patch releases should work.
+anthropic>=0.84
+openai>=2.28
+openai-codex>=0.155
+claude-agent-sdk>=0.2.157
+pyyaml>=6.0
+tqdm>=4.67
+pandas>=2.2
+numpy>=2.2
+aiohttp>=3.14
+pydantic>=2
+lean-interact==0.11.5
+modal>=1.3            # only for INFERENCE_BACKEND=modal
+aristotlelib          # only for INFERENCE_BACKEND=aristotle
+datasets>=4.7         # only for herald_getLeanDAG.py
+
+# --- SAM fine-tuning (sam_training/), GPU node, Python 3.11 --------------------------
+# torch (CUDA build for your platform)
+# transformers==5.16.1
+# peft==0.20.0
+# accelerate==1.14.0
+# safetensors
+# wandb
+
+# --- agent venvs (Python 3.12), built by vendor/AIProver-Harness/AIProver_plugin/setup.sh ----
+# ~/vibe_env : mistral-vibe==2.24.2      (its setup/requirements-vibe.lock)
+# ~/mcp_env  : lean-lsp-mcp==0.30.0      (its setup/requirements-mcp.lock)
+
+# --- RL trainer (rlhevo_training/RL_hevo_interleaved/) ------------------------------
+# verl + vLLM 0.27.1 inside the container described in cluster/README.md and ENVIRONMENT.md,
+# with the patches under cluster/patch_verl_*.py applied.

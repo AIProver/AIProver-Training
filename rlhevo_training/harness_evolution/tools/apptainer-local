@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""A stand-in for `apptainer` that runs the command DIRECTLY on this host.
+
+WHY THIS EXISTS
+    `runner.py` is the piece of this system with the most debugging in it: atomic workspace
+    claims, resume keyed on `result.json`, the MANIFEST drift refusal, stale-claim reclamation
+    by job death then age, the 20-thread pool. None of that is about containers. But
+    `container_argv` hard-requires `apptainer` on PATH, so on a machine without it none of that
+    logic is reachable -- and reimplementing it in a "local mode" would mean maintaining two
+    drivers that must agree about resume semantics, which is exactly the kind of duplication
+    that produces a silent wrong number.
+
+    So instead of a second driver, this translates the one thing that is container-specific:
+    the `apptainer exec` command line. `runner.py` runs unmodified and never knows.
+
+WHAT IT TRANSLATES
+    apptainer exec --containall \\
+        --bind HOST:CONTAINER[:ro] ...  -> a container->host path map
+        --env KEY=VALUE ...             -> the child's environment, with values path-mapped
+        --pwd DIR                       -> the child's cwd, path-mapped
+        IMAGE.sif COMMAND ARGS...       -> the image is dropped; COMMAND/ARGS are path-mapped
+
+    Every token that starts with a bound container path is rewritten to the host path, which is
+    what makes `/scripts/harness.py`, `AGENT_GRADER=/grading/...`,
+    `PYTHONPATH=/vibe/lib/python3.12/site-packages` and `LEAN_MCP_SITE=/mcp/...` all resolve
+    without the caller changing.
+
+    It also sets `AGENT_WORK`, `AGENT_MATHLIB` and `AGENT_ELAN` from the corresponding mounts.
+    The harness and the grader default those to `/work`, `/mathlib`, `/elan` -- the container
+    paths -- and read them at module import time, so without this the harness would write its
+    answer to a directory that does not exist.
+
+WHAT IT DOES NOT DO, AND WHY THAT MATTERS
+    There is NO ISOLATION. `--containall` is accepted and ignored. On the cluster `/work` is the
+    only writable mount and the solving agent -- which has `bash` -- cannot reach the memory
+    tree, the gold, or the graders. Here it runs as this user with the whole filesystem
+    writable.
+
+    Consequences to hold in mind rather than assume away:
+      * the agent could read `<memory_root>.gold/gold.jsonl` and hand itself the answer;
+      * it could modify a decided node, or the graders. `provenance.verify_integrity` and
+        `check_grading_drift` DETECT both and halt the run, but they detect rather than prevent;
+      * a runaway process is bounded only by the per-problem timeout, not by a cgroup.
+
+    That is an acceptable trade for a single-user VM being used to get the loop moving, and it
+    is NOT acceptable for a result anyone will rely on. Re-run on a machine with apptainer
+    before believing a number. `evolve.py verify` prints a warning whenever this shim is the
+    thing answering for `apptainer`.
+
+USAGE
+    Put the directory containing this file first on PATH, named `apptainer`:
+        ln -s tools/apptainer-local <bindir>/apptainer
+    `evolve.py` does that itself when `rollout.local_execution: true`.
+"""
+from __future__ import annotations
+
+import os
+import shlex
+import sys
+from pathlib import Path
+
+MARKER = "HEVO_APPTAINER_SHIM"
+
+
+def _split_bind(spec: str) -> tuple[str, str] | None:
+    """`HOST:CONTAINER[:ro]` -> (container, host). Also accepts a bare `PATH` (bind in place)."""
+    parts = spec.split(":")
+    if len(parts) == 1:
+        return parts[0], parts[0]
+    if len(parts) >= 2:
+        return parts[1], parts[0]
+    return None
+
+
+def _remap(value: str, binds: dict[str, str]) -> str:
+    """Rewrite any container path inside `value` to its host path.
+
+    Longest container prefix first: `/work` must not shadow a hypothetical `/work2`, and a
+    prefix match has to land on a path separator so `/mathlibXYZ` is never mistaken for
+    `/mathlib`.
+    """
+    out = value
+    for container in sorted(binds, key=len, reverse=True):
+        host = binds[container]
+        if out == container:
+            out = host
+        elif out.startswith(container + "/"):
+            out = host + out[len(container):]
+        # Values like `A:B` (PYTHONPATH, LEAN_PATH) need each element mapped.
+        elif ":" in out:
+            out = ":".join(
+                host + e[len(container):] if e.startswith(container + "/")
+                else host if e == container else e
+                for e in out.split(":"))
+    return out
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in ("exec", "run"):
+        # `--version` and anything else: answer plausibly so a `which`/probe succeeds.
+        print(f"apptainer version 0.0.0-{MARKER}")
+        return 0
+
+    args = argv[1:]
+    binds: dict[str, str] = {}
+    envs: dict[str, str] = {}
+    pwd: str | None = None
+
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--containall", "--cleanenv", "--no-home", "--writable-tmpfs", "-c"):
+            i += 1                                  # accepted and ignored: there is no container
+        elif a in ("--bind", "-B"):
+            got = _split_bind(args[i + 1]); i += 2
+            if got:
+                binds[got[0]] = got[1]
+        elif a.startswith("--bind="):
+            got = _split_bind(a.split("=", 1)[1]); i += 1
+            if got:
+                binds[got[0]] = got[1]
+        elif a == "--env":
+            k, _, v = args[i + 1].partition("="); i += 2
+            envs[k] = v
+        elif a.startswith("--env="):
+            k, _, v = a.split("=", 1)[1].partition("="); i += 1
+            envs[k] = v
+        elif a == "--pwd":
+            pwd = args[i + 1]; i += 2
+        elif a.startswith("--pwd="):
+            pwd = a.split("=", 1)[1]; i += 1
+        elif a.startswith("-"):
+            i += 1                                  # any other flag: ignore
+        else:
+            break                                   # this is the image
+    if i >= len(args):
+        print(f"{MARKER}: no image or command found in: {shlex.join(argv)}", file=sys.stderr)
+        return 2
+    i += 1                                          # drop the image
+    cmd = [_remap(t, binds) for t in args[i:]]
+    if not cmd:
+        print(f"{MARKER}: no command after the image", file=sys.stderr)
+        return 2
+
+    env = dict(os.environ)
+    for k, v in envs.items():
+        env[k] = _remap(v, binds)
+
+    # The harness and the grader read these at MODULE IMPORT time and default them to the
+    # CONTAINER mount points, so they have to be set from the binds or the harness writes its
+    # answer somewhere that does not exist and the grader looks for Mathlib in `/mathlib`.
+    for var, container in (("AGENT_WORK", "/work"), ("AGENT_MATHLIB", "/mathlib"),
+                           ("AGENT_ELAN", "/elan")):
+        if container in binds:
+            env[var] = binds[container]
+    env[MARKER] = "1"
+
+    # `python3` must be an interpreter that can import `vibe`. The mounted vibe venv is on
+    # PYTHONPATH via the bind remapping, but using that venv's own interpreter is stricter: it
+    # guarantees the version the package was resolved against.
+    if cmd[0] in ("python3", "python") and "/vibe" in binds:
+        cand = Path(binds["/vibe"]) / "bin" / "python3"
+        if cand.is_file():
+            cmd[0] = str(cand)
+
+    workdir = _remap(pwd, binds) if pwd else None
+    if workdir and not Path(workdir).is_dir():
+        print(f"{MARKER}: --pwd {pwd} maps to {workdir}, which does not exist",
+              file=sys.stderr)
+        return 2
+
+    if env.get("HEVO_SHIM_VERBOSE"):
+        print(f"{MARKER}: cwd={workdir}\n  cmd={shlex.join(cmd)}", file=sys.stderr)
+    try:
+        os.chdir(workdir or ".")
+        os.execvpe(cmd[0], cmd, env)
+    except OSError as e:
+        print(f"{MARKER}: could not exec {cmd[0]!r}: {e}", file=sys.stderr)
+        return 127
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

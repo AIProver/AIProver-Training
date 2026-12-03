@@ -1,0 +1,1581 @@
+
+Outputs redirected to: ../results_MathAtlas_hard_k32/claude-opus-5-code-zeroShot_metrics.txt
+
+Total number of instances: 20
+Dataset stems detected (1):
+  mathatlas_hard_k32: 20 rows
+Using existing combined eval JSONL from step2b/step2c (no re-concat).
+pass@k values: [1, 2, 4, 8, 16, 32]
+
+============================================================
+INFERENCE RUN TIMES (from step1 *_LOG.txt; summed across appended runs)
+============================================================
+  dataset=mathatlas_hard_k32: 21 run(s), total elapsed 233h 50m 49s
+    run 1: 2026-11-09T23:29:09 -> 2026-11-10T09:09:14 (9h 40m 5s)
+    run 2: 2026-11-09T23:29:15 -> 2026-11-10T01:22:15 (1h 53m 0s)
+    run 3: 2026-11-10T00:26:39 -> 2026-11-09T23:57:40 (n/a)
+    run 4: 2026-11-09T23:29:19 -> 2026-11-09T23:57:47 (28m 28s)
+    run 5: 2026-11-09T23:29:24 -> 2026-11-10T04:29:26 (5h 0m 2s)
+    run 6: 2026-11-10T00:26:44 -> 2026-11-10T12:35:33 (12h 8m 49s)
+    run 7: 2026-11-09T23:29:29 -> 2026-11-10T16:28:12 (16h 58m 43s)
+    run 8: 2026-11-09T23:29:35 -> 2026-11-10T06:58:59 (7h 29m 24s)
+    run 9: 2026-11-10T00:26:49 -> 2026-11-10T03:21:52 (2h 55m 3s)
+    run 10: 2026-11-09T23:29:39 -> 2026-11-10T02:35:06 (3h 5m 27s)
+    run 11: 2026-11-09T23:29:44 -> 2026-11-10T05:44:37 (6h 14m 53s)
+    run 12: 2026-11-10T12:36:27 -> 2026-11-10T09:22:54 (n/a)
+    run 13: 2026-11-10T00:26:54 -> 2026-11-10T21:11:33 (20h 44m 39s)
+    run 14: 2026-11-09T23:29:49 -> 2026-11-10T16:45:17 (17h 15m 28s)
+    run 15: 2026-11-09T23:29:54 -> 2026-11-10T11:28:47 (11h 58m 53s)
+    run 16: 2026-11-10T12:36:32 -> 2026-11-10T21:12:44 (8h 36m 12s)
+    run 17: 2026-11-10T00:26:59 -> 2026-11-10T19:26:39 (18h 59m 40s)
+    run 18: 2026-11-09T23:28:24 -> 2026-11-10T22:04:22 (22h 35m 58s)
+    run 19: 2026-11-10T00:26:14 -> 2026-11-10T22:35:28 (22h 9m 14s)
+    run 20: 2026-11-09T23:30:00 -> 2026-11-10T22:48:07 (23h 18m 7s)
+    run 21: 2026-11-09T23:28:29 -> 2026-11-10T21:47:13 (22h 18m 44s)
+  OVERALL (sum of all runs in all inference LOG files):
+    total elapsed: 233h 50m 49s
+
+Semantic judges detected: 2
+Reporting pass@k separately for: Judge1-claude, Judge2-gpt, consensus, or_fl_and_nl
+
+============================================================
+OVERALL
+============================================================
+
+[OVERALL | semantics=Judge1-claude] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[OVERALL | semantics=Judge2-gpt] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[OVERALL | semantics=consensus] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[OVERALL | semantics=or_fl_and_nl] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+============================================================
+PER DATASET FILE
+============================================================
+
+[dataset=mathatlas_hard_k32 | semantics=Judge1-claude] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[dataset=mathatlas_hard_k32 | semantics=Judge2-gpt] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[dataset=mathatlas_hard_k32 | semantics=consensus] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+[dataset=mathatlas_hard_k32 | semantics=or_fl_and_nl] N=20
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=20):
+      type-correct: 16/20 = 0.8000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@2 (instances=20):
+      type-correct: 19/20 = 0.9500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@4 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@8 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/20 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/20 = 0.0000
+    pass@16 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+    pass@32 (instances=20):
+      type-correct: 20/20 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/20 = 0.0500
+      type-correct + semantically-correct theorem + real proof(s): 1/20 = 0.0500
+
+============================================================
+PER source_subset PARTITION
+============================================================
+
+[source_subset=A Term of Commutative Algebra - Altman | semantics=Judge1-claude] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=A Term of Commutative Algebra - Altman | semantics=Judge2-gpt] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=A Term of Commutative Algebra - Altman | semantics=consensus] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=A Term of Commutative Algebra - Altman | semantics=or_fl_and_nl] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=Advanced Algebra - Knapp | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Advanced Algebra - Knapp | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Advanced Algebra - Knapp | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Advanced Algebra - Knapp | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Algebraic Geometry - Gallier | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Algebraic Geometry - Gallier | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Algebraic Geometry - Gallier | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Algebraic Geometry - Gallier | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Commutative Algebra - Clark | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Commutative Algebra - Clark | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Commutative Algebra - Clark | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Commutative Algebra - Clark | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Higher Topos Theory - Lurie | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Higher Topos Theory - Lurie | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Higher Topos Theory - Lurie | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Higher Topos Theory - Lurie | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Introduction to Arithmetic Groups - Morris | semantics=Judge1-claude] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=Introduction to Arithmetic Groups - Morris | semantics=Judge2-gpt] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=Introduction to Arithmetic Groups - Morris | semantics=consensus] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=Introduction to Arithmetic Groups - Morris | semantics=or_fl_and_nl] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=Lectures on Symplectic Geometry - da Silva | semantics=Judge1-claude] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=Lectures on Symplectic Geometry - da Silva | semantics=Judge2-gpt] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=Lectures on Symplectic Geometry - da Silva | semantics=consensus] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=Lectures on Symplectic Geometry - da Silva | semantics=or_fl_and_nl] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=Lie Groups Beyond an Introduction - Knapp | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Lie Groups Beyond an Introduction - Knapp | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Lie Groups Beyond an Introduction - Knapp | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Lie Groups Beyond an Introduction - Knapp | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Modules and Algebras - Wisbauer | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Modules and Algebras - Wisbauer | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Modules and Algebras - Wisbauer | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Modules and Algebras - Wisbauer | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Tensor Categories - Etingof | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Tensor Categories - Etingof | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Tensor Categories - Etingof | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=Tensor Categories - Etingof | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 1/2 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=The K-book - An Introduction to Algebraic K-Theory - Weibel | semantics=Judge1-claude] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=The K-book - An Introduction to Algebraic K-Theory - Weibel | semantics=Judge2-gpt] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=The K-book - An Introduction to Algebraic K-Theory - Weibel | semantics=consensus] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=The K-book - An Introduction to Algebraic K-Theory - Weibel | semantics=or_fl_and_nl] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@8 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@16 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@32 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+
+[source_subset=The Rising Sea - Foundations of Algebraic Geometry - Vakil | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=The Rising Sea - Foundations of Algebraic Geometry - Vakil | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=The Rising Sea - Foundations of Algebraic Geometry - Vakil | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=The Rising Sea - Foundations of Algebraic Geometry - Vakil | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@8 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@16 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@32 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+============================================================
+RESULTS TABLE SUMMARY (SC = or_fl_and_nl, pass@32)
+============================================================
+Columns: TC | TC+SC (w/ or w/o sorry) | TC+SC (full proofs)  [% of instances]
+Model: claude-opus-5-code   Method: zeroShot
+------------------------------------------------------------
+  Algebraic Structures (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Foundations, Logic & Complexity (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Number Theory (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Overall (n=20):
+      TC=100.00   TC+SC(w/wo sorry)=  5.00   TC+SC(full)=  5.00
+------------------------------------------------------------
+  LaTeX row (TC SC SCfull per domain; alg | found | num | overall):
+  claude-opus-5-code & -- & -- & -- & -- & -- & -- & -- & -- & -- & 100.0 & 5.0 & 5.0 \\

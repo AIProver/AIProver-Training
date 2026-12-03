@@ -1,0 +1,391 @@
+# =============================================================================
+# Harness evolution — the only file you should need to edit.
+#
+# Read DESIGN.md before changing anything under `fitness:`, `task_set:` or the pinned
+# fields of `rollout:`. Those define what a fitness NUMBER MEANS, and every node in a
+# memory tree is compared against every other one, so changing them mid-run invalidates
+# the run. The loop enforces this: `evolve.py init` snapshots them into the memory root
+# and every later command refuses to run on a drift. `evolve.py rescore --into <dir>` is
+# the supported way to change the fitness table.
+# =============================================================================
+
+# How many mutation rounds after the seed. Round 0 evaluates the seed; rounds 1..N mutate.
+rounds: 15
+
+
+# -----------------------------------------------------------------------------
+# CLUSTER. Every machine-specific path in one place, exported as environment before
+# anything else runs.
+#
+# WHY THIS SECTION EXISTS. The container image and the four read-only mounts are defined in the
+# SEED HARNESS (`SIF`, `HOST_MATHLIB`, `HOST_ELAN`, `HOST_VIBE`, `HOST_MCP`), because
+# `runner.container_argv` imports that module and builds the apptainer command line from the
+# TRUSTED copy rather than from a candidate. Editing the seed harness to move clusters would
+# change the round-0 baseline, so instead every one of those constants is
+# `os.environ.get("AGENT_..._HOST", default)` — and this section sets those variables. Moving
+# from one cluster to another is therefore an edit HERE and nowhere else.
+#
+# Leave a value empty to keep the seed harness's own default. `evolve.py verify` checks all of
+# them and names the one that is wrong. On a different architecture (ClusterA is aarch64,
+# ClusterB is x86) the SIF, the Mathlib oleans and the vibe/mcp venvs must all be REBUILT —
+# they cannot be copied across.
+cluster:
+  env:
+    # the apptainer image the agent runs in
+    AGENT_SIF: ""                      # unused in local_execution mode (the shim drops it)
+    # a BUILT Mathlib project, mounted read-only at /mathlib inside the container
+    AGENT_MATHLIB_HOST: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
+    # the elan install carrying the pinned toolchain, mounted at /elan
+    AGENT_ELAN_HOST: "/home/USER/.elan"
+    # the mistral-vibe venv, mounted at /vibe
+    AGENT_VIBE_HOST: "/home/USER/vibe_env"
+    # the lean-lsp-mcp venv, mounted at /mcp
+    AGENT_MCP_HOST: "/home/USER/mcp_env"
+    # where runner.py builds its 300 per-problem workspaces
+    AGENT_WS_ROOT: "/home/USER/hevo_ws2"
+    # the HOST's Lean, for the authoritative re-grade (see paths.host_mathlib / host_elan).
+    # Usually the same two directories as AGENT_MATHLIB_HOST / AGENT_ELAN_HOST.
+    AGENT_MATHLIB: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
+    AGENT_ELAN: "/home/USER/.elan"
+    # the semantic grader's REPL project, if different from AGENT_MATHLIB
+    BEQ_MATHLIB_ROOT: "/home/USER/hevo_lean/TmpProjDir"
+
+
+# -----------------------------------------------------------------------------
+# PATHS. Resolved relative to the repo root unless absolute.
+# -----------------------------------------------------------------------------
+paths:
+  # The seed harness. COPIED into the root node of the memory tree and frozen there; the
+  # live file in git is never edited by evolution.
+  seed_harness: harness_initial/lean_harness.py
+
+  # Where the memory tree lives. Generated, large, gitignored. Put this on a filesystem with
+  # room: each node's raw rollout record embeds 300 agent trajectories (a few hundred MB), so
+  # a 16-node run is several GB. $HOME is usually too small.
+  memory_root: /home/USER/hevo_memory2
+
+  # The gold Lean, kept OUTSIDE the memory root. The mutator gets the memory root as its
+  # working directory; the ground truth is deliberately not in it. Only the semantic grader
+  # ever reads this file. See DESIGN.md §3.
+  gold_root: /home/USER/hevo_memory2.gold
+
+  # Reused verbatim from the rest of the project — NOT reimplemented here, so this loop and
+  # every other evaluation in the repo agree about what "correct" means.
+  runner: harness_runner/runner.py
+  type_grader: harness_runner/grade_type_correctness.py
+  semantic_grader: harness_runner/grade_semantic_equivalence.py
+
+  # Labelled LoCoLib training files the task set is drawn from.
+  dataset_dir: data/locobench/train
+
+  # A BUILT Lean project pinning the same toolchain, for the semantic grader's REPL. Empty
+  # lets grade_semantic_equivalence.py use its own default ($BEQ_MATHLIB_ROOT, then
+  # $AGENT_MATHLIB, then /mathlib).
+  mathlib_root: "/home/USER/hevo_lean/TmpProjDir"
+
+  # THE HOST'S Lean, for the authoritative re-grade. These become $AGENT_MATHLIB / $AGENT_ELAN,
+  # which grade_type_correctness.py reads at MODULE IMPORT time — and whose defaults
+  # (/mathlib, /elan) are the CONTAINER mount points, which do not exist on the host. Unset and
+  # unresolvable, the re-grade raises after the whole 300-problem arm has been spent.
+  # Empty means "take them from the seed harness's own HOST_MATHLIB / HOST_ELAN", which is the
+  # single source of truth for where they live. `evolve.py verify` checks the canary compiles.
+  host_mathlib: "/home/USER/autoformalization-lean/tmpFolder/8d9a729d-dec6-452d-bb90-d63be139ee52/TmpProjDir"
+  host_elan: "/home/USER/.elan"
+
+
+# -----------------------------------------------------------------------------
+# THE EVALUATION TASK SET. Frozen for the whole run. [PINNED]
+# -----------------------------------------------------------------------------
+task_set:
+  # 100 per domain x 3 domains = the 300-problem set. Balance is FORCED rather than
+  # proportional, so a harness cannot win by helping only the largest domain.
+  per_domain: 100
+  domains:
+    algebraic_structures: train_algebraic_structures.jsonl
+    foundations_logic: train_foundations_logic.jsonl
+    number_theory: train_number_theory.jsonl
+
+  seed: 20260821                # sampling seed; changing it changes the task set
+  rollouts_per_problem: 1       # K. >1 costs K x GPU hours; see fitness.rollout_aggregation
+
+
+# -----------------------------------------------------------------------------
+# ROLLOUTS. How a candidate harness is attached to the frozen model and run.
+# -----------------------------------------------------------------------------
+rollout:
+  # vLLM endpoint. Leave empty and pass --api-base, or point server_handoff at the file the
+  # server job writes (`node=... port=... job=...`).
+  api_base: "http://localhost:18041/v1"   # SSH-forwarded from c620-151:8041 on ClusterA
+  server_handoff: /scratch/PROJECT/USER/leanstral_server.txt
+
+  # Where runner.py builds its per-problem workspaces. Given its own root so this loop's
+  # workspace tags can never collide with another experiment's on the same scratch.
+  workspace_root: "/home/USER/hevo_ws2"
+
+  # The TURN BUDGET IS MUTABLE — it is part of the search space, and it should be: ~90% of the
+  # seed's runs terminate at its 60-turn cap, so a harness that raises it is making a real and
+  # probably necessary change. What the loop does instead of forbidding it:
+  #   * every node records its total agent wall clock, median turns and fitness-per-GPU-hour,
+  #     and the reports and the mutator prompt show them — so a win bought with compute is
+  #     visible rather than silent;
+  #   * the mutator is told to raise it cautiously and to justify it against the cost;
+  #   * and this CEILING bounds it — as a WALL-CLOCK guard, not a correctness one. A killed
+  #     container still leaves its Work.lean on the host mount, so regrade.py grades it and the
+  #     instance is a complete rung-0 result, not a missing one; a runaway budget therefore
+  #     produces a valid low fitness, not an invalid round. What it costs is the arm no longer
+  #     fitting in the allocation. Raise it (with `timeout`) if the wall clock allows — the
+  #     measured median seconds/problem is in every eval_report.md.
+  #
+  # HOW TO SET THE CEILING: from the ROUND BUDGET, not from `timeout`. Cost is near-linear in
+  # turns — the seed runs ~7.3 s/turn, so 60 turns is ~1.8 wall-hours per arm at 20 workers, 180
+  # turns is ~5.4 h, and 400 turns is ~11 h. And the budget is INHERITED: one accepted raise in
+  # an early round applies to every descendant, so a single 180-turn accept converts a 15-round
+  # 30-hour plan into 6 affordable rounds. 100 keeps an arm near ~3 h. Raise it deliberately,
+  # together with `rounds`, and with the wall clock you actually have.
+  max_turns_ceiling: 100
+
+  # [PINNED] Extra flags forwarded to the harness inside the container. `--no-mcp` here would
+  # ablate the whole tool surface, which is a different experiment.
+  harness_extra_args: []
+
+  # [PINNED] The project's `lean-toolchain` must say this, or the instance is disqualified.
+  # That file lives inside the candidate's WRITABLE mount, so naming an uninstalled toolchain
+  # is a way to make the grader raise on every problem. Empty disables the check.
+  expected_toolchain: "leanprover/lean4:v4.23.0"
+
+  workers: 24                   # measured 1.45 GB PSS per rollout with the LSP LIVE
+                                # (24 x 1.45 = 35 GB of 57 available); transient
+                                # `lake env lean` compiles push peaks higher -- watch RAM
+  timeout: 2700                 # per-problem seconds, wall
+
+  # Abort the rollouts phase rather than burning the allocation against a dead endpoint:
+  # 300 containers each starting a Lean LSP and failing to connect produces nothing.
+  local_execution: true         # no apptainer here: run via tools/apptainer-local. NO ISOLATION.
+  probe_endpoint: true          # GET /v1/models before dispatching, and record the reply
+  max_rollout_retries: 2        # re-runs of the resumable phase before the round is INVALID
+
+  # The triviality pass's Lean REPL (see `fitness.require_nontrivial_statement`).
+  triviality_timeout: 60        # per-statement seconds
+  triviality_env_timeout: 600   # the one-time `import Mathlib`, and each file's own context
+
+
+# -----------------------------------------------------------------------------
+# FITNESS. See DESIGN.md §4. The most consequential section in the file. [PINNED]
+# -----------------------------------------------------------------------------
+fitness:
+  # Which BEq verdict counts as "the statement means what the gold statement means".
+  #   beq_plus_trustworthy  BEq+ AND the grader's triviality guard did not fire   (default)
+  #   beq_plus              bare BEq+ — accepts possibly-vacuous equivalences
+  #   beql                  the strict variant: `exact?` had to use the base theorem
+  semantic_predicate: beq_plus_trustworthy
+
+  # The per-instance ladder: a TYPE-CORRECTNESS PROGRESSION with semantic correctness as the
+  # final step. Each rung is strictly more of the task done than the last, along both chains
+  # (no_answer < no_elaborate < incomplete < compiles < solved, and
+  #  no_answer < no_elaborate < incomplete < incomplete_faithful < solved), so the search
+  # always has somewhere to climb — which is the point, since most of the corpus currently
+  # fails to produce type-correct Lean at all.
+  rungs:
+    no_answer: 0.00           # nothing written to Work.lean
+    no_elaborate: 0.05        # Lean written, `lean Work.lean` exited non-zero
+    incomplete: 0.15          # elaborates, but not an answer: `sorry`, or the vacuity gate
+                              #   rejected it (declares nothing / states `True` / assumes False)
+    compiles: 0.30            # type-correct, no `sorry`, and a NON-TRIVIAL statement — but not
+                              #   verified equivalent to the gold. Gated, see below.
+    incomplete_faithful: 0.50 # statement VERIFIED EQUIVALENT, proof still unfinished. The hard
+                              #   half of the task done; one push from the deliverable.
+    solved: 1.00              # compiles AND equivalent — the deliverable
+  #
+  # WHY THESE VALUES, AND WHY `compiles` CAN BE THIS HIGH.
+  # Every rung below `solved` is reachable without the statement being verified against the
+  # gold, so `compiles` would normally be the ceiling of a harness whose policy is "emit a
+  # trivially true theorem and prove it" — nearly free, because the vacuity gate rejects
+  # `True`, `False`-hypotheses and declaration-free files but not
+  # `theorem t (n : Nat) : n = n := rfl`. With that exploit open, anything above ~0.10 lets the
+  # degenerate policy dominate the whole run, which forced the bottom of the ladder into
+  # 0.02 / 0.05 / 0.10 — so the largest available win (getting the ~46% that produces no
+  # type-correct Lean to compile) was worth only ~3 sigma and the smaller moves less than one.
+  #
+  # `require_nontrivial_statement` closes it, which is what buys the wider band:
+  #
+  #   improvement                                    gain    in sigma (sigma ~= 0.012)
+  #   the 46% that does not elaborate -> compiles    +0.115      9.6
+  #   the 24% incomplete -> incomplete_faithful      +0.084      7.0
+  #   eliminate the 18% "wrote nothing"              +0.009      0.75
+  #
+  # Residual exposure, stated rather than hidden: a harness that gets the model to state and
+  # prove some OTHER real, non-trivial theorem still earns `compiles` unfaithfully. That is not
+  # free — it is most of the Lean competence the real task needs — and it is loud: `solved`
+  # stays flat while `compiles` climbs, `looks_like_retrieval` spikes, and the node is flagged
+  # EROSION SUSPECT in its report, the evolution log and the next round's prompt.
+  #
+  # Raising `compiles` toward 0.50 widens the low band further but halves the incentive to
+  # finish a faithful proof (`solved` is only 2x `compiles` there, versus 3.3x here).
+  # `evolve.py rescore --into <dir>` re-derives every past node under a new table.
+
+  # A statement the solver tactics (`tauto`, `simp_all_arith!`, `noncomm_ring`) close with
+  # nothing else in scope has formalized nothing, whatever `lean` said about the file — so it
+  # does not earn the `compiles` rung. Checked by `hevo/triviality.py`, which imports the check
+  # from the semantic grader so the two cannot disagree, and only for instances that actually
+  # compiled and were not already verified equivalent (normally a small minority).
+  # Turning this OFF re-opens the exploit above; lower `compiles` to ~0.10 if you do.
+  require_nontrivial_statement: true
+  # Fraction of COMPILING instances with no triviality verdict. Unknown is credited (so a flaky
+  # REPL never demotes an honest instance); above this the round is INVALID, which is what stops
+  # "make the check fail everywhere" from being a way around the gate.
+  max_triviality_unknown_frac: 0.15
+
+  rollout_aggregation: mean     # mean | max. mean = expected quality; max = pass@K.
+
+  # ---------------------------------------------------------------------------
+  # Accept if child fitness > best in memory + margin. 0.0 is the strict ">" the
+  # specification asks for, and it is the default for that reason.
+  #
+  # READ THIS BEFORE LEAVING IT AT 0.0. At n=300, K=1 and temperature 1.0 the standard error
+  # of the DIFFERENCE between two evaluations is ~0.013 — about four solved problems. Under a
+  # pure null (no mutation ever helps) the expected number of new running maxima in 15 draws
+  # is H(16)-1 = 2.4, so ~2.4 of your accepts are expected to be noise even if nothing works.
+  # Worse, the bar ratchets: the max of 16 draws sits ~1.8 sigma above the true mean, so by
+  # round 15 a noise-inflated bar can reject a genuinely +0.02 mutation. Setting this to
+  # ~0.012 (1 sigma) cuts expected noise accepts to well under one.
+  #
+  # `evolve.py noise-probe` measures sigma on this exact task set by re-evaluating the seed,
+  # which is the honest way to choose this number. Every report prints the measured sigma and
+  # a `verdict_confidence` label beside each verdict either way.
+  # ---------------------------------------------------------------------------
+  accept_margin: 0.0
+
+  # --- gates that turn a bad measurement into INVALID instead of into a fitness ---
+  # Fraction of the task set with no host-graded result. Missing instances score 0.00 and are
+  # never dropped from the denominator, so a candidate cannot gain by crashing; above this
+  # threshold the round is not a measurement and must be re-run.
+  max_incomplete_frac: 0.02
+  # Fraction of ELABORATING instances whose semantic certificate is pending or hit a TRANSIENT
+  # fault. Permanently-unscorable pairs (the gold does not elaborate, the merged comparison
+  # context does not) are counted and reported separately and deliberately do NOT gate: they
+  # can never be settled by a re-run, so gating on them would mark every round INVALID for the
+  # rest of the experiment.
+  max_semantic_unknown_frac: 0.05
+  # An absolute floor alongside both fractions above. The unknown rates are computed over the
+  # ELABORATING / COMPILING instances, and early in a run those denominators are small — at a 7%
+  # elaboration rate a single stuck certificate is already 5%. Without this, two REPL hiccups
+  # would discard a two-hour arm. Both the fraction AND this count must be exceeded.
+  min_unknown_to_invalidate: 5
+
+  # An answer byte-identical to more than this many OTHER instances in the same arm is harness
+  # scaffolding, not a formalization of its problem, and scores 0.00. This closes the cheapest
+  # exploit in the ladder: a harness that pre-seeds `Work.lean` with a generic
+  # `theorem ... := by sorry` sets a floor of the `incomplete` rung on all 300 problems (+0.073,
+  # over six standard errors, zero learning) because most runs end at the turn cap and leave the
+  # stub on disk. Neither the axiom gate nor the triviality gate sees it — both live on the
+  # `compiles` rung, which a stub never reaches. Pre-seeding is still a legitimate mechanism;
+  # what does not count is the stub being graded as the answer.
+  max_identical_answers: 5
+
+  # Refuse to spend GPU time until `evolve.py controls` has run. It costs no GPU and it answers
+  # "what is the achievable ceiling on this task set" — without it that is ASSUMED to be 1.0,
+  # and if the real answer is 0.87 then ~40 problems are dead weight for every node and you
+  # would never learn it from any round.
+  require_controls: true
+
+
+# -----------------------------------------------------------------------------
+# PARENT SELECTION. See DESIGN.md §6. Only ACCEPT nodes are ever selectable.
+# -----------------------------------------------------------------------------
+selection:
+  mode: uct                     # uct | greedy | random
+
+  # Exploitation is measured in STANDARD ERRORS behind the best node, not min-max normalised:
+  # accepted fitnesses cluster, and min-max rescales whatever span exists onto [0,1], turning
+  # a twelfth of a standard error into a full unit of preference.
+  sigma: 0.024                 # MEASURED, not assumed: the paired SE between two arms of
+                               # 300x1 rollouts at temperature 1.0 is 0.024 (three arms,
+                               # seed/r01/r02). The old 0.012 was 2x too optimistic, which
+                               # made UCT treat fitness gaps as ~2x more meaningful than
+                               # they are and biased selection toward exploiting noise.
+  q_sigma_span: 3.0             # Q falls from 1.0 at the frontier to 0.0 this many sigma back
+
+  # Exploration. At c=0.5 the bonus is bounded above by 0.83 for any k, which provably cannot
+  # overcome a full unit of exploitation spread — so exploration never fires. 0.9 can.
+  c_explore: 0.9
+  stagnation_factor: 0.25       # each consecutive non-accepting round inflates c_explore
+
+  # An ACCEPT child SUPERSEDES its parent (same region, strictly better, already in the pool),
+  # so it retires the parent harder than a REJECT child does.
+  accept_child_weight: 2.0
+
+  # Hard rules, because the soft formula alone sends ~14 of 15 rounds to the frontier.
+  max_consecutive_selections: 2 # a node may be picked at most this many rounds IN A ROW
+  stagnation_widen_after: 3     # after this many non-accepting rounds, restrict to ...
+  # ... nodes with at most this many children, plus the seed. At 1 the widened pool
+  # collapses toward {seed}: `accept_child_weight: 2.0` retires a node after ONE
+  # accepted child, so any frontier node is already excluded, and simulation put the
+  # seed in 8 of 15 rounds — independent restarts rather than a tree search.
+  widen_max_children: 2
+
+  seed: 20260821                # only used by mode: random
+
+
+# -----------------------------------------------------------------------------
+# THE MUTATOR. Headless Claude Code (Opus 5), one session per round.
+# -----------------------------------------------------------------------------
+mutator:
+  # Pin the CLI to a VERSION-SPECIFIC path if you have one. An auto-updating `claude` on
+  # PATH changes the mutator mid-experiment, which is a silent change to the search operator.
+  cli: claude
+  model: opus                   # Opus 5
+  effort: high
+  max_attempts: 3               # re-prompts on validation failure before the round is failed
+  timeout: 5400                 # seconds per session
+
+  permission_mode: acceptEdits
+  # Full read/write/bash/internet. Every tool named here is pre-approved, which is what makes
+  # a headless session able to act at all.
+  allowed_tools: [Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, Task, TodoWrite]
+
+  # Contamination hygiene. Without these the mutator inherits this repo's CLAUDE.md and the
+  # operator's own memory files, and the search becomes hand-design with extra steps.
+  isolate_settings: true
+
+  # Auth: a subscription OAuth token file, or empty to inherit the ambient environment.
+  oauth_token_file: ""
+
+  # Flag it (loudly, in the round record) if the session read the gold. The gold lives outside
+  # the memory root and outside every --add-dir, so reaching it takes deliberate effort.
+  flag_gold_access: true
+
+
+# -----------------------------------------------------------------------------
+# VALIDATION of a child harness, before any GPU time is spent on it.
+# -----------------------------------------------------------------------------
+validation:
+  freeze_model_dict: true       # `MODEL` matches the seed's — EXCEPT the keys exempted below
+  run_config_mode: true         # `python3 harness.py config` must exit 0
+  compare_resolved_model: true  # and its printed MODEL block must match, same exemptions
+  forbid_env_writes: true       # reject an AST write to os.environ["AGENT_*"] — a MODEL bypass
+
+  # The turn budget is part of the search space. The model id, its temperature and its
+  # reasoning effort are not: changing those makes the round measure a different MODEL, and
+  # every fitness in the memory incomparable. So the freeze exempts exactly the budget keys.
+  model_freeze_exempt_keys: [max_turns, api_timeout]
+
+  min_diff_lines: 1             # a whitespace-only diff is a no-op child
+  # A diff confined to string literals and comments is a rewording, which is the single most
+  # likely way to waste a round: the seed has ~11 kB of editable prose. Allowed, but only when
+  # declared as `change_kind: prompt_only` and not on consecutive rounds.
+  max_prose_only_fraction: 0.90
+  forbid_consecutive_prose_only: true
+  # Symbols the runner never consults, so a diff confined to them changes nothing observable
+  # and costs a full round for a pure-noise result.
+  # Symbols the runner never consults, so a diff confined to them cannot change the
+  # outcome. `instructions` is here because vibe 2.24.2 never reads
+  # `AgentConfig.instructions` — only `$VIBE_HOME/AGENTS.md` reaches the model.
+  inert_symbols: [container_cmd, SIF, HOST_MATHLIB, HOST_ELAN, HOST_VIBE, HOST_MCP,
+                  instructions]
+
+  reference_literal_chars: 120  # 60 is short enough for Lean boilerplate to false-positive
+  banned_literals: [LogicComplexityLib]   # in 2695/2695 refs; absent downstream
+  reject_duplicate_harness: true          # a child byte-identical to any existing node
+
+  smoke_problems: 1             # run the child on this many real problems before all 300
+  axis_no_repeat_window: 3      # reject an axis used in each of the last N rounds

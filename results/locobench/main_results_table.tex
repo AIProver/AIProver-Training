@@ -1,0 +1,138 @@
+% tab:main_results — updated 2026-09-21 with the September dual-judge runs (Claude Opus 5 + GPT-5.6-sol).
+% Rows judged before September used Claude Opus 4.8 (Bedrock) + GPT-5.5 (Mantle); state the judge pair per row in the caption.
+% Bold = best per column, underline = second best (recomputed over all rows incl. Proposed).
+% StepFun-Formalizer-7B -> Goedel-Prover-V2-32B: generation complete (771 rows), type-check + SC pending on ISyE.
+\begin{table*}[t]
+\centering
+\caption{\textbf{Results for Proof Auto-formalization of Research-level Mathematics on LoCoLib.}
+We report the percentage of instances achieving each metric (pass@4; pass@1 for the single-sample agentic runs marked $^{\dagger}$).
+Each successive metric subsumes the previous.
+\textbf{TC} = type-correct (compiles in Lean~4);
+\textbf{TC+SC (w/ or w/o\ sorry)} = type- and semantically-correct theorem, but proof may use placeholders like \texttt{sorry}, \texttt{admit}, \texttt{trivial}, an empty \texttt{by} block, \texttt{by sorry}, or \texttt{by admit};
+\textbf{TC+SC (full proofs)} = type- and semantically-correct with no placeholder proof. \textbf{AFPS} = auto-formalization and proof synthesis.
+\textbf{Direct generation}\ = single-pass generation with no execution feedback;
+\textbf{tool-augmented}\ = multi-turn agentic loop that executes a verifier and
+conditions on its output.
+Results are grouped by mathematical domain; \textit{Overall} aggregates all 771 test instances.
+Semantic correctness (SC) is assessed by a 4-way LLM-judge check: two judges, each performing two comparisons, namely a formal-to-formal check (FL$\leftrightarrow$FL$'$) of the candidate Lean statement against the gold formalization, and an informal-to-informal check (NL$\leftrightarrow$NL$'$) of the candidate against the natural-language specification.}
+\label{tab:main_results}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\newcommand{\sectabove}{\rule{0pt}{3.0ex}}
+\newcommand{\sectbelow}{\rule[-1.4ex]{0pt}{0pt}}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} ll ccc !{\vrule width 0.4pt} ccc !{\vrule width 0.4pt} ccc !{\vrule width 0.4pt} ! {\vrule width 0.4pt} >{\columncolor{gray!15}}c >{\columncolor{gray!15}}c >{\columncolor{gray!15}}c @{}}
+\toprule
+& &
+\multicolumn{3}{c}{\shortstack{\textbf{Algebraic Structures}\\{\scriptsize($n$=200)}}} &
+\multicolumn{3}{c}{\shortstack{\textbf{Foundations, Logic}\\\textbf{\& Complexity} {\scriptsize($n$=471)}}} &
+\multicolumn{3}{c}{\shortstack{\textbf{Number Theory}\\{\scriptsize($n$=100)}}} &
+\multicolumn{3}{c}{\cellcolor{gray!15}\shortstack{\textbf{Overall}\\~\\{\scriptsize($n$=771)}}} \\
+\addlinespace[3pt]
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11} \cmidrule(lr){12-14}
+\addlinespace[3pt]
+\textbf{Category} & \textbf{Model Name} &
+TC & \shortstack{TC+SC\\[-2pt]{\scriptsize(w/ or w/o\ sorry)}} & \shortstack{TC+SC\\[-2pt]{\scriptsize(full proofs)}} &
+TC & \shortstack{TC+SC\\[-2pt]{\scriptsize(w/ or w/o\ sorry)}} & \shortstack{TC+SC\\[-2pt]{\scriptsize(full proofs)}} &
+TC & \shortstack{TC+SC\\[-2pt]{\scriptsize(w/ or w/o\ sorry)}} & \shortstack{TC+SC\\[-2pt]{\scriptsize(full proofs)}} &
+TC & \shortstack{TC+SC\\[-2pt]{\scriptsize(w/ or w/o\ sorry)}} & \shortstack{TC+SC\\[-2pt]{\scriptsize(full proofs)}} \\
+\midrule
+\multirow{12}{*}{\scriptsize\shortstack[l]{AFPS Models\\(direct generation)}}
+& Kimina-Autoformalizer-7B
+  & 52.0 & 3.5 & 0.0 & 57.3 & 1.1 & 0.0 & 80.0 & 26.0 & 0.0 & 58.9 & 4.9 & 0.0 \\
+& StepFun-Formalizer-7B
+  & 16.0 & 5.5 & 0.0 & 9.8 & 1.5 & 0.0 & 51.0 & 26.0 & 0.0 & 16.7 & 5.7 & 0.0 \\
+& Goedel-Prover-V2-32B
+  & 29.5 & 0.0 & 0.0 & 56.5 & 0.6 & 0.6 & 22.0 & 0.0 & 0.0 & 45.0 & 0.4 & 0.4 \\
+& DeepSeek-Prover-V2-7B
+  & 10.0 & 0.0 & 0.0 & 12.7 & 0.2 & 0.2 & 7.0 & 0.0 & 0.0 & 11.3 & 0.1 & 0.1 \\
+& Kimina-Prover-Distill-8B
+  & 13.0 & 1.0 & 1.0 & 15.1 & 0.6 & 0.6 & 15.0 & 10.0 & 10.0 & 14.5 & 1.9 & 1.9 \\
+& Kimina-Prover-RL-1.7B
+  & 1.5 & 0.5 & 0.5 & 1.5 & 0.0 & 0.0 & 8.0 & 7.0 & 7.0 & 2.3 & 1.0 & 1.0 \\
+& Kimina-Autoformalizer-7B $\to$ Goedel-Prover-V2-32B
+  & 14.5 & 1.0 & 1.0 & 24.4 & 0.2 & 0.2 & 32.0 & 10.0 & 10.0 & 22.8 & 1.7 & 1.7 \\
+& Kimina-Autoformalizer-7B $\to$ DeepSeek-Prover-V2-7B
+  & 16.0 & 1.5 & 1.5 & 22.7 & 0.2 & 0.2 & 34.0 & 11.0 & 10.0 & 22.4 & 1.9 & 1.8 \\
+& Kimina-Autoformalizer-7B $\to$ Kimina-Prover-Distill-8B
+  & 12.0 & 1.0 & 1.0 & 23.4 & 0.8 & 0.8 & 28.0 & 12.0 & 12.0 & 21.0 & 2.3 & 2.3 \\
+& StepFun-Formalizer-7B $\to$ Goedel-Prover-V2-32B
+  & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& StepFun-Formalizer-7B $\to$ DeepSeek-Prover-V2-7B
+  & 18.5 & 6.0 & 0.0 & 10.6 & 1.3 & 0.0 & 56.0 & 28.0 & 2.0 & 18.5 & 6.0 & 0.3 \\
+& StepFun-Formalizer-7B $\to$ Kimina-Prover-Distill-8B
+  & 18.5 & 6.0 & 2.5 & 10.6 & 1.5 & 0.4 & 56.0 & 28.0 & 3.0 & 18.5 & 6.1 & 1.3 \sectbelow \\
+\hdashline
+\multirow{9}{*}{\scriptsize\shortstack[l]{Agentic AFPS Models\\(tool-augmented)}}\sectabove
+& Aristotle
+  & 43.0 & 25.0 & 25.0 & 42.9 & 13.6 & 13.4 & 45.0 & 29.0 & 29.0 & 43.2 & 18.5 & 18.4 \\
+& Math-Inc OpenGauss (w/ GPT-5.6-Sol)$^{\dagger}$
+  & 92.5 & 40.5 & 39.5 & 96.6 & 22.1 & 21.9 & 90.0 & 49.0 & 49.0 & 94.7 & 30.4 & 30.0 \\
+& Math-Inc OpenGauss (w/ Claude-Opus-5)
+  & \underline{99.5} & 46.0 & 43.0 & \underline{99.2} & 16.6 & 15.9 & \underline{99.0} & 55.0 & 50.0 & \underline{99.2} & 29.2 & 27.4 \\
+& Numina Lean Agent (w/ GPT-5.6-Sol)$^{\dagger}$
+  & \textbf{100.0} & \textbf{56.0} & \textbf{56.0} & \textbf{100.0} & \textbf{36.1} & \textbf{35.9} & \textbf{100.0} & \underline{62.0} & \textbf{62.0} & \textbf{100.0} & \textbf{44.6} & \textbf{44.5} \\
+& Numina Lean Agent (w/ Claude-Opus-5)
+  & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& Leanstral-1.5-119B-A6B (no tools)
+  & 16.5 & 5.5 & 4.5 & 20.2 & 2.3 & 2.1 & 14.0 & 5.0 & 4.0 & 18.4 & 3.5 & 3.0 \\
+& Leanstral-1.5-119B-A6B (w/ tools)
+  & 21.0 & 14.5 & 14.5 & 29.3 & 10.2 & 10.2 & 31.0 & 20.0 & 20.0 & 27.4 & 12.6 & 12.6 \\
+& StepFun-Formlzr.-7B $\to$ Hilbert
+  & 17.5 & 6.0 & 5.0 & 10.6 & 1.1 & 0.6 & 56.0 & 27.0 & 17.0 & 18.3 & 5.7 & 3.9 \\
+& StepFun-Formlzr.-7B $\to$ Axiom AXLE (w/ GPT-OSS-120B)
+  & 18.5 & 5.5 & 4.5 & 13.8 & 1.3 & 0.8 & 61.0 & 29.0 & 12.0 & 21.1 & 6.0 & 3.2 \sectbelow \\
+\hdashline
+\multirow{11}{*}{\scriptsize\shortstack[l]{Foundation Models\\(direct generation)}}\sectabove
+& Qwen3-Coder-30B-A3B-Instruct
+  & 0.0 & 0.0 & 0.0 & 1.5 & 0.2 & 0.2 & 1.0 & 1.0 & 0.0 & 1.0 & 0.3 & 0.1 \\
+& Gemma-3-27B
+  & 0.0 & 0.0 & 0.0 & 1.9 & 0.2 & 0.2 & 1.0 & 0.0 & 0.0 & 1.3 & 0.1 & 0.1 \\
+& Qwen3-Coder-Next (80B-A3B)
+  & 3.0 & 0.5 & 0.5 & 1.3 & 0.2 & 0.2 & 0.0 & 0.0 & 0.0 & 1.6 & 0.3 & 0.3 \\
+& Llama-4-Maverick-17B-128E-Instruct
+  & 1.0 & 1.0 & 1.0 & 4.7 & 1.3 & 1.3 & 3.0 & 2.0 & 2.0 & 3.5 & 1.3 & 1.3 \\
+& DeepSeek-V3.2 (685B)
+  & 2.5 & 2.0 & 2.0 & 5.9 & 2.3 & 2.3 & 4.0 & 2.0 & 2.0 & 4.8 & 2.2 & 2.2 \\
+& GPT-OSS-20B
+  & 33.0 & 3.5 & 3.5 & 61.4 & 2.1 & 2.1 & 30.0 & 7.0 & 6.0 & 49.9 & 3.1 & 3.0 \\
+& GPT-OSS-120B
+  & 20.5 & 5.0 & 5.0 & 42.5 & 3.2 & 3.0 & 21.0 & 3.0 & 3.0 & 34.0 & 3.6 & 3.5 \\
+& Claude-Opus-4.7
+  & 80.0 & 17.0 & 14.5 & 93.8 & 8.7 & 7.6 & 83.0 & 35.0 & 22.0 & 88.8 & 14.3 & 11.3 \\
+& Claude-Opus-5
+  & 85.5 & 29.0 & 29.0 & 92.8 & 17.0 & 16.8 & 81.0 & 40.0 & 40.0 & 89.4 & 23.1 & 23.0 \\
+& GPT-5.5
+  & 70.5 & 29.5 & 29.5 & 76.9 & 20.0 & 20.0 & 66.0 & 40.0 & 40.0 & 73.8 & 25.0 & 25.0 \\
+& GPT-5.6-Sol
+  & 55.5 & 27.5 & 27.5 & 67.5 & 21.4 & 21.4 & 62.0 & 38.0 & 38.0 & 63.7 & 25.2 & 25.2 \sectbelow \\
+\hdashline
+\multirow{4}{*}{\scriptsize\shortstack[l]{Agentic Foundation Models\\(tool-augmented)}}\sectabove
+& Claude Code (w/ Claude-Opus-4.7)
+  & 90.0 & 22.5 & 19.5 & 94.9 & 10.6 & 9.3 & 92.0 & 44.0 & 31.0 & 93.3 & 18.0 & 14.8 \\
+& Claude Code (w/ Claude-Opus-5)
+  & 89.5 & \underline{54.5} & \underline{54.5} & 94.3 & \underline{33.3} & \underline{33.3} & 88.0 & 57.0 & \underline{57.0} & 92.2 & \underline{41.9} & \underline{41.9} \\
+& Codex (w/ GPT-5.5)
+  & 72.5 & 33.5 & 32.5 & 68.6 & 14.4 & 14.4 & 74.0 & 43.0 & 43.0 & 70.3 & 23.1 & 22.8 \\
+& Codex (w/ GPT-5.6-Sol)
+  & 95.0 & 45.5 & 45.0 & 98.5 & 24.0 & 23.6 & 94.0 & \textbf{63.0} & \textbf{62.0} & 97.0 & 34.6 & 34.1 \sectbelow \\
+\hline
+\multirow{9}{*}{\scriptsize\shortstack[l]{Proposed}}\sectabove
+& \textbf{AIProver-Baseline} {(Model = Leanstral-1.5-119B-A6B)} & & & & & & & & & & & & \\
+& \hspace{1.5mm} w/ Seed Harness
+  & 59.5 & 24.5 & 20.0 & 54.6 & 11.7 & 10.4 & 68.0 & 49.0 & 32.0 & 57.6 & 19.8 & 15.7 \\
+& \hspace{1.5mm} w/ HarnessEvolve
+  & 90.0 & 37.5 & 28.0 & 80.9 & 18.5 & 15.7 & 90.0 & 59.0 & 44.0 & 84.4 & 28.7 & 22.6 \\
+& \textbf{AIProver-SAM} {(Model = SAM-tuned Leanstral-1.5-119B-A6B)}\sectabove & & & & & & & & & & & & \\
+& \hspace{1.5mm} w/ Seed Harness
+  & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \hspace{1.5mm} w/ HarnessEvolve
+  & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \textbf{AIProver} {(SAM + Interleaved RL/HarnessEvolve)}\sectabove   & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+& \textbf{Claude Code (w/ Claude-Opus-5) + AIProver}\sectabove & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \sectbelow \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

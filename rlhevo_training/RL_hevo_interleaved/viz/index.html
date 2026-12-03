@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RL × harness evolution — run status</title>
+<style>
+/* Palette roles, same instance the evolution tree viewer uses. Dark values are declared
+   under both the OS media query and the explicit theme stamp so the toggle wins either way. */
+.viz-root{
+  color-scheme:light;
+  --surface-1:#fcfcfb; --surface-2:#f5f4f1; --surface-3:#eceae5;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7871;
+  --grid:#e6e5e1; --rule:#dcdad4;
+  --series-1:#2a78d6; --track:#d3e2f6;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#908e85;
+    --grid:#2e2e2c; --rule:#3a3a37;
+    --series-1:#3987e5; --track:#24405f;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#908e85;
+  --grid:#2e2e2c; --rule:#3a3a37;
+  --series-1:#3987e5; --track:#24405f;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.viz-root{background:var(--surface-1);color:var(--text-primary);min-height:100vh;padding:28px}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.01em}
+.sub{color:var(--text-muted);font-size:12.5px}
+.spacer{flex:1}
+button{font:inherit;font-size:12px;color:var(--text-secondary);background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:7px;padding:5px 11px;cursor:pointer}
+button:hover{background:var(--surface-3)}
+.rule{height:1px;background:var(--rule);margin:16px 0 22px}
+
+/* ---- hero ---- */
+.hero{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:8px}
+.hero .fig{font-size:52px;font-weight:650;line-height:1;letter-spacing:-.02em}
+.hero .of{font-size:17px;color:var(--text-muted);font-weight:500;padding-bottom:5px}
+.hero .cap{color:var(--text-secondary);font-size:13px;padding-bottom:7px}
+
+/* ---- stat tiles ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:12px;margin:20px 0}
+.tile{background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;padding:13px 15px}
+.tile .label{font-size:11.5px;color:var(--text-muted);margin-bottom:7px}
+.tile .value{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.tile .note{font-size:11.5px;color:var(--text-secondary);margin-top:5px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* ---- meter ---- */
+.meter{height:9px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:9px}
+.meter > i{display:block;height:100%;border-radius:999px;background:var(--series-1)}
+
+/* ---- pipeline ---- */
+.pipe{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.pip{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--rule);
+  color:var(--text-muted);background:var(--surface-1)}
+.pip.done{background:var(--series-1);border-color:var(--series-1);color:#fff}
+.pip.now{border-color:var(--series-1);color:var(--series-1);font-weight:650}
+.pip.bad{background:var(--critical);border-color:var(--critical);color:#fff}
+
+/* ---- panels & tables ---- */
+h2{font-size:13px;font-weight:650;margin:26px 0 10px;letter-spacing:.01em}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--text-muted);font-size:11.5px;
+  padding:7px 10px;border-bottom:1px solid var(--rule)}
+td{padding:8px 10px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.name{font-variant-numeric:normal}
+.empty{background:var(--surface-2);border:1px dashed var(--rule);border-radius:10px;
+  padding:26px;text-align:center;color:var(--text-secondary);font-size:13px}
+.empty b{color:var(--text-primary);font-weight:600}
+.err{background:var(--surface-2);border:1px solid var(--critical);border-left-width:3px;
+  border-radius:8px;padding:11px 14px;font-size:12.5px;color:var(--text-primary);margin:14px 0}
+figcaption{font-size:11.5px;color:var(--text-muted);margin-top:8px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  background:var(--surface-3);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <h1>RL × harness evolution</h1>
+    <span class="sub" id="runroot"></span>
+    <span class="spacer"></span>
+    <span class="sub" id="stamp"></span>
+    <button id="theme">theme</button>
+  </header>
+  <div class="rule"></div>
+  <div id="app"></div>
+</div>
+</div>
+<script>
+const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Status colour is a ROLE, never a series hue, and always ships with its label beside it.
+function jobTone(state){
+  if (state === 'RUNNING')   return ['var(--good)',     'running'];
+  if (state === 'PENDING')   return ['var(--warning)',  'queued'];
+  if (state === 'COMPLETED') return ['var(--good)',     'completed'];
+  if (state === 'TIMEOUT')   return ['var(--serious)',  'hit the wall'];
+  if (!state)                return ['var(--text-muted)','no job'];
+  return ['var(--critical)', state.toLowerCase()];
+}
+
+const TONE = {good:'var(--good)', warning:'var(--warning)', serious:'var(--serious)',
+              critical:'var(--critical)', muted:'var(--text-muted)'};
+
+function tile(label, value, note, tone){
+  const dot = tone ? `<span class="dot" style="background:${tone}"></span>` : '';
+  return `<div class="tile"><div class="label">${esc(label)}</div>
+    <div class="value badge">${dot}<span>${value}</span></div>
+    ${note ? `<div class="note">${note}</div>` : ''}</div>`;
+}
+
+function meter(frac){
+  const pct = Math.max(0, Math.min(1, frac || 0)) * 100;
+  return `<div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+}
+
+function dur(sec){
+  if (sec == null || !isFinite(sec)) return '—';
+  const h = sec / 3600;
+  if (h < 1)  return `${Math.round(sec / 60)} min`;
+  if (h < 48) return `${h.toFixed(1)} h`;
+  return `${(h / 24).toFixed(1)} d`;
+}
+
+function pipeline(order, phase, failed){
+  const i = order.indexOf(phase);
+  return `<div class="pipe">` + order.map((p, k) => {
+    let cls = 'pip';
+    if (failed && p === phase) cls += ' bad';
+    else if (k < i) cls += ' done';
+    else if (k === i) cls += ' now';
+    return `<span class="${cls}">${esc(p.toLowerCase())}</span>`;
+  }).join('') + `</div>`;
+}
+
+// A line chart, drawn only when there is something to draw. With no finished steps the
+// honest form is a stated empty state -- an axis with no marks reads as "reward is zero".
+function rewardChart(series){
+  if (!series.length) return `<div class="empty">
+      <b>No RL step has finished yet.</b><br>
+      Mean reward per step appears here once the reservation starts and its first batch is
+      graded. Nothing is being plotted because nothing has been measured.</div>`;
+  const W = 700, H = 190, P = {t:12, r:14, b:26, l:38};
+  const xs = series.map(d => d.step), ys = series.map(d => d.reward ?? 0);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1);
+  const y1 = Math.max(1, ...ys);
+  const px = s => P.l + (s - x0) / (x1 - x0) * (W - P.l - P.r);
+  const py = v => H - P.b - (v / y1) * (H - P.t - P.b);
+  const d = series.map((p, i) => `${i ? 'L' : 'M'}${px(p.step).toFixed(1)},${py(p.reward ?? 0).toFixed(1)}`).join('');
+  const ticks = [0, y1 / 2, y1].map(v =>
+    `<line x1="${P.l}" x2="${W - P.r}" y1="${py(v)}" y2="${py(v)}" stroke="var(--grid)"/>
+     <text x="${P.l - 7}" y="${py(v) + 4}" text-anchor="end" font-size="10.5"
+       fill="var(--text-muted)">${v.toFixed(2)}</text>`).join('');
+  const dots = series.map(p =>
+    `<circle cx="${px(p.step)}" cy="${py(p.reward ?? 0)}" r="4" fill="var(--series-1)"
+       stroke="var(--surface-1)" stroke-width="2"><title>step ${p.step} — mean reward ${(p.reward ?? 0).toFixed(3)}</title></circle>`).join('');
+  return `<figure style="margin:0"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img"
+      aria-label="Mean reward per RL step">${ticks}
+      <path d="${d}" fill="none" stroke="var(--series-1)" stroke-width="2"
+        stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg>
+    <figcaption>Mean reward per RL step. One series, so no legend — the caption names it.</figcaption></figure>`;
+}
+
+function render(s){
+  document.getElementById('runroot').textContent = s.run_root;
+  document.getElementById('stamp').textContent =
+    'updated ' + new Date(s.generated * 1000).toLocaleTimeString();
+
+  const rl = s.rl, job = s.job, pr = s.projection;
+  const [tone, toneLabel] = jobTone(job && job.state);
+  const done = rl.steps_done, target = rl.steps_target;
+  const ck = rl.checkpoint_step;
+
+  let when = '—';
+  if (job && job.state === 'RUNNING') when = job.left + ' left of ' + rl.time_limit;
+  else if (job && job.state === 'PENDING') when = 'est. start ' + (job.start || '?').replace('T', ' ');
+
+  const lock = s.lock;
+  const driver = lock
+    ? (lock.alive ? ['var(--good)', 'alive', `pid ${lock.pid} on ${esc(lock.host)}`]
+                  : ['var(--critical)', 'gone', `stale lock from pid ${lock.pid}`])
+    : ['var(--text-muted)', 'none', 'no driver holds the run lock'];
+
+  const act = s.activity;
+  const kpis = [
+    // WHAT IS HAPPENING, not what the phase machine calls itself. `RL_RUNNING` is true for
+    // the whole queue wait, so leading with it would claim training that has not started.
+    tile('Status', esc(act.label), esc(act.detail), TONE[act.tone] || 'var(--text-muted)'),
+    tile('Reservation', job ? esc(job.id) : 'none',
+         `${esc(toneLabel)} · ${esc(when)}`, tone),
+    tile('Checkpointed step', ck === null || ck === undefined ? '—' : ck,
+         `saved every ${rl.save_every} step(s); a resume starts here`),
+    tile('Driver', driver[1], driver[2], driver[0]),
+    tile('Batch', rl.rollouts_per_step,
+         `rollouts per step · 11/11/10 by domain`),
+    // The basis rides along with the number. A measured rate and a cross-machine
+    // extrapolation wear the same units, and only one of them is evidence.
+    tile('Time left', dur(pr.remaining_s),
+         `${pr.remaining_steps} steps × ${dur(pr.per_step_s)} — <b>${esc(pr.basis)}</b>` +
+         (pr.basis === 'estimated' ? ', not yet observed' : ' from this run'),
+         pr.basis === 'measured' ? 'var(--good)' : 'var(--warning)'),
+  ].join('');
+
+  const jobs = s.jobs.length ? `<table>
+      <thead><tr><th>job</th><th>name</th><th>state</th><th>elapsed</th><th>left</th>
+        <th>start / node</th></tr></thead><tbody>` +
+    s.jobs.map(j => {
+      const [c, l] = jobTone(j.state);
+      return `<tr><td>${esc(j.id)}</td><td class="name">${esc(j.name)}</td>
+        <td><span class="badge"><span class="dot" style="background:${c}"></span>${esc(l)}</span></td>
+        <td>${esc(j.elapsed)}</td><td>${esc(j.left)}</td>
+        <td class="name">${esc(j.state === 'RUNNING' ? j.reason : (j.start || j.reason))}</td></tr>`;
+    }).join('') + `</tbody></table>` : `<div class="empty">Nothing of yours is in the queue.</div>`;
+
+  const epochs = `<table>
+      <thead><tr><th>epoch</th><th>phase</th><th>harness fitness</th><th>gate Δ</th>
+        <th>kept</th></tr></thead><tbody>` +
+    s.epochs.map(e => `<tr><td>${e.epoch}</td>
+      <td class="name">${esc(String(e.phase).toLowerCase().replace('_', ' '))}</td>
+      <td>${e.fitness == null ? '—' : Number(e.fitness).toFixed(4)}</td>
+      <td>${e.gate == null ? '—' : Number(e.gate).toFixed(4)}</td>
+      <td class="name">${e.accepted == null ? '—' : (e.accepted ? 'accepted' : 'rejected')}</td>
+    </tr>`).join('') + `</tbody></table>`;
+
+  document.getElementById('app').innerHTML =
+    (s.slurm_error ? `<div class="err"><b>SLURM unreachable.</b> ${esc(s.slurm_error)}</div>` : '') +
+    `<div class="hero"><span class="fig">${done}</span>
+       <span class="of">of ${target}</span>
+       <span class="cap">RL steps finished in epoch ${s.current_epoch} —
+         <span class="badge"><span class="dot"
+           style="background:${TONE[act.tone] || 'var(--text-muted)'}"></span>${esc(act.label)}</span>
+       </span></div>
+     ${meter(target ? done / target : 0)}
+     <div class="sub" style="margin-top:7px">
+       about ${dur(pr.per_step_s)} per step, so a ${esc(rl.time_limit)} reservation covers
+       ~${pr.steps_per_reservation ? pr.steps_per_reservation.toFixed(0) : '?'} of them —
+       this phase needs ${pr.reservations_needed ? Math.ceil(pr.reservations_needed) : '?'}
+       of at most ${pr.max_reservations}, chained automatically.
+     </div>
+     ${pipeline(s.phase_order, s.phase, s.failed)}
+     <div class="sub" style="margin-top:7px">
+       Loop stages, not execution. The highlighted one is where the phase machine is —
+       <code>${esc(s.phase.toLowerCase())}</code> is set when a phase is ENTERED and holds for
+       the whole queue wait, so it does not mean anything is running. What is actually
+       happening is <b>${esc(act.label)}</b>.
+     </div>
+     <div class="kpis">${kpis}</div>
+     <h2>Mean reward per step</h2>${rewardChart(rl.series)}
+     <h2>Epochs</h2>${epochs}
+     <h2>Queue</h2>${jobs}`;
+}
+
+async function tick(){
+  try {
+    const r = await fetch('api/state?t=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    render(await r.json());
+  } catch (e) {
+    document.getElementById('stamp').textContent = 'refresh failed: ' + e.message;
+  }
+}
+document.getElementById('theme').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+};
+tick(); setInterval(tick, 10000);
+</script>
+</body>
+</html>

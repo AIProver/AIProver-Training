@@ -1,0 +1,691 @@
+{
+ "labels": [
+  "thm:consistent",
+  "lem:detect",
+  "lem:gl2-model",
+  "lem:real-nontrivial",
+  "def:poly-model",
+  "lem:rho-hom",
+  "lem:tau-basic",
+  "lem:T1",
+  "lem:T2",
+  "lem:T3",
+  "lem:T4",
+  "lem:criterion",
+  "lem:data",
+  "thm:hua",
+  "lem:weyl1",
+  "lem:weyl2",
+  "lem:st-relators",
+  "thm:generation",
+  "lem:add-xm",
+  "lem:add-ym",
+  "lem:add-xe",
+  "lem:add-ye-rescaled",
+  "lem:hua-real",
+  "lem:hua-imag",
+  "lem:st-range",
+  "lem:range-rescale",
+  "thm:perfect",
+  "lem:abel-xy",
+  "lem:abel-y",
+  "lem:abel-x",
+  "lem:comm-xm",
+  "lem:comm-ym",
+  "lem:comm-xe",
+  "lem:comm-ye",
+  "lem:sm-to-gm",
+  "thm:sm-nontrivial",
+  "thm:sm-nonabelian"
+ ],
+ "arms": {
+  "sa-cc": {
+   "per_label": {
+    "thm:consistent": [
+     17,
+     1
+    ],
+    "lem:detect": [
+     9,
+     1
+    ],
+    "lem:gl2-model": [
+     11,
+     1
+    ],
+    "lem:real-nontrivial": [
+     20,
+     1
+    ],
+    "def:poly-model": [
+     24,
+     10
+    ],
+    "lem:rho-hom": [
+     8,
+     1
+    ],
+    "lem:tau-basic": [
+     16,
+     2
+    ],
+    "lem:T1": [
+     19,
+     1
+    ],
+    "lem:T2": [
+     6,
+     1
+    ],
+    "lem:T3": [
+     44,
+     1
+    ],
+    "lem:T4": [
+     14,
+     1
+    ],
+    "lem:criterion": [
+     22,
+     1
+    ],
+    "lem:data": [
+     10,
+     1
+    ],
+    "thm:hua": [
+     9,
+     1
+    ],
+    "lem:weyl1": [
+     14,
+     1
+    ],
+    "lem:weyl2": [
+     18,
+     1
+    ],
+    "lem:st-relators": [
+     14,
+     1
+    ],
+    "thm:generation": [
+     40,
+     1
+    ],
+    "lem:add-xm": [
+     4,
+     1
+    ],
+    "lem:add-ym": [
+     4,
+     1
+    ],
+    "lem:add-xe": [
+     4,
+     1
+    ],
+    "lem:add-ye-rescaled": [
+     5,
+     1
+    ],
+    "lem:hua-real": [
+     12,
+     1
+    ],
+    "lem:hua-imag": [
+     23,
+     1
+    ],
+    "lem:st-range": [
+     12,
+     1
+    ],
+    "lem:range-rescale": [
+     7,
+     1
+    ],
+    "thm:perfect": [
+     10,
+     1
+    ],
+    "lem:abel-xy": [
+     7,
+     1
+    ],
+    "lem:abel-y": [
+     9,
+     1
+    ],
+    "lem:abel-x": [
+     2,
+     1
+    ],
+    "lem:comm-xm": [
+     4,
+     1
+    ],
+    "lem:comm-ym": [
+     4,
+     1
+    ],
+    "lem:comm-xe": [
+     4,
+     1
+    ],
+    "lem:comm-ye": [
+     7,
+     1
+    ],
+    "lem:sm-to-gm": [
+     16,
+     1
+    ],
+    "thm:sm-nontrivial": [
+     11,
+     1
+    ],
+    "thm:sm-nonabelian": [
+     11,
+     1
+    ]
+   },
+   "decls": 225,
+   "canonical_labelled_decls": 47,
+   "invented_label_decls": 26,
+   "unlabelled_helper_decls": 152,
+   "code_lines": 1267,
+   "canonical_lines": 471,
+   "median_decl_lines": 3,
+   "p90_decl_lines": 12,
+   "labels_with_single_decl": 35,
+   "labels_missing": []
+  },
+  "ar-cc": {
+   "per_label": {
+    "thm:consistent": [
+     17,
+     1
+    ],
+    "lem:detect": [
+     9,
+     1
+    ],
+    "lem:gl2-model": [
+     11,
+     1
+    ],
+    "lem:real-nontrivial": [
+     15,
+     1
+    ],
+    "def:poly-model": [
+     46,
+     18
+    ],
+    "lem:rho-hom": [
+     34,
+     4
+    ],
+    "lem:tau-basic": [
+     28,
+     1
+    ],
+    "lem:T1": [
+     20,
+     1
+    ],
+    "lem:T2": [
+     8,
+     1
+    ],
+    "lem:T3": [
+     24,
+     1
+    ],
+    "lem:T4": [
+     16,
+     1
+    ],
+    "lem:criterion": [
+     18,
+     1
+    ],
+    "lem:data": [
+     12,
+     1
+    ],
+    "thm:hua": [
+     18,
+     1
+    ],
+    "lem:weyl1": [
+     18,
+     1
+    ],
+    "lem:weyl2": [
+     20,
+     1
+    ],
+    "lem:st-relators": [
+     19,
+     1
+    ],
+    "thm:generation": [
+     38,
+     1
+    ],
+    "lem:add-xm": [
+     3,
+     2
+    ],
+    "lem:add-ym": [
+     3,
+     2
+    ],
+    "lem:add-xe": [
+     4,
+     2
+    ],
+    "lem:add-ye-rescaled": [
+     6,
+     2
+    ],
+    "lem:hua-real": [
+     11,
+     2
+    ],
+    "lem:hua-imag": [
+     24,
+     2
+    ],
+    "lem:st-range": [
+     14,
+     1
+    ],
+    "lem:range-rescale": [
+     8,
+     1
+    ],
+    "thm:perfect": [
+     8,
+     1
+    ],
+    "lem:abel-xy": [
+     6,
+     1
+    ],
+    "lem:abel-y": [
+     6,
+     1
+    ],
+    "lem:abel-x": [
+     3,
+     1
+    ],
+    "lem:comm-xm": [
+     13,
+     2
+    ],
+    "lem:comm-ym": [
+     4,
+     1
+    ],
+    "lem:comm-xe": [
+     13,
+     2
+    ],
+    "lem:comm-ye": [
+     5,
+     1
+    ],
+    "lem:sm-to-gm": [
+     41,
+     5
+    ],
+    "thm:sm-nontrivial": [
+     13,
+     1
+    ],
+    "thm:sm-nonabelian": [
+     10,
+     1
+    ]
+   },
+   "decls": 186,
+   "canonical_labelled_decls": 69,
+   "invented_label_decls": 117,
+   "unlabelled_helper_decls": 0,
+   "code_lines": 1382,
+   "canonical_lines": 566,
+   "median_decl_lines": 3,
+   "p90_decl_lines": 20,
+   "labels_with_single_decl": 26,
+   "labels_missing": []
+  },
+  "ar-nla": {
+   "per_label": {
+    "thm:consistent": [
+     17,
+     1
+    ],
+    "lem:detect": [
+     4,
+     1
+    ],
+    "lem:gl2-model": [
+     10,
+     1
+    ],
+    "lem:real-nontrivial": [
+     12,
+     1
+    ],
+    "def:poly-model": [
+     1,
+     1
+    ],
+    "lem:rho-hom": [
+     14,
+     1
+    ],
+    "lem:tau-basic": [
+     8,
+     1
+    ],
+    "lem:T1": [
+     15,
+     1
+    ],
+    "lem:T2": [
+     6,
+     1
+    ],
+    "lem:T3": [
+     9,
+     1
+    ],
+    "lem:T4": [
+     4,
+     1
+    ],
+    "lem:criterion": [
+     11,
+     1
+    ],
+    "lem:data": [
+     7,
+     1
+    ],
+    "thm:hua": [
+     8,
+     1
+    ],
+    "lem:weyl1": [
+     15,
+     1
+    ],
+    "lem:weyl2": [
+     20,
+     1
+    ],
+    "lem:st-relators": [
+     10,
+     1
+    ],
+    "thm:generation": [
+     9,
+     1
+    ],
+    "lem:add-xm": [
+     5,
+     1
+    ],
+    "lem:add-ym": [
+     5,
+     1
+    ],
+    "lem:add-xe": [
+     5,
+     1
+    ],
+    "lem:add-ye-rescaled": [
+     7,
+     1
+    ],
+    "lem:hua-real": [
+     12,
+     1
+    ],
+    "lem:hua-imag": [
+     20,
+     1
+    ],
+    "lem:st-range": [
+     6,
+     1
+    ],
+    "lem:range-rescale": [
+     9,
+     1
+    ],
+    "thm:perfect": [
+     9,
+     1
+    ],
+    "lem:abel-xy": [
+     7,
+     1
+    ],
+    "lem:abel-y": [
+     7,
+     1
+    ],
+    "lem:abel-x": [
+     3,
+     1
+    ],
+    "lem:comm-xm": [
+     5,
+     1
+    ],
+    "lem:comm-ym": [
+     5,
+     1
+    ],
+    "lem:comm-xe": [
+     5,
+     1
+    ],
+    "lem:comm-ye": [
+     6,
+     1
+    ],
+    "lem:sm-to-gm": [
+     11,
+     2
+    ],
+    "thm:sm-nontrivial": [
+     11,
+     1
+    ],
+    "thm:sm-nonabelian": [
+     11,
+     1
+    ]
+   },
+   "decls": 226,
+   "canonical_labelled_decls": 38,
+   "invented_label_decls": 181,
+   "unlabelled_helper_decls": 7,
+   "code_lines": 1484,
+   "canonical_lines": 329,
+   "median_decl_lines": 4,
+   "p90_decl_lines": 12,
+   "labels_with_single_decl": 36,
+   "labels_missing": []
+  },
+  "ar-aip": {
+   "per_label": {
+    "thm:consistent": [
+     18,
+     1
+    ],
+    "lem:detect": [
+     4,
+     1
+    ],
+    "lem:gl2-model": [
+     37,
+     1
+    ],
+    "lem:real-nontrivial": [
+     24,
+     1
+    ],
+    "def:poly-model": [
+     1,
+     1
+    ],
+    "lem:rho-hom": [
+     13,
+     1
+    ],
+    "lem:tau-basic": [
+     12,
+     1
+    ],
+    "lem:T1": [
+     23,
+     1
+    ],
+    "lem:T2": [
+     8,
+     1
+    ],
+    "lem:T3": [
+     9,
+     1
+    ],
+    "lem:T4": [
+     12,
+     1
+    ],
+    "lem:criterion": [
+     20,
+     1
+    ],
+    "lem:data": [
+     12,
+     1
+    ],
+    "thm:hua": [
+     22,
+     1
+    ],
+    "lem:weyl1": [
+     13,
+     1
+    ],
+    "lem:weyl2": [
+     13,
+     1
+    ],
+    "lem:st-relators": [
+     20,
+     1
+    ],
+    "thm:generation": [
+     32,
+     1
+    ],
+    "lem:add-xm": [
+     7,
+     1
+    ],
+    "lem:add-ym": [
+     7,
+     1
+    ],
+    "lem:add-xe": [
+     7,
+     1
+    ],
+    "lem:add-ye-rescaled": [
+     8,
+     1
+    ],
+    "lem:hua-real": [
+     19,
+     1
+    ],
+    "lem:hua-imag": [
+     33,
+     1
+    ],
+    "lem:st-range": [
+     15,
+     1
+    ],
+    "lem:range-rescale": [
+     11,
+     1
+    ],
+    "thm:perfect": [
+     9,
+     1
+    ],
+    "lem:abel-xy": [
+     7,
+     1
+    ],
+    "lem:abel-y": [
+     11,
+     1
+    ],
+    "lem:abel-x": [
+     4,
+     1
+    ],
+    "lem:comm-xm": [
+     6,
+     1
+    ],
+    "lem:comm-ym": [
+     6,
+     1
+    ],
+    "lem:comm-xe": [
+     6,
+     1
+    ],
+    "lem:comm-ye": [
+     8,
+     1
+    ],
+    "lem:sm-to-gm": [
+     14,
+     1
+    ],
+    "thm:sm-nontrivial": [
+     15,
+     1
+    ],
+    "thm:sm-nonabelian": [
+     11,
+     1
+    ]
+   },
+   "decls": 168,
+   "canonical_labelled_decls": 37,
+   "invented_label_decls": 119,
+   "unlabelled_helper_decls": 12,
+   "code_lines": 1598,
+   "canonical_lines": 497,
+   "median_decl_lines": 6,
+   "p90_decl_lines": 22,
+   "labels_with_single_decl": 37,
+   "labels_missing": []
+  }
+ }
+}

@@ -1,0 +1,768 @@
+
+Outputs redirected to: ../results_LoCoLib/Kimina-Prover-Distill-8B-afps2Kimina_metrics.txt
+
+Total number of instances: 771
+Dataset stems detected (3):
+  val_algebraic_structures_unlabelled: 200 rows
+  val_foundations_logic_unlabelled: 471 rows
+  val_number_theory_unlabelled: 100 rows
+Using existing combined eval JSONL from step2b/step2c (no re-concat).
+pass@k values: [1, 2, 4]
+
+============================================================
+INFERENCE RUN TIMES (from step1 *_LOG.txt; summed across appended runs)
+============================================================
+  n/a (no inference LOG files found)
+
+Semantic judges detected: 2
+Reporting pass@k separately for: Judge1-claude, Judge2-gpt, consensus, or_fl_and_nl
+
+============================================================
+OVERALL
+============================================================
+
+[OVERALL | semantics=Judge1-claude] N=771
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=771):
+      type-correct: 62/771 = 0.0804
+      type-correct + semantically-correct theorem but placeholder proof(s): 13/771 = 0.0169
+      type-correct + semantically-correct theorem + real proof(s): 13/771 = 0.0169
+    pass@2 (instances=771):
+      type-correct: 99/771 = 0.1284
+      type-correct + semantically-correct theorem but placeholder proof(s): 16/771 = 0.0208
+      type-correct + semantically-correct theorem + real proof(s): 16/771 = 0.0208
+    pass@4 (instances=771):
+      type-correct: 173/771 = 0.2244
+      type-correct + semantically-correct theorem but placeholder proof(s): 19/771 = 0.0246
+      type-correct + semantically-correct theorem + real proof(s): 19/771 = 0.0246
+
+[OVERALL | semantics=Judge2-gpt] N=771
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=771):
+      type-correct: 62/771 = 0.0804
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/771 = 0.0130
+      type-correct + semantically-correct theorem + real proof(s): 10/771 = 0.0130
+    pass@2 (instances=771):
+      type-correct: 99/771 = 0.1284
+      type-correct + semantically-correct theorem but placeholder proof(s): 12/771 = 0.0156
+      type-correct + semantically-correct theorem + real proof(s): 12/771 = 0.0156
+    pass@4 (instances=771):
+      type-correct: 173/771 = 0.2244
+      type-correct + semantically-correct theorem but placeholder proof(s): 13/771 = 0.0169
+      type-correct + semantically-correct theorem + real proof(s): 13/771 = 0.0169
+
+[OVERALL | semantics=consensus] N=771
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=771):
+      type-correct: 62/771 = 0.0804
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/771 = 0.0130
+      type-correct + semantically-correct theorem + real proof(s): 10/771 = 0.0130
+    pass@2 (instances=771):
+      type-correct: 99/771 = 0.1284
+      type-correct + semantically-correct theorem but placeholder proof(s): 12/771 = 0.0156
+      type-correct + semantically-correct theorem + real proof(s): 12/771 = 0.0156
+    pass@4 (instances=771):
+      type-correct: 173/771 = 0.2244
+      type-correct + semantically-correct theorem but placeholder proof(s): 13/771 = 0.0169
+      type-correct + semantically-correct theorem + real proof(s): 13/771 = 0.0169
+
+[OVERALL | semantics=or_fl_and_nl] N=771
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=771):
+      type-correct: 62/771 = 0.0804
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/771 = 0.0143
+      type-correct + semantically-correct theorem + real proof(s): 11/771 = 0.0143
+    pass@2 (instances=771):
+      type-correct: 99/771 = 0.1284
+      type-correct + semantically-correct theorem but placeholder proof(s): 14/771 = 0.0182
+      type-correct + semantically-correct theorem + real proof(s): 14/771 = 0.0182
+    pass@4 (instances=771):
+      type-correct: 173/771 = 0.2244
+      type-correct + semantically-correct theorem but placeholder proof(s): 15/771 = 0.0195
+      type-correct + semantically-correct theorem + real proof(s): 15/771 = 0.0195
+
+============================================================
+PER DATASET FILE
+============================================================
+
+[dataset=val_algebraic_structures_unlabelled | semantics=Judge1-claude] N=200
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=200):
+      type-correct: 11/200 = 0.0550
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/200 = 0.0150
+      type-correct + semantically-correct theorem + real proof(s): 3/200 = 0.0150
+    pass@2 (instances=200):
+      type-correct: 19/200 = 0.0950
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/200 = 0.0150
+      type-correct + semantically-correct theorem + real proof(s): 3/200 = 0.0150
+    pass@4 (instances=200):
+      type-correct: 33/200 = 0.1650
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/200 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 4/200 = 0.0200
+
+[dataset=val_algebraic_structures_unlabelled | semantics=Judge2-gpt] N=200
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=200):
+      type-correct: 11/200 = 0.0550
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+    pass@2 (instances=200):
+      type-correct: 19/200 = 0.0950
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+    pass@4 (instances=200):
+      type-correct: 33/200 = 0.1650
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+
+[dataset=val_algebraic_structures_unlabelled | semantics=consensus] N=200
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=200):
+      type-correct: 11/200 = 0.0550
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+    pass@2 (instances=200):
+      type-correct: 19/200 = 0.0950
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+    pass@4 (instances=200):
+      type-correct: 33/200 = 0.1650
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/200 = 0.0050
+      type-correct + semantically-correct theorem + real proof(s): 1/200 = 0.0050
+
+[dataset=val_algebraic_structures_unlabelled | semantics=or_fl_and_nl] N=200
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=200):
+      type-correct: 11/200 = 0.0550
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/200 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 2/200 = 0.0100
+    pass@2 (instances=200):
+      type-correct: 19/200 = 0.0950
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/200 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 2/200 = 0.0100
+    pass@4 (instances=200):
+      type-correct: 33/200 = 0.1650
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/200 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 2/200 = 0.0100
+
+[dataset=val_foundations_logic_unlabelled | semantics=Judge1-claude] N=471
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=471):
+      type-correct: 42/471 = 0.0892
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/471 = 0.0064
+      type-correct + semantically-correct theorem + real proof(s): 3/471 = 0.0064
+    pass@2 (instances=471):
+      type-correct: 62/471 = 0.1316
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/471 = 0.0064
+      type-correct + semantically-correct theorem + real proof(s): 3/471 = 0.0064
+    pass@4 (instances=471):
+      type-correct: 110/471 = 0.2335
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/471 = 0.0085
+      type-correct + semantically-correct theorem + real proof(s): 4/471 = 0.0085
+
+[dataset=val_foundations_logic_unlabelled | semantics=Judge2-gpt] N=471
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=471):
+      type-correct: 42/471 = 0.0892
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@2 (instances=471):
+      type-correct: 62/471 = 0.1316
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@4 (instances=471):
+      type-correct: 110/471 = 0.2335
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+
+[dataset=val_foundations_logic_unlabelled | semantics=consensus] N=471
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=471):
+      type-correct: 42/471 = 0.0892
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@2 (instances=471):
+      type-correct: 62/471 = 0.1316
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@4 (instances=471):
+      type-correct: 110/471 = 0.2335
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+
+[dataset=val_foundations_logic_unlabelled | semantics=or_fl_and_nl] N=471
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=471):
+      type-correct: 42/471 = 0.0892
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@2 (instances=471):
+      type-correct: 62/471 = 0.1316
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+    pass@4 (instances=471):
+      type-correct: 110/471 = 0.2335
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/471 = 0.0042
+      type-correct + semantically-correct theorem + real proof(s): 2/471 = 0.0042
+
+[dataset=val_number_theory_unlabelled | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/100 = 0.1100
+      type-correct + semantically-correct theorem + real proof(s): 11/100 = 0.1100
+
+[dataset=val_number_theory_unlabelled | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 9/100 = 0.0900
+      type-correct + semantically-correct theorem + real proof(s): 9/100 = 0.0900
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+
+[dataset=val_number_theory_unlabelled | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 9/100 = 0.0900
+      type-correct + semantically-correct theorem + real proof(s): 9/100 = 0.0900
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+
+[dataset=val_number_theory_unlabelled | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/100 = 0.1100
+      type-correct + semantically-correct theorem + real proof(s): 11/100 = 0.1100
+
+============================================================
+PER source_subset PARTITION
+============================================================
+
+[source_subset=BoundedArithmetic | semantics=Judge1-claude] N=71
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=71):
+      type-correct: 19/71 = 0.2676
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@2 (instances=71):
+      type-correct: 24/71 = 0.3380
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@4 (instances=71):
+      type-correct: 34/71 = 0.4789
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+
+[source_subset=BoundedArithmetic | semantics=Judge2-gpt] N=71
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=71):
+      type-correct: 19/71 = 0.2676
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@2 (instances=71):
+      type-correct: 24/71 = 0.3380
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@4 (instances=71):
+      type-correct: 34/71 = 0.4789
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+
+[source_subset=BoundedArithmetic | semantics=consensus] N=71
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=71):
+      type-correct: 19/71 = 0.2676
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@2 (instances=71):
+      type-correct: 24/71 = 0.3380
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@4 (instances=71):
+      type-correct: 34/71 = 0.4789
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+
+[source_subset=BoundedArithmetic | semantics=or_fl_and_nl] N=71
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=71):
+      type-correct: 19/71 = 0.2676
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@2 (instances=71):
+      type-correct: 24/71 = 0.3380
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+    pass@4 (instances=71):
+      type-correct: 34/71 = 0.4789
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/71 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/71 = 0.0000
+
+[source_subset=Computability | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 14/100 = 0.1400
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 25/100 = 0.2500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Computability | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 14/100 = 0.1400
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 25/100 = 0.2500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Computability | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 14/100 = 0.1400
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 25/100 = 0.2500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Computability | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 14/100 = 0.1400
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 25/100 = 0.2500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=GroupTheory | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 5/100 = 0.0500
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 20/100 = 0.2000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=GroupTheory | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 5/100 = 0.0500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 20/100 = 0.2000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=GroupTheory | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 5/100 = 0.0500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 20/100 = 0.2000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=GroupTheory | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 5/100 = 0.0500
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 10/100 = 0.1000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 20/100 = 0.2000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=Logic | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 8/100 = 0.0800
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 22/100 = 0.2200
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Logic | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 8/100 = 0.0800
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 22/100 = 0.2200
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Logic | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 8/100 = 0.0800
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 22/100 = 0.2200
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=Logic | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 8/100 = 0.0800
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 22/100 = 0.2200
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=ModelTheory | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 1/100 = 0.0100
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 3/100 = 0.0300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=ModelTheory | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 1/100 = 0.0100
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 3/100 = 0.0300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=ModelTheory | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 1/100 = 0.0100
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 3/100 = 0.0300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=ModelTheory | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 1/100 = 0.0100
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 3/100 = 0.0300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=NumberTheory | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/100 = 0.1100
+      type-correct + semantically-correct theorem + real proof(s): 11/100 = 0.1100
+
+[source_subset=NumberTheory | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 9/100 = 0.0900
+      type-correct + semantically-correct theorem + real proof(s): 9/100 = 0.0900
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+
+[source_subset=NumberTheory | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 9/100 = 0.0900
+      type-correct + semantically-correct theorem + real proof(s): 9/100 = 0.0900
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+
+[source_subset=NumberTheory | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/100 = 0.0700
+      type-correct + semantically-correct theorem + real proof(s): 7/100 = 0.0700
+    pass@2 (instances=100):
+      type-correct: 18/100 = 0.1800
+      type-correct + semantically-correct theorem but placeholder proof(s): 10/100 = 0.1000
+      type-correct + semantically-correct theorem + real proof(s): 10/100 = 0.1000
+    pass@4 (instances=100):
+      type-correct: 30/100 = 0.3000
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/100 = 0.1100
+      type-correct + semantically-correct theorem + real proof(s): 11/100 = 0.1100
+
+[source_subset=RingTheory | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+    pass@2 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/100 = 0.0300
+      type-correct + semantically-correct theorem + real proof(s): 3/100 = 0.0300
+
+[source_subset=RingTheory | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=RingTheory | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+
+[source_subset=RingTheory | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+    pass@2 (instances=100):
+      type-correct: 9/100 = 0.0900
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+    pass@4 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+
+[source_subset=SetTheory | semantics=Judge1-claude] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@2 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/100 = 0.0100
+      type-correct + semantically-correct theorem + real proof(s): 1/100 = 0.0100
+    pass@4 (instances=100):
+      type-correct: 16/100 = 0.1600
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/100 = 0.0200
+      type-correct + semantically-correct theorem + real proof(s): 2/100 = 0.0200
+
+[source_subset=SetTheory | semantics=Judge2-gpt] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 16/100 = 0.1600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=SetTheory | semantics=consensus] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 16/100 = 0.1600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+[source_subset=SetTheory | semantics=or_fl_and_nl] N=100
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=100):
+      type-correct: 6/100 = 0.0600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@2 (instances=100):
+      type-correct: 13/100 = 0.1300
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+    pass@4 (instances=100):
+      type-correct: 16/100 = 0.1600
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/100 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/100 = 0.0000
+
+============================================================
+RESULTS TABLE SUMMARY (SC = or_fl_and_nl, pass@4)
+============================================================
+Columns: TC | TC+SC (w/ or w/o sorry) | TC+SC (full proofs)  [% of instances]
+Model: Kimina-Prover-Distill-8B   Method: afps2Kimina
+------------------------------------------------------------
+  Algebraic Structures (n=200):
+      TC= 16.50   TC+SC(w/wo sorry)=  1.00   TC+SC(full)=  1.00
+  Foundations, Logic & Complexity (n=471):
+      TC= 23.35   TC+SC(w/wo sorry)=  0.42   TC+SC(full)=  0.42
+  Number Theory (n=100):
+      TC= 30.00   TC+SC(w/wo sorry)= 11.00   TC+SC(full)= 11.00
+  Overall (n=771):
+      TC= 22.44   TC+SC(w/wo sorry)=  1.95   TC+SC(full)=  1.95
+------------------------------------------------------------
+  LaTeX row (TC SC SCfull per domain; alg | found | num | overall):
+  Kimina-Prover-Distill-8B & 16.5 & 1.0 & 1.0 & 23.4 & 0.4 & 0.4 & 30.0 & 11.0 & 11.0 & 22.4 & 1.9 & 1.9 \\

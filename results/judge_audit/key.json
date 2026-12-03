@@ -1,0 +1,1502 @@
+[
+ {
+  "id": "A001",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_046865",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_046865.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A002",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_005747",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_005747.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A003",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Computability_056276",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_056276.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A004",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Computability_052889",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_052889.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A005",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_073690",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_073690.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A006",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_039130",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_039130.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A007",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_065645",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_065645.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A008",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_018661",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/group_theory/theorem_018661.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A009",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_ModelTheory_039468",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_039468.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A010",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_029212",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_029212.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A011",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_014959",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/number_theory/theorem_014959.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A012",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_025601",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_025601.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A013",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_074517",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_074517.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A014",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_RingTheory_036747",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_036747.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A015",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_065268",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_065268.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A016",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_043776",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/number_theory/theorem_043776.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A017",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_SetTheory_073154",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_073154.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A018",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015290",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015290.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A019",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_064856",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_064856.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A020",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_051933",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/group_theory/theorem_051933.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A021",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_SetTheory_029219",
+  "k": 1,
+  "verdicts": [
+   "no",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_029219.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A022",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_042847",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_042847.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A023",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_001572",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_001572.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A024",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_048372",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_048372.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A025",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_056534",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_056534.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A026",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_000127",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_000127.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A027",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_RingTheory_015138",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015138.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A028",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_032358",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_032358.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A029",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_034195",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_034195.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A030",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_RingTheory_074243",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/ring_theory/theorem_074243.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A031",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_050928",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_050928.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A032",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_012436",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_012436.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A033",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_ModelTheory_046950",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_046950.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A034",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015332",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015332.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A035",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_005642",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_005642.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A036",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_064773",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_064773.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A037",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_001431",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_001431.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A038",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_055031",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_055031.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A039",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_048684",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_048684.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A040",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_000068",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_000068.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A041",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_018661",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/group_theory/theorem_018661.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A042",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_043299",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_043299.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A043",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_046875",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_046875.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A044",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_020221",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_020221.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A045",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_047400",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_047400.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A046",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Computability_065645",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_065645.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A047",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_040462",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_040462.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A048",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_071113",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_071113.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A049",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_032357",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_032357.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A050",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_013306",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_013306.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A051",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015232",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015232.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A052",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015935",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/ring_theory/theorem_015935.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A053",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_004220",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_004220.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A054",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_005430",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_005430.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A055",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015447",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015447.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A056",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Computability_001572",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_001572.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A057",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_042804",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_042804.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A058",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_038404",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_038404.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A059",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_004738",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_004738.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A060",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_001432",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_001432.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A061",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015138",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015138.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A062",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_067882",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_067882.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A063",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Computability_050431",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_050431.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A064",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_057226",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_057226.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A065",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_070283",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_070283.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A066",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_021950",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/group_theory/theorem_021950.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A067",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_032365",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_032365.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A068",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_073631",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_073631.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A069",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_042801",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_042801.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A070",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_SetTheory_073466",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_073466.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A071",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_040435",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_040435.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A072",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_073620",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_073620.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A073",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_005642",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_005642.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A074",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_SetTheory_073157",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "no",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_073157.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A075",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_NumberTheory_016660",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/number_theory/theorem_016660.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A076",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_039912",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_039912.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A077",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_020193",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_020193.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A078",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Computability_056584",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_056584.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A079",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_ModelTheory_026441",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_026441.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A080",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_026651",
+  "k": 2,
+  "verdicts": [
+   "no",
+   "no",
+   "n/a",
+   "n/a"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_026651.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A081",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_RingTheory_015447",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015447.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A082",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_031414",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_031414.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A083",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_GroupTheory_025316",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_025316.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A084",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_006088",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_006088.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A085",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_043505",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_043505.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A086",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_Logic_013494",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_013494.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A087",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_023472",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_023472.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A088",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_029243",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_029243.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A089",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_Logic_048451",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "no",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_048451.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A090",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_002958",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_002958.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A091",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_SetTheory_073243",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_073243.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A092",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_ModelTheory_039717",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_039717.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A093",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_064654",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_064654.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A094",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_ModelTheory_038983",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/logic_and_computation/theorem_038983.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A095",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_SetTheory_073695",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_073695.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A096",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_028018",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "no",
+   "no",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/number_theory/theorem_028018.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A097",
+  "fw": "AIProver+CC",
+  "uuid": "Mizar_ModelTheory_038932",
+  "k": 1,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "yes"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/logic_and_computation/theorem_038932.miz",
+  "domain": "foundations_logic"
+ },
+ {
+  "id": "A098",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_NumberTheory_039219",
+  "k": 2,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/number_theory/theorem_039219.miz",
+  "domain": "number_theory"
+ },
+ {
+  "id": "A099",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_RingTheory_015743",
+  "k": 4,
+  "verdicts": [
+   "full",
+   "full",
+   "yes",
+   "yes"
+  ],
+  "accepted": true,
+  "raw": "Mizar_code/ring_theory/theorem_015743.miz",
+  "domain": "algebraic_structures"
+ },
+ {
+  "id": "A100",
+  "fw": "NLA+CC",
+  "uuid": "Mizar_GroupTheory_002071",
+  "k": 3,
+  "verdicts": [
+   "full",
+   "no",
+   "yes",
+   "no"
+  ],
+  "accepted": false,
+  "raw": "Mizar_code/group_theory/theorem_002071.miz",
+  "domain": "algebraic_structures"
+ }
+]

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness evolution — tree</title>
+<style>
+/* Palette roles. Dark values are declared under both the OS media query and the
+   explicit theme stamp, so the toggle wins either way. */
+.viz-root{
+  color-scheme:light;
+  --surface-1:#fcfcfb; --surface-2:#f5f4f1; --surface-3:#eceae5;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7871;
+  --grid:#e6e5e1; --rule:#dcdad4;
+  --accept:#2a78d6;      /* the live frontier */
+  --reject:#8a8880;      /* dead end, kept as evidence */
+  --bar:#2a78d6;
+  --good:#0ca30c; --critical:#d03b3b;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+    --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#908e85;
+    --grid:#2e2e2c; --rule:#3a3a37;
+    --accept:#3987e5; --reject:#7d7b73; --bar:#3987e5;
+    --good:#0ca30c; --critical:#d03b3b;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#1a1a19; --surface-2:#232322; --surface-3:#2c2c2a;
+  --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#908e85;
+  --grid:#2e2e2c; --rule:#3a3a37;
+  --accept:#3987e5; --reject:#7d7b73; --bar:#3987e5;
+  --good:#0ca30c; --critical:#d03b3b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+     -webkit-font-smoothing:antialiased}
+.viz-root{height:100vh;height:100dvh;overflow:hidden;background:var(--surface-1);
+          color:var(--text-primary);display:flex;flex-direction:column}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+
+/* ---- header ---- */
+header{padding:20px 26px 16px;border-bottom:1px solid var(--rule);
+       display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+h1{margin:0;font-size:19px;font-weight:640;letter-spacing:-.015em}
+.sub{color:var(--text-secondary);font-size:12.5px;margin-top:3px}
+.stats{display:flex;gap:26px;margin-left:auto;align-items:flex-end;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;gap:1px}
+.stat .k{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted)}
+.stat .v{font-size:20px;font-weight:640;letter-spacing:-.02em;line-height:1.15}
+.stat .v small{font-size:12px;font-weight:500;color:var(--text-secondary)}
+.arrow{color:var(--text-muted);font-weight:400;margin:0 2px}
+
+/* ---- controls ---- */
+.controls{display:flex;gap:8px;align-items:center;padding:12px 26px;border-bottom:1px solid var(--rule);
+          flex-wrap:wrap;background:var(--surface-1);position:sticky;top:0;z-index:5}
+.seg{display:inline-flex;background:var(--surface-3);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--text-secondary);font:inherit;font-size:12.5px;
+            padding:5px 13px;border-radius:7px;cursor:pointer;transition:background .14s,color .14s}
+.seg button[aria-pressed="true"]{background:var(--surface-1);color:var(--text-primary);font-weight:580;
+            box-shadow:0 1px 2px rgba(0,0,0,.10)}
+.btn{border:1px solid var(--rule);background:var(--surface-1);color:var(--text-secondary);
+     font:inherit;font-size:12.5px;padding:6px 13px;border-radius:8px;cursor:pointer}
+.btn:hover{color:var(--text-primary);border-color:var(--text-muted)}
+.legend{display:flex;gap:16px;align-items:center;margin-left:auto;font-size:12px;color:var(--text-secondary)}
+.legend .item{display:flex;gap:6px;align-items:center}
+.swatch{width:13px;height:13px;border-radius:50%;flex:none}
+.swatch.acc{background:var(--accept)}
+.swatch.rej{background:var(--surface-1);border:2px dashed var(--reject)}
+
+/* ---- layout ---- */
+.main{display:flex;flex:1;min-height:0;align-items:stretch}
+.chartwrap{flex:1;min-width:0;min-height:0;padding:6px 10px 4px 4px;
+           display:flex;flex-direction:column;overflow:hidden}
+.viewnote{flex:none;padding:2px 0 4px 62px;font-size:11.5px;color:var(--text-muted)}
+.viewnote b{color:var(--text-secondary);font-weight:600}
+/* The svg is absolutely positioned inside a flex box: an <svg> sized by flex alone
+   reports its 150px intrinsic height in some engines, which is what let the tree
+   overflow the window. The box flexes; the svg fills the box. */
+.svgbox{flex:1;min-height:0;position:relative}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+aside{width:392px;flex:none;border-left:1px solid var(--rule);background:var(--surface-2);
+      overflow-y:auto;padding:20px 22px 40px}
+
+/* ---- chart marks ---- */
+.edge{fill:none;stroke:var(--reject);stroke-width:2;opacity:.42}
+.edge.acc{stroke:var(--accept);opacity:.55}
+.edge.rej{stroke-dasharray:5 4}
+.edge.onpath{stroke:var(--accept);opacity:1;stroke-width:2.75}
+.node{cursor:pointer}
+.node .halo{fill:none;stroke:var(--surface-1);stroke-width:3}
+.node .dot{stroke-width:2.5;transition:r .14s}
+.node.acc .dot{fill:var(--accept);stroke:var(--accept)}
+.node.rej .dot{fill:var(--surface-1);stroke:var(--reject);stroke-dasharray:3.2 2.6}
+.node.best .dot{stroke:var(--accept)}
+.node .ring{fill:none;stroke:var(--accept);stroke-width:1.75;opacity:.45}
+.node:hover .dot,.node.sel .dot{r:10}
+.node .lbl{font-size:11px;font-weight:600;fill:var(--text-primary);pointer-events:none}
+.node .val{font-size:11px;fill:var(--text-secondary);pointer-events:none}
+.node.dim{opacity:.28}
+.gridline{stroke:var(--grid);stroke-width:1}
+.axlabel{font-size:11px;fill:var(--text-muted)}
+.axtitle{font-size:11px;fill:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+.seedline{stroke:var(--reject);stroke-width:1.5;stroke-dasharray:4 4;opacity:.6}
+.seedtag{font-size:10.5px;fill:var(--text-muted)}
+
+/* ---- detail panel ---- */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:620;
+      letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.pill.acc{background:var(--accept);color:#fff}
+.pill.rej{background:transparent;color:var(--reject);border:1.5px dashed var(--reject)}
+aside h2{margin:10px 0 2px;font-size:17px;font-weight:650;letter-spacing:-.01em}
+aside .slug{color:var(--text-secondary);font-size:12px;margin-bottom:16px;word-break:break-word}
+.big{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
+.big .f{font-size:34px;font-weight:660;letter-spacing:-.025em;line-height:1}
+.big .d{font-size:14px;font-weight:600}
+.pos{color:var(--good)} .neg{color:var(--critical)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:12.5px;margin:14px 0}
+.kv dt{color:var(--text-muted)} .kv dd{margin:0;text-align:right;color:var(--text-primary)}
+.sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--rule)}
+.sec h3{margin:0 0 12px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);font-weight:640}
+.rung{display:grid;grid-template-columns:118px 1fr 34px 42px;gap:8px;align-items:center;
+      font-size:11.5px;margin-bottom:6px}
+.rung .nm{color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:13px;background:var(--surface-3);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--bar);border-radius:4px}
+.rung .ct{text-align:right;font-weight:600}
+.rung .dl{text-align:right;font-size:11px}
+.prose{font-size:12.5px;line-height:1.62;color:var(--text-secondary)}
+.prose b{color:var(--text-primary);font-weight:600}
+.hint{color:var(--text-muted);font-size:12.5px;line-height:1.6}
+.toolrow{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:12px;margin-bottom:5px}
+.toolrow .n{color:var(--text-secondary)} .toolrow .c{font-weight:600}
+
+/* ---- table view ---- */
+.tablewrap{flex:none;max-height:38vh;overflow-y:auto;padding:0 26px 20px;
+           border-top:1px solid var(--rule);background:var(--surface-1)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{color:var(--text-muted);font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.sel{background:var(--surface-3)}
+.hidden{display:none}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--rule);
+     border-radius:9px;padding:9px 12px;font-size:12px;box-shadow:0 6px 22px rgba(0,0,0,.16);
+     z-index:50;opacity:0;transition:opacity .1s;max-width:280px}
+.tip .t{font-weight:650;margin-bottom:2px}
+.tip .s{color:var(--text-secondary);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+
+  <header>
+    <div>
+      <h1>Harness evolution — the search tree</h1>
+      <div class="sub" id="subtitle">loading…</div>
+    </div>
+    <div class="stats" id="herostats"></div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Layout">
+      <button id="v-lineage" aria-pressed="true">Fitness tree</button>
+      <button id="v-structure" aria-pressed="false">Structure tree</button>
+    </div>
+    <button class="btn" id="toggle-table" aria-expanded="false">Table view</button>
+    <button class="btn" id="toggle-theme">Dark</button>
+    <div class="legend">
+      <div class="item"><span class="swatch acc"></span> Accepted — became a parent</div>
+      <div class="item"><span class="swatch rej"></span> Rejected — kept as evidence</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="chartwrap">
+      <div class="viewnote" id="viewnote"></div>
+      <div class="svgbox"><svg id="chart" role="img" aria-label="Harness evolution tree"></svg></div>
+    </div>
+    <aside id="panel"></aside>
+  </div>
+
+  <div class="tablewrap hidden" id="tablewrap"></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (v, n = 4) => v === null || v === undefined ? "—" : v.toFixed(n);
+const signed = (v, n = 4) => v === null || v === undefined ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let DATA = null, VIEW = "lineage", SEL = null, LAYOUT = [];
+
+/* ---------------------------------------------------------------- layout */
+// Both views place the same 16 nodes and the same 15 parent edges; only the
+// coordinate meaning changes, so selection and highlighting survive a switch.
+function computeLayout(view, W, H) {
+  const nodes = DATA.nodes, byName = Object.fromEntries(nodes.map(n => [n.name, n]));
+  const M = { t: 34, r: 92, b: 46, l: 62 };
+  const iw = Math.max(120, W - M.l - M.r), ih = Math.max(120, H - M.t - M.b);
+  const pos = {};
+
+  if (view === "lineage") {
+    // x = round (when it was tried), y = fitness (how well it did).
+    const fs = nodes.map(n => n.fitness).filter(v => v != null);
+    let lo = Math.min(...fs), hi = Math.max(...fs);
+    const pad = (hi - lo) * 0.16 || 0.01; lo -= pad; hi += pad;
+    const maxR = Math.max(...nodes.map(n => n.round));
+    for (const n of nodes) {
+      pos[n.name] = {
+        x: M.l + (maxR ? n.round / maxR : .5) * iw,
+        y: M.t + (1 - (n.fitness - lo) / (hi - lo)) * ih
+      };
+    }
+    return { pos, M, iw, ih, lo, hi, maxR, view };
+  }
+
+  // Structure: depth on x, tidy order on y. Leaves take consecutive slots in round
+  // order; a parent centres on its children, which keeps edges from crossing.
+  const kids = {}; for (const n of nodes) if (n.parent) (kids[n.parent] ||= []).push(n);
+  for (const k in kids) kids[k].sort((a, b) => a.round - b.round);
+  const root = nodes.find(n => !n.parent);
+  const maxD = Math.max(...nodes.map(n => n.depth));
+  let slot = 0;
+  (function assign(n) {
+    const ch = kids[n.name] || [];
+    if (!ch.length) { pos[n.name] = { row: slot++ }; return; }
+    ch.forEach(assign);
+    pos[n.name] = { row: (pos[ch[0].name].row + pos[ch[ch.length - 1].name].row) / 2 };
+  })(root);
+  const rows = Math.max(1, slot - 1);
+  for (const n of nodes) {
+    pos[n.name] = {
+      x: M.l + (maxD ? n.depth / maxD : .5) * iw,
+      // Inset the extremes: a node flush against the top or bottom puts its
+      // fitness label on the axis row.
+      y: M.t + (0.045 + 0.91 * (pos[n.name].row / rows)) * ih
+    };
+  }
+  return { pos, M, iw, ih, maxD, view };
+}
+
+// The accepted chain from the seed to the best node — the run's actual story.
+function frontierPath() {
+  const byName = Object.fromEntries(DATA.nodes.map(n => [n.name, n]));
+  const best = DATA.nodes.reduce((a, b) => (b.fitness > a.fitness ? b : a));
+  const path = new Set(); let cur = best;
+  while (cur) { path.add(cur.name); cur = cur.parent ? byName[cur.parent] : null; }
+  return path;
+}
+
+/* ---------------------------------------------------------------- render */
+function render() {
+  const svg = $("#chart"), box = svg.parentElement;
+  // Whatever the box actually is, after the header, the caption and any open drawer.
+  const W = Math.max(320, box.clientWidth), H = Math.max(200, box.clientHeight);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const L = computeLayout(VIEW, W, H); LAYOUT = L;
+  const byName = Object.fromEntries(DATA.nodes.map(n => [n.name, n]));
+  const path = frontierPath();
+  const best = DATA.meta.best;
+  let s = "";
+
+  // --- grid + axes -------------------------------------------------------
+  if (VIEW === "lineage") {
+    const step = 0.02, start = Math.ceil(L.lo / step) * step;
+    for (let v = start; v <= L.hi; v += step) {
+      const y = L.M.t + (1 - (v - L.lo) / (L.hi - L.lo)) * L.ih;
+      s += `<line class="gridline" x1="${L.M.l}" y1="${y}" x2="${L.M.l + L.iw}" y2="${y}"/>`;
+      s += `<text class="axlabel num" x="${L.M.l - 10}" y="${y + 4}" text-anchor="end">${v.toFixed(2)}</text>`;
+    }
+    for (let r = 0; r <= L.maxR; r++) {
+      const x = L.M.l + (L.maxR ? r / L.maxR : .5) * L.iw;
+      s += `<text class="axlabel num" x="${x}" y="${L.M.t + L.ih + 22}" text-anchor="middle">${r}</text>`;
+    }
+    s += `<text class="axtitle" x="${L.M.l + L.iw / 2}" y="${L.M.t + L.ih + 40}" text-anchor="middle">round</text>`;
+    s += `<text class="axtitle" x="${-(L.M.t + L.ih / 2)}" y="14" transform="rotate(-90)" text-anchor="middle">fitness</text>`;
+    // Where the seed sat, so every later node is read against it.
+    const seed = DATA.nodes.find(n => !n.parent);
+    const ys = L.M.t + (1 - (seed.fitness - L.lo) / (L.hi - L.lo)) * L.ih;
+    s += `<line class="seedline" x1="${L.M.l}" y1="${ys}" x2="${L.M.l + L.iw + 60}" y2="${ys}"/>`;
+    s += `<text class="seedtag num" x="${L.M.l + L.iw + 64}" y="${ys + 4}">seed ${fmt(seed.fitness)}</text>`;
+  } else {
+    for (let d = 0; d <= L.maxD; d++) {
+      const x = L.M.l + (L.maxD ? d / L.maxD : .5) * L.iw;
+      s += `<line class="gridline" x1="${x}" y1="${L.M.t - 12}" x2="${x}" y2="${L.M.t + L.ih + 8}"/>`;
+      s += `<text class="axlabel num" x="${x}" y="${L.M.t + L.ih + 30}" text-anchor="middle">${d}</text>`;
+    }
+    s += `<text class="axtitle" x="${L.M.l + L.iw / 2}" y="${L.M.t + L.ih + 48}" text-anchor="middle">depth</text>`;
+  }
+
+  // --- edges (drawn first, so marks sit on top) --------------------------
+  for (const n of DATA.nodes) {
+    if (!n.parent) continue;
+    const a = L.pos[n.parent], b = L.pos[n.name];
+    const mx = (a.x + b.x) / 2;
+    const d = `M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`;
+    const cls = ["edge", n.status === "ACCEPT" ? "acc" : "rej",
+                 (path.has(n.name) && path.has(n.parent)) ? "onpath" : ""].join(" ");
+    s += `<path class="${cls}" d="${d}"/>`;
+  }
+
+  // --- nodes -------------------------------------------------------------
+  for (const n of DATA.nodes) {
+    const p = L.pos[n.name], acc = n.status === "ACCEPT";
+    const cls = ["node", acc ? "acc" : "rej", n.name === best ? "best" : "",
+                 SEL === n.name ? "sel" : ""].join(" ");
+    s += `<g class="${cls}" data-node="${n.name}" transform="translate(${p.x},${p.y})">`;
+    if (n.name === best) s += `<circle class="ring" r="15"/>`;
+    s += `<circle class="halo" r="7.5"/><circle class="dot" r="7.5"/>`;
+    // Label above, fitness below: both readable without hovering.
+    s += `<text class="lbl" x="0" y="-15" text-anchor="middle">${esc(n.name)}</text>`;
+    s += `<text class="val num" x="0" y="25" text-anchor="middle">${fmt(n.fitness, 3)}</text>`;
+    s += `<circle r="17" fill="transparent"/></g>`;   // generous hit target
+  }
+
+  svg.innerHTML = s;
+  for (const g of svg.querySelectorAll(".node")) {
+    const name = g.dataset.node, n = byName[name];
+    g.addEventListener("click", () => select(name));
+    g.addEventListener("mouseenter", e => showTip(e, n));
+    g.addEventListener("mousemove", moveTip);
+    g.addEventListener("mouseleave", hideTip);
+  }
+}
+
+/* ---------------------------------------------------------------- tooltip */
+const tip = $("#tip");
+function showTip(e, n) {
+  tip.innerHTML =
+    `<div class="t">${esc(n.name)} — ${n.status === "ACCEPT" ? "accepted" : "rejected"}</div>` +
+    `<div class="s num">fitness ${fmt(n.fitness)}` +
+    (n.delta != null ? ` · ${signed(n.delta)} vs parent` : "") + `</div>` +
+    (n.mechanism ? `<div class="s" style="margin-top:5px">${esc(n.mechanism.slice(0, 130))}${n.mechanism.length > 130 ? "…" : ""}</div>` : "");
+  tip.style.opacity = 1; moveTip(e);
+}
+function moveTip(e) {
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 12) + "px";
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - r.height - 12) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+
+/* ---------------------------------------------------------------- panel */
+function select(name) {
+  SEL = name; render(); renderPanel(); renderTable();
+  document.querySelectorAll("tbody tr").forEach(tr =>
+    tr.classList.toggle("sel", tr.dataset.node === name));
+}
+
+function renderPanel() {
+  const p = $("#panel");
+  if (!SEL) {
+    p.innerHTML = `<div class="hint"><b style="color:var(--text-primary)">Pick a node.</b><br><br>
+      Each circle is one harness produced by one round. A filled circle was accepted and
+      became selectable as a parent; a dashed outline was rejected and stays in the tree
+      only as evidence for later rounds.<br><br>
+      In <b>Fitness tree</b> the horizontal axis is the round it was tried and the vertical
+      axis is what it scored, so the climb is the accepted chain. In <b>Structure tree</b>
+      the horizontal axis is depth in the lineage.</div>`;
+    return;
+  }
+  const n = DATA.nodes.find(d => d.name === SEL), M = DATA.meta;
+  const acc = n.status === "ACCEPT";
+  const total = n.rungs ? Object.values(n.rungs).reduce((a, b) => a + b, 0) : 0;
+  const maxCt = n.rungs ? Math.max(...Object.values(n.rungs)) : 1;
+
+  let h = `<span class="pill ${acc ? "acc" : "rej"}">${acc ? "◆ accepted" : "◇ rejected"}</span>
+    <h2>${esc(n.name)}</h2>
+    <div class="slug">round ${n.round} · depth ${n.depth}${n.axis ? ` · axis ${esc(n.axis)}` : ""}
+      ${n.slug ? `<br><span class="mono">${esc(n.slug)}</span>` : ""}</div>
+    <div class="big"><span class="f num">${fmt(n.fitness)}</span>`;
+  if (n.delta != null)
+    h += `<span class="d num ${n.delta >= 0 ? "pos" : "neg"}">${signed(n.delta)} vs parent</span>`;
+  h += `</div>`;
+
+  h += `<dl class="kv">`;
+  if (n.parent) h += `<dt>parent</dt><dd class="mono">${esc(n.parent)} · ${fmt(n.parent_fitness)}</dd>`;
+  if (n.best_at_decision != null) h += `<dt>best in memory then</dt><dd class="num">${fmt(n.best_at_decision)}</dd>`;
+  if (n.confidence) h += `<dt>confidence</dt><dd>${esc(n.confidence.replace(/_/g, " "))}</dd>`;
+  if (n.predicted_delta != null) h += `<dt>mutator predicted</dt><dd class="num">${signed(n.predicted_delta, 3)}</dd>`;
+  if (n.diff) h += `<dt>diff</dt><dd class="num">+${n.diff.added} / −${n.diff.removed} in ${n.diff.hunks} hunks</dd>`;
+  if (n.change_scope) h += `<dt>scope</dt><dd>${esc(n.change_scope)}${n.change_kind ? " · " + esc(n.change_kind) : ""}</dd>`;
+  h += `</dl>`;
+
+  if (!acc && n.delta != null && n.delta > 0)
+    h += `<div class="prose" style="margin:-4px 0 4px">Beat its own parent, but not the best
+      harness anywhere in memory (${fmt(n.best_at_decision)}) — so it was rejected.</div>`;
+
+  if (n.mechanism)
+    h += `<div class="sec"><h3>What changed</h3><div class="prose">${esc(n.mechanism)}</div></div>`;
+  if (n.target_failure)
+    h += `<div class="sec"><h3>Failure it targeted</h3><div class="prose">${esc(n.target_failure)}</div></div>`;
+
+  if (n.rungs) {
+    h += `<div class="sec"><h3>Outcomes — ${total} problems</h3>`;
+    for (const r of M.rungs) {
+      const ct = n.rungs[r] || 0, dl = n.rung_delta ? n.rung_delta[r] : null;
+      h += `<div class="rung">
+        <span class="nm">${esc(M.rung_label[r])}</span>
+        <span class="track"><span class="fill" style="width:${maxCt ? (ct / maxCt * 100) : 0}%"></span></span>
+        <span class="ct num">${ct}</span>
+        <span class="dl num ${dl > 0 ? "pos" : dl < 0 ? "neg" : ""}">${dl ? (dl > 0 ? "+" : "−") + Math.abs(dl) : ""}</span>
+      </div>`;
+    }
+    h += `<div class="prose" style="margin-top:9px;font-size:11.5px">Bar length is the count;
+      the right-hand number is the change against this node's parent.</div></div>`;
+  }
+
+  if (n.fitness_by_domain) {
+    h += `<div class="sec"><h3>By domain</h3><dl class="kv">`;
+    for (const [k, v] of Object.entries(n.fitness_by_domain))
+      h += `<dt>${esc(k.replace(/_/g, " "))}</dt><dd class="num">${fmt(v)}</dd>`;
+    h += `</dl></div>`;
+  }
+
+  if (n.tools) {
+    h += `<div class="sec"><h3>Tool calls across the arm</h3>`;
+    for (const [k, v] of Object.entries(n.tools))
+      h += `<div class="toolrow"><span class="n mono">${esc(k)}</span><span class="c num">${v}</span></div>`;
+    h += `</div>`;
+  }
+
+  if (n.turns || n.counts) {
+    h += `<div class="sec"><h3>Cost and effort</h3><dl class="kv">`;
+    const c = n.counts || {}, t = n.turns || {};
+    if (t.turn_budget != null) h += `<dt>turn budget</dt><dd class="num">${t.turn_budget}</dd>`;
+    if (t.median_history_entries != null)
+      h += `<dt>turns (median / max)</dt><dd class="num">${t.median_history_entries} / ${t.max_history_entries}</dd>`;
+    if (t.median_elapsed_sec != null)
+      h += `<dt>wall clock (median / p90)</dt><dd class="num">${Math.round(t.median_elapsed_sec)} / ${Math.round(t.p90_elapsed_sec)} s</dd>`;
+    if (t.total_agent_hours != null) h += `<dt>agent-hours</dt><dd class="num">${t.total_agent_hours.toFixed(1)}</dd>`;
+    if (t.fitness_per_agent_hour != null)
+      h += `<dt>fitness / agent-hour</dt><dd class="num">${t.fitness_per_agent_hour.toFixed(4)}</dd>`;
+    if (c.wrote_an_answer != null) h += `<dt>wrote an answer</dt><dd class="num">${c.wrote_an_answer} / ${total}</dd>`;
+    if (c.timed_out != null) h += `<dt>killed by wall clock</dt><dd class="num">${c.timed_out}</dd>`;
+    if (c.looks_like_retrieval != null)
+      h += `<dt>looks like retrieval</dt><dd class="num">${c.looks_like_retrieval}</dd>`;
+    h += `</dl></div>`;
+  }
+  if (n.stop_reasons && Object.keys(n.stop_reasons).length) {
+    h += `<div class="sec"><h3>Why the model stopped</h3>`;
+    for (const [k, v] of Object.entries(n.stop_reasons).sort((a, b) => b[1] - a[1]))
+      h += `<div class="toolrow"><span class="n">${esc(k || "ended on its own terms")}</span><span class="c num">${v}</span></div>`;
+    h += `</div>`;
+  }
+  p.innerHTML = h;
+}
+
+/* ---------------------------------------------------------------- table */
+function renderTable() {
+  const rows = [...DATA.nodes].sort((a, b) => a.round - b.round).map(n => `
+    <tr data-node="${n.name}" class="${SEL === n.name ? "sel" : ""}">
+      <td class="mono">${esc(n.name)}</td>
+      <td>${n.status === "ACCEPT" ? "◆ accepted" : "◇ rejected"}</td>
+      <td class="num">${n.round}</td><td class="num">${n.depth}</td>
+      <td class="mono">${esc(n.parent ?? "—")}</td>
+      <td>${esc(n.axis ?? "—")}</td>
+      <td class="num">${fmt(n.fitness)}</td>
+      <td class="num ${n.delta > 0 ? "pos" : n.delta < 0 ? "neg" : ""}">${signed(n.delta)}</td>
+      <td class="num">${n.rungs ? n.rungs.solved : "—"}</td>
+    </tr>`).join("");
+  $("#tablewrap").innerHTML = `<table>
+    <caption style="text-align:left;color:var(--text-muted);font-size:12px;padding:14px 0 2px">
+      Every node, in the order the rounds ran. Delta is against the node's own parent.</caption>
+    <thead><tr><th>node</th><th>status</th><th>round</th><th>depth</th><th>parent</th>
+      <th>axis</th><th>fitness</th><th>Δ vs parent</th><th>solved</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+  $("#tablewrap").querySelectorAll("tbody tr").forEach(tr =>
+    tr.addEventListener("click", () => select(tr.dataset.node)));
+}
+
+/* ---------------------------------------------------------------- chrome */
+function renderHeader() {
+  const m = DATA.meta;
+  $("#subtitle").textContent =
+    `${DATA.nodes.length} harnesses over ${m.rounds} rounds · ${m.n_problems} problems each · ` +
+    `model frozen at ${m.model ?? "—"} · mutated by ${m.mutator ?? "—"}`;
+  $("#herostats").innerHTML = `
+    <div class="stat"><span class="k">seed → best</span>
+      <span class="v num">${fmt(m.seed_fitness, 3)}<span class="arrow">→</span>${fmt(m.best_fitness, 3)}</span></div>
+    <div class="stat"><span class="k">gain</span>
+      <span class="v num pos">${signed(m.best_fitness - m.seed_fitness, 3)}</span></div>
+    <div class="stat"><span class="k">noise (1σ)</span>
+      <span class="v num">±${fmt(m.sigma, 3)}</span></div>
+    <div class="stat"><span class="k">verdicts</span>
+      <span class="v num">${m.n_accept}<small> acc</small> ${m.n_reject}<small> rej</small></span></div>`;
+}
+
+const VIEW_NOTE = {
+  lineage: "<b>Fitness tree</b> — across: the round it was tried. Up: the fitness it scored. " +
+           "The rising chain is the accepted lineage; every branch that drops away was rejected.",
+  structure: "<b>Structure tree</b> — across: depth in the lineage (how many mutations from the seed). " +
+             "Down: siblings, in round order. Shape only — vertical position carries no score."
+};
+function setView(v) {
+  VIEW = v;
+  $("#v-lineage").setAttribute("aria-pressed", String(v === "lineage"));
+  $("#v-structure").setAttribute("aria-pressed", String(v === "structure"));
+  $("#viewnote").innerHTML = VIEW_NOTE[v];
+  render();
+}
+
+$("#v-lineage").onclick = () => setView("lineage");
+$("#v-structure").onclick = () => setView("structure");
+$("#toggle-table").onclick = e => {
+  const w = $("#tablewrap"), open = w.classList.toggle("hidden") === false;
+  e.target.setAttribute("aria-expanded", String(open));
+  e.target.textContent = open ? "Hide table" : "Table view";
+  render();                       // the chart box just changed size
+};
+$("#toggle-theme").onclick = e => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  e.target.textContent = dark ? "Light" : "Dark";
+  render();
+};
+
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 90); });
+
+fetch("data.json").then(r => r.json()).then(d => {
+  DATA = d;
+  renderHeader(); setView(VIEW); renderPanel(); renderTable();
+  select(d.meta.best);          // open on the winner
+}).catch(e => {
+  $("#panel").innerHTML = `<div class="hint">Could not load <span class="mono">data.json</span>: ${esc(e.message)}.
+    Run <span class="mono">build_tree_data.py &lt;memory_root&gt;</span> first.</div>`;
+});
+</script>
+</body>
+</html>

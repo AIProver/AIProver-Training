@@ -1,0 +1,46 @@
+{
+  "arm": "claude_code",
+  "bench": "MathAtlas_hard_k32",
+  "prefix": "claude-opus-5-code",
+  "rows_expected": 20,
+  "rows_present": 20,
+  "rows_done": 20,
+  "attempts_expected": 80,
+  "attempts_started": 80,
+  "attempts_returned": 80,
+  "attempts_missing": 0,
+  "attempts_error": 0,
+  "attempts_non_error": 80,
+  "usd_list_price_equivalent": 749.69,
+  "actual_billed_usd": null,
+  "billing_note": "Subscription billing is not metered per attempt; list price is an equivalent.",
+  "failure_count_source": "Codex: per-sample usage-ledger errors (failed calls may leave output blank); Claude: persisted sample fields",
+  "unpriced_fields": [],
+  "usd_per_attempt": 9.3711,
+  "usd_per_problem": 37.4844,
+  "tokens": {
+    "in": 3646,
+    "cache_write": 7408171,
+    "cache_read": 24642467,
+    "out": 27641928,
+    "reasoning_out": 0
+  },
+  "usage_records": 1053,
+  "summed_agent_wall_hours": 84.203,
+  "mean_wall_secs_per_record": 287.9,
+  "turns": 2161,
+  "run_wall_clock_hours": 0.201,
+  "elapsed_wall_clock_hours": 0.201,
+  "is_final": true,
+  "started_at": 1794350187.0,
+  "finished_at": 1794350912.0,
+  "gpu_hours_attributable": null,
+  "shared_aiProver_gpu_hours": null,
+  "gpu_usage_note": "AIProver shares a model pool; report measured pool/job GPU-hours separately.",
+  "output_files": [
+    "/home/USER/PartitionAndProve/results_MathAtlas_hard_k32/claude-opus-5-code-zeroShot-mathatlas_hard_k32_output.jsonl"
+  ],
+  "rate_sources": {
+    "claude_code|claude-opus-5": "Anthropic Claude Opus 5 published list rates, $5/$25 per 1M (cache write 1.25x input, cache read 0.1x input); https://docs.anthropic.com/en/docs/about-claude/pricing"
+  }
+}

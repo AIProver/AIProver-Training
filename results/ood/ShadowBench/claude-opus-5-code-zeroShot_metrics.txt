@@ -1,0 +1,708 @@
+
+Outputs redirected to: ../results_ShadowBench/claude-opus-5-code-zeroShot_metrics.txt
+
+Total number of instances: 98
+Dataset stems detected (1):
+  shadowbench_test: 98 rows
+Using existing combined eval JSONL from step2b/step2c (no re-concat).
+pass@k values: [1, 2, 4]
+
+============================================================
+INFERENCE RUN TIMES (from step1 *_LOG.txt; summed across appended runs)
+============================================================
+  dataset=shadowbench_test: 60 run(s), total elapsed 395h 15m 58s
+    run 1: 2026-11-07T13:19:29 -> 2026-11-07T14:57:05 (1h 37m 36s)
+    run 2: 2026-11-07T09:16:46 -> 2026-11-07T13:02:33 (3h 45m 47s)
+    run 3: 2026-11-07T13:19:34 -> 2026-11-07T15:14:45 (1h 55m 11s)
+    run 4: 2026-11-07T00:56:11 -> 2026-11-07T07:30:23 (6h 34m 12s)
+    run 5: 2026-11-07T09:16:51 -> 2026-11-07T11:17:11 (2h 0m 20s)
+    run 6: 2026-11-07T13:19:39 -> 2026-11-07T15:19:59 (2h 0m 20s)
+    run 7: 2026-11-06T14:10:44 -> 2026-11-07T11:10:12 (20h 59m 28s)
+    run 8: 2026-11-07T09:16:56 -> 2026-11-07T17:07:06 (7h 50m 10s)
+    run 9: 2026-11-07T13:19:44 -> 2026-11-07T03:44:13 (n/a)
+    run 10: 2026-11-07T00:56:16 -> 2026-11-07T11:27:08 (10h 30m 52s)
+    run 11: 2026-11-07T09:17:01 -> 2026-11-07T01:46:06 (n/a)
+    run 12: 2026-11-06T14:10:39 -> 2026-11-07T02:56:18 (12h 45m 39s)
+    run 13: 2026-11-07T00:56:01 -> 2026-11-07T02:57:10 (2h 1m 9s)
+    run 14: 2026-11-07T00:56:21 -> 2026-11-07T03:48:50 (2h 52m 29s)
+    run 15: 2026-11-07T00:56:26 -> 2026-11-07T03:41:58 (2h 45m 32s)
+    run 16: 2026-11-06T14:10:48 -> 2026-11-07T10:01:23 (19h 50m 35s)
+    run 17: 2026-11-07T00:56:31 -> 2026-11-07T03:29:05 (2h 32m 34s)
+    run 18: 2026-11-07T00:56:36 -> 2026-11-07T07:06:13 (6h 9m 37s)
+    run 19: 2026-11-06T14:10:53 -> 2026-11-07T10:46:39 (20h 35m 46s)
+    run 20: 2026-11-07T09:17:06 -> 2026-11-07T15:04:40 (5h 47m 34s)
+    run 21: 2026-11-07T00:56:41 -> 2026-11-07T15:20:14 (14h 23m 33s)
+    run 22: 2026-11-07T00:56:46 -> 2026-11-07T13:03:12 (12h 6m 26s)
+    run 23: 2026-11-07T09:17:11 -> 2026-11-07T14:52:00 (5h 34m 49s)
+    run 24: 2026-11-07T13:19:49 -> 2026-11-07T05:52:51 (n/a)
+    run 25: 2026-11-07T13:19:54 -> 2026-11-07T11:01:56 (n/a)
+    run 26: 2026-11-07T09:17:16 -> 2026-11-07T15:20:24 (6h 3m 8s)
+    run 27: 2026-11-07T13:19:59 -> 2026-11-07T15:13:06 (1h 53m 7s)
+    run 28: 2026-11-07T00:56:51 -> 2026-11-07T13:18:07 (12h 21m 16s)
+    run 29: 2026-11-06T14:10:59 -> 2026-11-07T03:28:11 (13h 17m 12s)
+    run 30: 2026-11-07T09:17:21 -> 2026-11-07T15:20:34 (6h 3m 13s)
+    run 31: 2026-11-07T13:20:04 -> 2026-11-07T04:03:48 (n/a)
+    run 32: 2026-11-07T13:20:09 -> 2026-11-07T10:12:27 (n/a)
+    run 33: 2026-11-07T09:17:26 -> 2026-11-07T04:22:45 (n/a)
+    run 34: 2026-11-07T00:56:56 -> 2026-11-07T09:56:16 (8h 59m 20s)
+    run 35: 2026-11-07T13:20:14 -> 2026-11-07T14:08:44 (48m 30s)
+    run 36: 2026-11-07T00:57:01 -> 2026-11-07T05:59:56 (5h 2m 55s)
+    run 37: 2026-11-06T14:11:04 -> 2026-11-07T01:54:33 (11h 43m 29s)
+    run 38: 2026-11-07T09:17:31 -> 2026-11-07T04:21:12 (n/a)
+    run 39: 2026-11-07T00:57:06 -> 2026-11-07T14:32:38 (13h 35m 32s)
+    run 40: 2026-11-07T09:17:36 -> 2026-11-07T12:39:37 (3h 22m 1s)
+    run 41: 2026-11-07T13:20:19 -> 2026-11-07T04:16:13 (n/a)
+    run 42: 2026-11-07T00:56:06 -> 2026-11-07T14:28:55 (13h 32m 49s)
+    run 43: 2026-11-07T00:57:11 -> 2026-11-07T05:29:24 (4h 32m 13s)
+    run 44: 2026-11-07T00:57:16 -> 2026-11-07T10:34:26 (9h 37m 10s)
+    run 45: 2026-11-06T14:11:09 -> 2026-11-07T15:18:09 (25h 7m 0s)
+    run 46: 2026-11-07T13:20:24 -> 2026-11-07T10:56:38 (n/a)
+    run 47: 2026-11-07T09:17:41 -> 2026-11-07T08:37:53 (n/a)
+    run 48: 2026-11-07T00:57:21 -> 2026-11-07T13:18:37 (12h 21m 16s)
+    run 49: 2026-11-07T13:20:29 -> 2026-11-07T17:21:20 (4h 0m 51s)
+    run 50: 2026-11-07T00:57:26 -> 2026-11-07T11:18:22 (10h 20m 56s)
+    run 51: 2026-11-06T14:11:14 -> 2026-11-07T15:04:05 (24h 52m 51s)
+    run 52: 2026-11-07T09:17:46 -> 2026-11-07T09:16:17 (n/a)
+    run 53: 2026-11-07T13:20:34 -> 2026-11-07T11:15:28 (n/a)
+    run 54: 2026-11-07T09:17:51 -> 2026-11-07T15:21:10 (6h 3m 19s)
+    run 55: 2026-11-07T00:57:31 -> 2026-11-07T12:01:54 (11h 4m 23s)
+    run 56: 2026-11-07T09:17:56 -> 2026-11-07T15:14:03 (5h 56m 7s)
+    run 57: 2026-11-07T13:20:39 -> 2026-11-07T10:53:48 (n/a)
+    run 58: 2026-11-07T09:18:01 -> 2026-11-07T14:53:34 (5h 35m 33s)
+    run 59: 2026-11-07T13:20:44 -> 2026-11-07T11:16:15 (n/a)
+    run 60: 2026-11-07T00:57:36 -> 2026-11-07T15:19:44 (14h 22m 8s)
+  OVERALL (sum of all runs in all inference LOG files):
+    total elapsed: 395h 15m 58s
+
+Semantic judges detected: 2
+Reporting pass@k separately for: Judge1-claude, Judge2-gpt, consensus, or_fl_and_nl
+
+============================================================
+OVERALL
+============================================================
+
+[OVERALL | semantics=Judge1-claude] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 30/98 = 0.3061
+      type-correct + semantically-correct theorem + real proof(s): 26/98 = 0.2653
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 31/98 = 0.3163
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 48/98 = 0.4898
+      type-correct + semantically-correct theorem + real proof(s): 42/98 = 0.4286
+
+[OVERALL | semantics=Judge2-gpt] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 22/98 = 0.2245
+      type-correct + semantically-correct theorem + real proof(s): 18/98 = 0.1837
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 29/98 = 0.2959
+      type-correct + semantically-correct theorem + real proof(s): 23/98 = 0.2347
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 32/98 = 0.3265
+
+[OVERALL | semantics=consensus] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 22/98 = 0.2245
+      type-correct + semantically-correct theorem + real proof(s): 18/98 = 0.1837
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 29/98 = 0.2959
+      type-correct + semantically-correct theorem + real proof(s): 23/98 = 0.2347
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 32/98 = 0.3265
+
+[OVERALL | semantics=or_fl_and_nl] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 23/98 = 0.2347
+      type-correct + semantically-correct theorem + real proof(s): 19/98 = 0.1939
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 30/98 = 0.3061
+      type-correct + semantically-correct theorem + real proof(s): 24/98 = 0.2449
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 38/98 = 0.3878
+      type-correct + semantically-correct theorem + real proof(s): 33/98 = 0.3367
+
+============================================================
+PER DATASET FILE
+============================================================
+
+[dataset=shadowbench_test | semantics=Judge1-claude] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 30/98 = 0.3061
+      type-correct + semantically-correct theorem + real proof(s): 26/98 = 0.2653
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 31/98 = 0.3163
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 48/98 = 0.4898
+      type-correct + semantically-correct theorem + real proof(s): 42/98 = 0.4286
+
+[dataset=shadowbench_test | semantics=Judge2-gpt] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 22/98 = 0.2245
+      type-correct + semantically-correct theorem + real proof(s): 18/98 = 0.1837
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 29/98 = 0.2959
+      type-correct + semantically-correct theorem + real proof(s): 23/98 = 0.2347
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 32/98 = 0.3265
+
+[dataset=shadowbench_test | semantics=consensus] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 22/98 = 0.2245
+      type-correct + semantically-correct theorem + real proof(s): 18/98 = 0.1837
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 29/98 = 0.2959
+      type-correct + semantically-correct theorem + real proof(s): 23/98 = 0.2347
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 37/98 = 0.3776
+      type-correct + semantically-correct theorem + real proof(s): 32/98 = 0.3265
+
+[dataset=shadowbench_test | semantics=or_fl_and_nl] N=98
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=98):
+      type-correct: 47/98 = 0.4796
+      type-correct + semantically-correct theorem but placeholder proof(s): 23/98 = 0.2347
+      type-correct + semantically-correct theorem + real proof(s): 19/98 = 0.1939
+    pass@2 (instances=98):
+      type-correct: 58/98 = 0.5918
+      type-correct + semantically-correct theorem but placeholder proof(s): 30/98 = 0.3061
+      type-correct + semantically-correct theorem + real proof(s): 24/98 = 0.2449
+    pass@4 (instances=98):
+      type-correct: 67/98 = 0.6837
+      type-correct + semantically-correct theorem but placeholder proof(s): 38/98 = 0.3878
+      type-correct + semantically-correct theorem + real proof(s): 33/98 = 0.3367
+
+============================================================
+PER source_subset PARTITION
+============================================================
+
+[source_subset=algebra | semantics=Judge1-claude] N=13
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=13):
+      type-correct: 2/13 = 0.1538
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/13 = 0.1538
+      type-correct + semantically-correct theorem + real proof(s): 1/13 = 0.0769
+    pass@2 (instances=13):
+      type-correct: 4/13 = 0.3077
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/13 = 0.2308
+      type-correct + semantically-correct theorem + real proof(s): 2/13 = 0.1538
+    pass@4 (instances=13):
+      type-correct: 6/13 = 0.4615
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/13 = 0.3846
+      type-correct + semantically-correct theorem + real proof(s): 5/13 = 0.3846
+
+[source_subset=algebra | semantics=Judge2-gpt] N=13
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=13):
+      type-correct: 2/13 = 0.1538
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/13 = 0.1538
+      type-correct + semantically-correct theorem + real proof(s): 1/13 = 0.0769
+    pass@2 (instances=13):
+      type-correct: 4/13 = 0.3077
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/13 = 0.2308
+      type-correct + semantically-correct theorem + real proof(s): 2/13 = 0.1538
+    pass@4 (instances=13):
+      type-correct: 6/13 = 0.4615
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/13 = 0.3846
+      type-correct + semantically-correct theorem + real proof(s): 5/13 = 0.3846
+
+[source_subset=algebra | semantics=consensus] N=13
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=13):
+      type-correct: 2/13 = 0.1538
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/13 = 0.1538
+      type-correct + semantically-correct theorem + real proof(s): 1/13 = 0.0769
+    pass@2 (instances=13):
+      type-correct: 4/13 = 0.3077
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/13 = 0.2308
+      type-correct + semantically-correct theorem + real proof(s): 2/13 = 0.1538
+    pass@4 (instances=13):
+      type-correct: 6/13 = 0.4615
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/13 = 0.3846
+      type-correct + semantically-correct theorem + real proof(s): 5/13 = 0.3846
+
+[source_subset=algebra | semantics=or_fl_and_nl] N=13
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=13):
+      type-correct: 2/13 = 0.1538
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/13 = 0.1538
+      type-correct + semantically-correct theorem + real proof(s): 1/13 = 0.0769
+    pass@2 (instances=13):
+      type-correct: 4/13 = 0.3077
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/13 = 0.2308
+      type-correct + semantically-correct theorem + real proof(s): 2/13 = 0.1538
+    pass@4 (instances=13):
+      type-correct: 6/13 = 0.4615
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/13 = 0.3846
+      type-correct + semantically-correct theorem + real proof(s): 5/13 = 0.3846
+
+[source_subset=algebraic-geometry | semantics=Judge1-claude] N=19
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=19):
+      type-correct: 13/19 = 0.6842
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/19 = 0.3158
+      type-correct + semantically-correct theorem + real proof(s): 3/19 = 0.1579
+    pass@2 (instances=19):
+      type-correct: 15/19 = 0.7895
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/19 = 0.3684
+      type-correct + semantically-correct theorem + real proof(s): 3/19 = 0.1579
+    pass@4 (instances=19):
+      type-correct: 16/19 = 0.8421
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/19 = 0.4211
+      type-correct + semantically-correct theorem + real proof(s): 4/19 = 0.2105
+
+[source_subset=algebraic-geometry | semantics=Judge2-gpt] N=19
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=19):
+      type-correct: 13/19 = 0.6842
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/19 = 0.2632
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@2 (instances=19):
+      type-correct: 15/19 = 0.7895
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/19 = 0.3158
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@4 (instances=19):
+      type-correct: 16/19 = 0.8421
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/19 = 0.4211
+      type-correct + semantically-correct theorem + real proof(s): 4/19 = 0.2105
+
+[source_subset=algebraic-geometry | semantics=consensus] N=19
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=19):
+      type-correct: 13/19 = 0.6842
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/19 = 0.2632
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@2 (instances=19):
+      type-correct: 15/19 = 0.7895
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/19 = 0.3158
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@4 (instances=19):
+      type-correct: 16/19 = 0.8421
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/19 = 0.4211
+      type-correct + semantically-correct theorem + real proof(s): 4/19 = 0.2105
+
+[source_subset=algebraic-geometry | semantics=or_fl_and_nl] N=19
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=19):
+      type-correct: 13/19 = 0.6842
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/19 = 0.2632
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@2 (instances=19):
+      type-correct: 15/19 = 0.7895
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/19 = 0.3158
+      type-correct + semantically-correct theorem + real proof(s): 2/19 = 0.1053
+    pass@4 (instances=19):
+      type-correct: 16/19 = 0.8421
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/19 = 0.4211
+      type-correct + semantically-correct theorem + real proof(s): 4/19 = 0.2105
+
+[source_subset=analysis | semantics=Judge1-claude] N=22
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=22):
+      type-correct: 6/22 = 0.2727
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/22 = 0.2273
+      type-correct + semantically-correct theorem + real proof(s): 5/22 = 0.2273
+    pass@2 (instances=22):
+      type-correct: 9/22 = 0.4091
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/22 = 0.2727
+      type-correct + semantically-correct theorem + real proof(s): 6/22 = 0.2727
+    pass@4 (instances=22):
+      type-correct: 11/22 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/22 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 8/22 = 0.3636
+
+[source_subset=analysis | semantics=Judge2-gpt] N=22
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=22):
+      type-correct: 6/22 = 0.2727
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/22 = 0.1818
+      type-correct + semantically-correct theorem + real proof(s): 4/22 = 0.1818
+    pass@2 (instances=22):
+      type-correct: 9/22 = 0.4091
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/22 = 0.1818
+      type-correct + semantically-correct theorem + real proof(s): 4/22 = 0.1818
+    pass@4 (instances=22):
+      type-correct: 11/22 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/22 = 0.2273
+      type-correct + semantically-correct theorem + real proof(s): 5/22 = 0.2273
+
+[source_subset=analysis | semantics=consensus] N=22
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=22):
+      type-correct: 6/22 = 0.2727
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/22 = 0.1818
+      type-correct + semantically-correct theorem + real proof(s): 4/22 = 0.1818
+    pass@2 (instances=22):
+      type-correct: 9/22 = 0.4091
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/22 = 0.1818
+      type-correct + semantically-correct theorem + real proof(s): 4/22 = 0.1818
+    pass@4 (instances=22):
+      type-correct: 11/22 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/22 = 0.2273
+      type-correct + semantically-correct theorem + real proof(s): 5/22 = 0.2273
+
+[source_subset=analysis | semantics=or_fl_and_nl] N=22
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=22):
+      type-correct: 6/22 = 0.2727
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/22 = 0.2273
+      type-correct + semantically-correct theorem + real proof(s): 5/22 = 0.2273
+    pass@2 (instances=22):
+      type-correct: 9/22 = 0.4091
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/22 = 0.2273
+      type-correct + semantically-correct theorem + real proof(s): 5/22 = 0.2273
+    pass@4 (instances=22):
+      type-correct: 11/22 = 0.5000
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/22 = 0.2727
+      type-correct + semantically-correct theorem + real proof(s): 6/22 = 0.2727
+
+[source_subset=combinatorics | semantics=Judge1-claude] N=11
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/11 = 0.6364
+      type-correct + semantically-correct theorem + real proof(s): 7/11 = 0.6364
+    pass@2 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/11 = 0.6364
+      type-correct + semantically-correct theorem + real proof(s): 7/11 = 0.6364
+    pass@4 (instances=11):
+      type-correct: 9/11 = 0.8182
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/11 = 0.7273
+      type-correct + semantically-correct theorem + real proof(s): 8/11 = 0.7273
+
+[source_subset=combinatorics | semantics=Judge2-gpt] N=11
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@2 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@4 (instances=11):
+      type-correct: 9/11 = 0.8182
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/11 = 0.4545
+      type-correct + semantically-correct theorem + real proof(s): 5/11 = 0.4545
+
+[source_subset=combinatorics | semantics=consensus] N=11
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@2 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@4 (instances=11):
+      type-correct: 9/11 = 0.8182
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/11 = 0.4545
+      type-correct + semantically-correct theorem + real proof(s): 5/11 = 0.4545
+
+[source_subset=combinatorics | semantics=or_fl_and_nl] N=11
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@2 (instances=11):
+      type-correct: 8/11 = 0.7273
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/11 = 0.3636
+      type-correct + semantically-correct theorem + real proof(s): 4/11 = 0.3636
+    pass@4 (instances=11):
+      type-correct: 9/11 = 0.8182
+      type-correct + semantically-correct theorem but placeholder proof(s): 5/11 = 0.4545
+      type-correct + semantically-correct theorem + real proof(s): 5/11 = 0.4545
+
+[source_subset=geometry | semantics=Judge1-claude] N=14
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=14):
+      type-correct: 10/14 = 0.7143
+      type-correct + semantically-correct theorem but placeholder proof(s): 7/14 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 7/14 = 0.5000
+    pass@2 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 9/14 = 0.6429
+      type-correct + semantically-correct theorem + real proof(s): 9/14 = 0.6429
+    pass@4 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 11/14 = 0.7857
+      type-correct + semantically-correct theorem + real proof(s): 10/14 = 0.7143
+
+[source_subset=geometry | semantics=Judge2-gpt] N=14
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=14):
+      type-correct: 10/14 = 0.7143
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/14 = 0.4286
+      type-correct + semantically-correct theorem + real proof(s): 6/14 = 0.4286
+    pass@2 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+    pass@4 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+
+[source_subset=geometry | semantics=consensus] N=14
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=14):
+      type-correct: 10/14 = 0.7143
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/14 = 0.4286
+      type-correct + semantically-correct theorem + real proof(s): 6/14 = 0.4286
+    pass@2 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+    pass@4 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+
+[source_subset=geometry | semantics=or_fl_and_nl] N=14
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=14):
+      type-correct: 10/14 = 0.7143
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/14 = 0.4286
+      type-correct + semantically-correct theorem + real proof(s): 6/14 = 0.4286
+    pass@2 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+    pass@4 (instances=14):
+      type-correct: 12/14 = 0.8571
+      type-correct + semantically-correct theorem but placeholder proof(s): 8/14 = 0.5714
+      type-correct + semantically-correct theorem + real proof(s): 8/14 = 0.5714
+
+[source_subset=number-theory | semantics=Judge1-claude] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=number-theory | semantics=Judge2-gpt] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=number-theory | semantics=consensus] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=number-theory | semantics=or_fl_and_nl] N=2
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/2 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@2 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+    pass@4 (instances=2):
+      type-correct: 2/2 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/2 = 0.5000
+      type-correct + semantically-correct theorem + real proof(s): 0/2 = 0.0000
+
+[source_subset=probability | semantics=Judge1-claude] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=probability | semantics=Judge2-gpt] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=probability | semantics=consensus] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=probability | semantics=or_fl_and_nl] N=1
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=1):
+      type-correct: 0/1 = 0.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 0/1 = 0.0000
+      type-correct + semantically-correct theorem + real proof(s): 0/1 = 0.0000
+    pass@2 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+    pass@4 (instances=1):
+      type-correct: 1/1 = 1.0000
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/1 = 1.0000
+      type-correct + semantically-correct theorem + real proof(s): 1/1 = 1.0000
+
+[source_subset=topology | semantics=Judge1-claude] N=16
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=16):
+      type-correct: 6/16 = 0.3750
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/16 = 0.1875
+      type-correct + semantically-correct theorem + real proof(s): 3/16 = 0.1875
+    pass@2 (instances=16):
+      type-correct: 7/16 = 0.4375
+      type-correct + semantically-correct theorem but placeholder proof(s): 3/16 = 0.1875
+      type-correct + semantically-correct theorem + real proof(s): 3/16 = 0.1875
+    pass@4 (instances=16):
+      type-correct: 10/16 = 0.6250
+      type-correct + semantically-correct theorem but placeholder proof(s): 6/16 = 0.3750
+      type-correct + semantically-correct theorem + real proof(s): 6/16 = 0.3750
+
+[source_subset=topology | semantics=Judge2-gpt] N=16
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=16):
+      type-correct: 6/16 = 0.3750
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/16 = 0.0625
+      type-correct + semantically-correct theorem + real proof(s): 1/16 = 0.0625
+    pass@2 (instances=16):
+      type-correct: 7/16 = 0.4375
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/16 = 0.1250
+      type-correct + semantically-correct theorem + real proof(s): 2/16 = 0.1250
+    pass@4 (instances=16):
+      type-correct: 10/16 = 0.6250
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/16 = 0.2500
+      type-correct + semantically-correct theorem + real proof(s): 4/16 = 0.2500
+
+[source_subset=topology | semantics=consensus] N=16
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=16):
+      type-correct: 6/16 = 0.3750
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/16 = 0.0625
+      type-correct + semantically-correct theorem + real proof(s): 1/16 = 0.0625
+    pass@2 (instances=16):
+      type-correct: 7/16 = 0.4375
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/16 = 0.1250
+      type-correct + semantically-correct theorem + real proof(s): 2/16 = 0.1250
+    pass@4 (instances=16):
+      type-correct: 10/16 = 0.6250
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/16 = 0.2500
+      type-correct + semantically-correct theorem + real proof(s): 4/16 = 0.2500
+
+[source_subset=topology | semantics=or_fl_and_nl] N=16
+  pass@k (cumulative % of instances, best-of-k):
+    pass@1 (instances=16):
+      type-correct: 6/16 = 0.3750
+      type-correct + semantically-correct theorem but placeholder proof(s): 1/16 = 0.0625
+      type-correct + semantically-correct theorem + real proof(s): 1/16 = 0.0625
+    pass@2 (instances=16):
+      type-correct: 7/16 = 0.4375
+      type-correct + semantically-correct theorem but placeholder proof(s): 2/16 = 0.1250
+      type-correct + semantically-correct theorem + real proof(s): 2/16 = 0.1250
+    pass@4 (instances=16):
+      type-correct: 10/16 = 0.6250
+      type-correct + semantically-correct theorem but placeholder proof(s): 4/16 = 0.2500
+      type-correct + semantically-correct theorem + real proof(s): 4/16 = 0.2500
+
+============================================================
+RESULTS TABLE SUMMARY (SC = or_fl_and_nl, pass@4)
+============================================================
+Columns: TC | TC+SC (w/ or w/o sorry) | TC+SC (full proofs)  [% of instances]
+Model: claude-opus-5-code   Method: zeroShot
+------------------------------------------------------------
+  Algebraic Structures (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Foundations, Logic & Complexity (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Number Theory (n=0):
+      TC=  n/a    TC+SC(w/wo sorry)=  n/a    TC+SC(full)=  n/a 
+  Overall (n=98):
+      TC= 68.37   TC+SC(w/wo sorry)= 38.78   TC+SC(full)= 33.67
+------------------------------------------------------------
+  LaTeX row (TC SC SCfull per domain; alg | found | num | overall):
+  claude-opus-5-code & -- & -- & -- & -- & -- & -- & -- & -- & -- & 68.4 & 38.8 & 33.7 \\

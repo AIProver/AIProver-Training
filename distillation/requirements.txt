@@ -1,0 +1,11 @@
+# Distillation pipeline (Python 3.11 or 3.12). Install after the Lean toolchain is pinned
+# (`make lean`): the pinned PyPantograph builds its REPL against the active toolchain.
+# This commit bundles a REPL for Lean 4.23.0; newer releases cannot read the Mathlib oleans.
+pantograph @ git+https://github.com/stanford-centaur/PyPantograph@a763d9242db1
+lean-interact==0.11.5
+openai>=1.109.0
+loguru==0.7.3
+tqdm>=4.67
+# Only for the local teacher (--teacher local) and the FormalRx judge:
+transformers>=5.2
+torch

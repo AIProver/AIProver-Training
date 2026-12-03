@@ -1,0 +1,177 @@
+examples = '''
+### Example 1
+<informal_statement>
+Find the sum of all positive integers $n$ such that $\sqrt{n^2+85n+2017}$ is an integer.
+</informal_statement>
+
+<informal_proof>
+We are looking for all positive integers $n$ such that $\sqrt{n^2+85n+2017}$ is an integer. Let this integer be $k$, so $k^2 = n^2+85n+2017$.
+
+Multiply by 4 and rearrange: $(2k - 2n - 85)(2k + 2n + 85) = 843$.
+
+The integer divisors of 843 are $\pm1, \pm3, \pm281, \pm843$. For each factor pair $(a,b)$ with $ab=843$, set $a = 2k-2n-85$ and $b = 2k+2n+85$, giving $4n+170 = b-a$. Checking all pairs:
+- $(1, 843)$: $n = 168$ ✓
+- $(3, 281)$: $n = 27$ ✓
+- All others yield non-positive $n$.
+
+Sum $= 168 + 27 = 195$.
+</informal_proof>
+
+<think>
+We need `∑ᶠ n ∈ {n : ℕ | 0 < n ∧ ∃ k, k^2 = (↑n^2 : ℤ) + 85 * n + 2017}, n = 195`.
+
+Strategy: prove the set equals the Finset coercion `↑({168, 27} : Finset ℕ)`, then apply `finsum_mem_coe_finset` and close with `decide`.
+
+For the set equality I need two ingredients:
+1. A divisor lemma `ta`: given `a * b = 843` over ℤ, enumerate all 8 divisors using `Int.natAbs ∈ Nat.divisors` + `native_decide` for the divisors of 843, then `omega`.
+2. The `enum` lemma: for each n satisfying the predicate, derive `(2*k - 2*n - 85) * (2*k + 2*n + 85) = 843` by `ring_nf; linarith`, apply `ta`, then use `zify` + `omega` to reject all factor pairs except n=168 and n=27. The backward direction is `norm_num` with explicit witnesses k=211 and k=71.
+
+Imports: `import Mathlib` covers `finsum`, `Int.natAbs`, `Nat.divisors`, and all needed tactics.
+</think>
+<formal_proof>
+```lean4
+import Mathlib
+/-- Find the sum of all positive integers $n$ such that $\sqrt{n^2+85n+2017}$ is an integer. -/
+theorem algebra_53827 :
+∑ᶠ n ∈ {n : ℕ | 0 < n ∧ ∃ k, k^2 = (↑n^2 : ℤ) + 85 * n + 2017}, n = 195 := by
+  have ta {a b : ℤ} (h : a * b = 843) :
+      a = 1 ∨ a = 3 ∨ a = 281 ∨ a = 843 ∨ a = -1 ∨ a = -3 ∨ a = -281 ∨ a = -843 := by
+    have ha : a.natAbs ∈ (843).divisors := by
+      simp; use b.natAbs; rw [←Int.natAbs_mul, h]; rfl
+    simp only [(by native_decide : (843 : ℕ).divisors = { 1, 3, 281, 843 }), Finset.mem_insert,
+      Finset.mem_singleton] at ha
+    omega
+  have enum : {n : ℕ | 0 < n ∧ ∃ k, k^2 = (↑n^2 : ℤ) + 85 * n + 2017} = ↑({168, 27} : Finset ℕ) := by
+    ext n
+    simp only [Set.mem_setOf_eq, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+    constructor <;> intro h
+    · obtain ⟨a, k, s⟩ := h
+      have wkw : (2 * k - 2 * n - 85) * (2 * k + 2 * n + 85) = 843 := by ring_nf; linarith
+      obtain ald | ald | ald | ald | ald | ald | ald | ald := ta wkw
+      all_goals zify at *
+      all_goals rw [ald] at wkw
+      all_goals omega
+    · obtain rfl | rfl | rfl | rfl := h
+      all_goals norm_num
+      exists 211
+      exists 71
+  rw [enum, finsum_mem_coe_finset]
+  decide
+```
+</formal_proof>
+
+### Example 2
+<informal_statement>
+Prove that for each positive integer $k$ there exists a number base $b$ along with $k$ triples of Fibonacci numbers $(F_u,F_v,F_w)$ such that when they are written in base $b$, their concatenation is also a Fibonacci number written in base $b$.
+(Fibonacci numbers: $F_1 = F_2 = 1$, $F_{n+2} = F_{n+1} + F_n$.)
+</informal_statement>
+
+<informal_proof>
+Choose base $b = 1$ and indices $u = v = w = 1$ for every triple.
+
+Then $F_u = F_v = F_w = F_1 = 1 > 0$.
+
+The concatenation condition requires $F_{u+v+w} = F_u \cdot b^{F_v} + F_v \cdot b^{F_w}$.
+Substituting: $F_3 = 1 \cdot 1^1 + 1 \cdot 1^1 = 1 + 1 = 2 = F_3$. ✓
+
+Since the same witnesses work for every $i \in \{0, \ldots, k-1\}$, this suffices for all $k$ triples.
+</informal_proof>
+
+<think>
+The statement is `∃ b : ℕ, ∀ i ∈ Finset.range k, ∃ u v w : ℕ, Nat.fib u > 0 ∧ Nat.fib v > 0 ∧ Nat.fib w > 0 ∧ Nat.fib (u+v+w) = Nat.fib u * b^(Nat.fib v) + Nat.fib v * b^(Nat.fib w)`.
+
+Witnesses: `b = 1`, then for any `i`, `u = v = w = 1`.
+
+Checking: `Nat.fib 1 = 1`, so positivity goals hold. `Nat.fib 3 = 2` and `1 * 1^1 + 1 * 1^1 = 2`, so the equality holds. All of this is computable; after providing witnesses with `use`, `aesop` dispatches the remaining goals by internally calling `norm_num`/`decide` on small Fibonacci values.
+
+No non-trivial Mathlib lemmas needed beyond what `aesop` finds automatically. `import Mathlib` provides `Nat.fib`.
+</think>
+<formal_proof>
+```lean4
+import Mathlib
+
+theorem number_theory_62389 (k : ℕ) (hk : 0 < k) :
+    ∃ b : ℕ, ∀ i ∈ Finset.range k, ∃ u v w : ℕ,
+      Nat.fib u > 0 ∧ Nat.fib v > 0 ∧ Nat.fib w > 0 ∧
+      Nat.fib (u + v + w) = Nat.fib u * b ^ (Nat.fib v) + Nat.fib v * b ^ (Nat.fib w) := by
+  use 1
+  intro i hi
+  use 1, 1, 1
+  aesop
+```
+</formal_proof>
+
+### Example 3
+<informal_statement>
+Find all prime numbers $p, q, r$ such that $p + q^2 + r^3 = 200$.
+</informal_statement>
+
+<informal_proof>
+The solutions are $(p,q,r) \in \{(167,5,2),\ (71,11,2),\ (23,13,2),\ (71,2,5)\}$.
+
+Bounds: $q \leq 13$ and $r \leq 5$ follow from $q^2, r^3 < 200$.
+Parity: if $p, q, r$ are all odd then $p + q^2 + r^3$ is odd, contradicting 200 being even. So one of them equals 2.
+
+Case $r=2$: $p + q^2 = 192$; checking odd primes $q \in \{3,5,7,11,13\}$ gives $p \in \{183,167,143,71,23\}$; of these, 167, 71, 23 are prime.
+Case $q=2$: $p + r^3 = 196$; $r=5$ gives $p=71$ (prime).
+Case $p=2$: no solutions.
+</informal_proof>
+
+<think>
+This is an iff between `p.Prime ∧ q.Prime ∧ r.Prime ∧ p+q^2+r^3=200` and a four-way disjunction.
+
+Forward direction: First establish bounds. `Nat.Prime.two_le` gives p,q,r ≥ 2. From the sum bound I derive `q ≤ 15` and `r ≤ 6` using `nlinarith`/`omega` on the inequality. Then the parity argument: if all three are odd, `Odd.pow` makes q² and r³ odd, `Odd.add_odd`/`Even.add_odd` gives an odd total contradicting 200; use `Nat.Prime.even_iff` to extract which one equals 2. Then three cases with `obtain`; in each, `interval_cases` on the bounded variable, `norm_num` to discharge non-primality, and `omega`/`norm_num` to check the sum equation.
+
+Backward direction: four cases by `obtain`, then `simp [pe,qe,re]; norm_num` for each.
+
+Key Mathlib: `Nat.Prime.two_le`, `Nat.Prime.even_iff`, `Odd.pow`, `Even.add_odd`, `interval_cases`, `norm_num`, `omega`.
+</think>
+<formal_proof>
+```lean4
+import Mathlib
+
+theorem number_theory_54583 (p q r : ℕ):
+    p.Prime ∧ q.Prime ∧ r.Prime ∧ (p + q^2 + r^3 = 200)
+    ↔
+    (p = 167 ∧ q = 5 ∧ r = 2) ∨ (p = 71 ∧ q = 11 ∧ r = 2) ∨
+    (p = 23 ∧ q = 13 ∧ r = 2) ∨ (p = 71 ∧ q = 2 ∧ r = 5) := by
+  constructor
+  intro ⟨pp, qp, rp, h⟩
+  have pge2 : 2 ≤ p := Nat.Prime.two_le pp
+  have qge2 : 2 ≤ q := Nat.Prime.two_le qp
+  have rge2 : 2 ≤ r := Nat.Prime.two_le rp
+  have qle14 : q ≤ 15 := by
+    by_contra qg15; push_neg at qg15
+    have : 15^2 < q^2 := by nlinarith
+    omega
+  have rle : r ≤ 6 := by
+    by_contra rg6; push_neg at rg6
+    have : 6^3 < r^3 := by apply pow_lt_pow_left₀; exact rg6; norm_num; norm_num
+    omega
+  have : Even p ∨ Even q ∨ Even r := by
+    by_contra allodd; push_neg at allodd; simp at allodd
+    obtain ⟨op, oq, or⟩ := allodd
+    have t1 : Odd (q^2) := Odd.pow oq
+    have t2 : Odd (r^3) := Odd.pow or
+    have t3 : Even (p + q^2) := Odd.add_odd op t1
+    have t4 : Odd (p + q^2 + r^3) := Even.add_odd t3 t2
+    rw [h] at t4; exact absurd t4 (by decide)
+  obtain ep | eq | er := this
+  · have pe : p = 2 := (Nat.Prime.even_iff pp).mp ep
+    simp [pe] at h ⊢
+    interval_cases q <;> interval_cases r <;> simp +arith at h ⊢
+  · have qe : q = 2 := (Nat.Prime.even_iff qp).mp eq
+    simp [qe] at h ⊢
+    interval_cases p <;> interval_cases r <;>
+      norm_num at rp <;> norm_num at h <;> norm_num at pp; norm_num at ⊢
+  · have re : r = 2 := (Nat.Prime.even_iff rp).mp er
+    simp [re] at h ⊢
+    interval_cases p <;> interval_cases q <;>
+      norm_num at pp <;> norm_num at h <;> norm_num at qp <;> norm_num at ⊢
+  intro h
+  obtain ⟨pe, qe, re⟩ | ⟨pe, qe, re⟩ | ⟨pe, qe, re⟩ | ⟨pe, qe, re⟩ := h <;>
+    simp [pe, qe, re] <;> norm_num
+```
+</formal_proof>
+'''

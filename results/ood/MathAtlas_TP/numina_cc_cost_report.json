@@ -1,0 +1,59 @@
+{
+  "numina_code_skill|claude-opus-5": {
+    "api_secs": 0.0,
+    "cache_read": 0,
+    "cache_write": 0,
+    "errors": 0,
+    "in": 3038,
+    "missing_usage": 0,
+    "out": 55023,
+    "rate_source": "Anthropic Claude Opus 5 published list rates, $5/$25 per 1M (cache write 1.25x input, cache read 0.1x input); https://docs.anthropic.com/en/docs/about-claude/pricing",
+    "reasoning_out": 0,
+    "rows": 3,
+    "samples": 5,
+    "sdk_cost_samples": 0,
+    "sdk_cost_usd": 0.0,
+    "ts_max": 1794019149.6172433,
+    "ts_min": 1794013925.8202474,
+    "turns": 0,
+    "unpriced_fields": [],
+    "usd_from_tokens": 1.390765,
+    "wall_secs": 668.221,
+    "workers": [
+      "w2",
+      "w3",
+      "w7"
+    ]
+  },
+  "numina_code|claude-opus-5": {
+    "api_secs": 243911.867,
+    "cache_read": 1115454817,
+    "cache_write": 48445166,
+    "errors": 14,
+    "in": 23954,
+    "missing_usage": 14,
+    "out": 21840139,
+    "rate_source": "Anthropic Claude Opus 5 published list rates, $5/$25 per 1M (cache write 1.25x input, cache read 0.1x input); https://docs.anthropic.com/en/docs/about-claude/pricing",
+    "reasoning_out": 0,
+    "rows": 142,
+    "samples": 568,
+    "sdk_cost_samples": 554,
+    "sdk_cost_usd": 1405.930035,
+    "ts_max": 1794031965.4031303,
+    "ts_min": 1794013571.5747406,
+    "turns": 13646,
+    "unpriced_fields": [],
+    "usd_from_tokens": 1406.6329409999998,
+    "wall_secs": 302149.5210000002,
+    "workers": [
+      "w1",
+      "w2",
+      "w3",
+      "w4",
+      "w5",
+      "w6",
+      "w7",
+      "w8"
+    ]
+  }
+}

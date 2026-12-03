@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+temp/
+logs/
+tmpFolder/
+wandb/
+distillation/repos/
+distillation/traces/
+evaluation/.modal_deploy.env

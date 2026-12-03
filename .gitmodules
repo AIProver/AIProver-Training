@@ -1,0 +1,6 @@
+[submodule "data"]
+	path = data
+	url = https://huggingface.co/datasets/AIProver/AIProver-Data
+[submodule "vendor/AIProver-Harness"]
+	path = vendor/AIProver-Harness
+	url = https://github.com/AIProver/AIProver-Harness.git

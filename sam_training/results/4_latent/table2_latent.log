@@ -1,0 +1,4 @@
+Leanstral        retrieval R@1 0.01 R@5 0.04 same-field 0.02 | centered R@1 0.01 | cosine matched 0.11 unmatched 0.11 | minimal pairs 0.46 (centered 0.48, n=129) | vacuous 0.00 (centered 0.55, n=149)
+SFT (lambda=0)   retrieval R@1 0.01 R@5 0.03 same-field 0.02 | centered R@1 0.00 | cosine matched 0.13 unmatched 0.12 | minimal pairs 0.54 (centered 0.47, n=129) | vacuous 0.00 (centered 0.60, n=149)
+SAM (lambda=1)   retrieval R@1 1.00 R@5 1.00 same-field 1.00 | centered R@1 1.00 | cosine matched 0.75 unmatched 0.32 | minimal pairs 0.87 (centered 0.91, n=129) | vacuous 0.99 (centered 1.00, n=149)
+SAM + RLSF       retrieval R@1 0.90 R@5 0.98 same-field 0.91 | centered R@1 0.99 | cosine matched 0.64 unmatched 0.31 | minimal pairs 0.77 (centered 0.85, n=129) | vacuous 0.76 (centered 1.00, n=149)

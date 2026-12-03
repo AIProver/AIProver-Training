@@ -1,0 +1,33 @@
+{
+  "numina_code|claude-opus-5": {
+    "api_secs": 116591.18300000003,
+    "cache_read": 630686860,
+    "cache_write": 28794669,
+    "errors": 11,
+    "in": 14158,
+    "missing_usage": 11,
+    "out": 10616418,
+    "rate_source": "Anthropic Claude Opus 5 published list rates, $5/$25 per 1M (cache write 1.25x input, cache read 0.1x input); https://docs.anthropic.com/en/docs/about-claude/pricing",
+    "reasoning_out": 0,
+    "rows": 98,
+    "samples": 392,
+    "sdk_cost_samples": 381,
+    "sdk_cost_usd": 760.4789709999995,
+    "ts_max": 1794022412.200896,
+    "ts_min": 1794013805.095541,
+    "turns": 8059,
+    "unpriced_fields": [],
+    "usd_from_tokens": 760.79135125,
+    "wall_secs": 156772.00800000003,
+    "workers": [
+      "w1",
+      "w2",
+      "w3",
+      "w4",
+      "w5",
+      "w6",
+      "w7",
+      "w8"
+    ]
+  }
+}

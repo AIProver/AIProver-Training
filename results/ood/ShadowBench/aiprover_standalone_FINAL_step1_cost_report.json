@@ -1,0 +1,29 @@
+{
+  "aiprover_standalone|aip-leanstral": {
+    "api_secs": 0.0,
+    "cache_read": 0,
+    "cache_write": 0,
+    "errors": 0,
+    "in": 252128,
+    "missing_usage": 0,
+    "out": 4175,
+    "rate_source": "UNKNOWN - model not in RATES",
+    "reasoning_out": 0,
+    "rows": 1,
+    "samples": 1,
+    "sdk_cost_samples": 0,
+    "sdk_cost_usd": 0.0,
+    "ts_max": 1793999446.5054688,
+    "ts_min": 1793999446.5054688,
+    "turns": 13,
+    "unpriced_fields": [
+      "in",
+      "out"
+    ],
+    "usd_from_tokens": null,
+    "wall_secs": 4342.0,
+    "workers": [
+      "runner"
+    ]
+  }
+}

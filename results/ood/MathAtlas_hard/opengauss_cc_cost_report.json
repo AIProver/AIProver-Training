@@ -1,0 +1,24 @@
+{
+  "opengauss_claude_code|claude-opus-5": {
+    "api_secs": 0.0,
+    "cache_read": 1212419668,
+    "cache_write": 49102442,
+    "errors": 0,
+    "in": 28442,
+    "missing_usage": 0,
+    "out": 19304125,
+    "rate_source": "Anthropic Claude Opus 5 published list rates, $5/$25 per 1M (cache write 1.25x input, cache read 0.1x input); https://docs.anthropic.com/en/docs/about-claude/pricing",
+    "reasoning_out": 0,
+    "rows": 0,
+    "samples": 635,
+    "sdk_cost_samples": 0,
+    "sdk_cost_usd": 0.0,
+    "ts_max": 1794298945.197,
+    "ts_min": 1794261614.517,
+    "turns": 14221,
+    "unpriced_fields": [],
+    "usd_from_tokens": 1395.8454315,
+    "wall_secs": 307413.15300000005,
+    "workers": []
+  }
+}

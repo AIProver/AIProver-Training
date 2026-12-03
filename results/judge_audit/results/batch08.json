@@ -1,0 +1,82 @@
+[
+ {
+  "id": "A071",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.97,
+  "rationale": "Odd n (Mathlib: ∃k, n=2k+1) ↔ n % 2 = 1 on ℤ; Int % is Euclidean-normalized to {0,1} for divisor 2. Exactly the NL claim."
+ },
+ {
+  "id": "A072",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.6,
+  "rationale": "Visible Sat/Models/Free match the intended semantics; axSubstitution matches Mizar's; models_axSubstitution_iff and isModelOfZF_of_closed hypotheses (pairs, unions, infinity with proper superset, E∩P(u), definable images) match. IsModelOfZF also includes extensionality/foundation (proved). Axiom definitions for items 1-4 sit in the omitted part, so not checked."
+ },
+ {
+  "id": "A073",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.9,
+  "rationale": "Pointwise Bool ops, I_el, All/Ex over EqClass match the NL. CompF = sInf(G\\{PA}) matches Mizar, and both claims hold for any partition anyway. (i) and (ii) are stated exactly."
+ },
+ {
+  "id": "A074",
+  "verdict": "unfaithful",
+  "category": "weakened_hypothesis",
+  "placeholder_in_proof": false,
+  "confidence": 0.85,
+  "rationale": "Main theorem (VI) adds hrefl, a reflection principle for L (a deep theorem, not in the NL), as a hypothesis. Closure under A1-A7 is replaced by a custom MostowskiClosed structure whose fields are, per the file's docstring, 'the consequences the proofs use' (e.g. pair, sUnion, empty), not Mostowski's operations."
+ },
+ {
+  "id": "A075",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.85,
+  "rationale": "Seg = Icc 1 n, Sgm = sorted Finset ℕ, SegBounded matches. (i)-(vi) match the NL. appSeq at 0 returns the head rather than Mizar's 0, but in (iv) m=0 gives a trivially true conclusion either way. Using List ℕ for the finite sequence in (ii) is harmless."
+ },
+ {
+  "id": "A076",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.8,
+  "rationale": "Subalg = operation-closed many-sorted subset; gen = least such containing A; join = gen of the union. Non-void, non-empty and non-empty-algebra hypotheses are included. (1) and (2) match. Arities indexed by an arbitrary type generalize the finite arities, which is harmless here."
+ },
+ {
+  "id": "A077",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.85,
+  "rationale": "Sets modeled as Set (Set α), with NOT1 and NOR8 defined exactly as in the NL. The theorem states NOR8 nonempty ↔ all eight inputs = ∅, exactly the claim."
+ },
+ {
+  "id": "A078",
+  "verdict": "unfaithful",
+  "category": "definition_mismatch_or_trivialized",
+  "placeholder_in_proof": false,
+  "confidence": 0.8,
+  "rationale": "Invents a toy machine (call, saveSBP, setSBP, modBy instructions; SBP/GBP kept separate from intpos) and a different GCA program, unlike SCMPDS's GCD-Algorithm (saveIC, Divide, GBP-relative AddTo, GBP=intpos 0, SBP=intpos 1). GBP is unused, so the s.GBP=0 hypothesis is vacuous. The theorem concerns a different program and semantics."
+ },
+ {
+  "id": "A079",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.9,
+  "rationale": "HallFamily over Fin n index sets, Cut via Function.update, and reduction/singlification definitions match. Rado lemma, (II) and (III) (with Nonempty F, 0<n) match the Mizar/NL statements."
+ },
+ {
+  "id": "A080",
+  "verdict": "faithful",
+  "category": "none",
+  "placeholder_in_proof": false,
+  "confidence": 0.55,
+  "rationale": "The NormForm lattice is an arbitrary HeytingAlgebra instance, and strong implication is a parameter, constrained only by the facts the NL itself 'recalls' (⊥=∅, ∅=>∅={[∅,∅]}, the FinJoin formula for ⇨). DisjointPair, mi, neg, pc, SUB, diff match. This is a generalization implying the NL claim, though lattice operations are never defined."
+ }
+]
